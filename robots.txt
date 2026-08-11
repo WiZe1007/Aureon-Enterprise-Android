@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aureon-android.nemofresh.chatgpt.site/sitemap.xml
