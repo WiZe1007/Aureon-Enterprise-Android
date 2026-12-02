@@ -553,615 +553,588 @@ const translations = {
   }
 };
 
+const interactionTranslations = {
+  en: { faq_search_label: "Find an answer", faq_search_ph: "Search questions or keywords…", faq_clear: "Clear search", faq_no_results: "No answers found. Try another keyword or contact our team.", faq_result_count: "{count} of {total} questions", language_label: "Change language", menu_open: "Open menu", menu_close: "Close menu", primary_navigation: "Primary navigation" },
+  ru: { faq_search_label: "Найти ответ", faq_search_ph: "Поиск по вопросам и ключевым словам…", faq_clear: "Очистить поиск", faq_no_results: "Ответов не найдено. Попробуйте другое слово или свяжитесь с нами.", faq_result_count: "Вопросов: {count} из {total}", language_label: "Выбрать язык", menu_open: "Открыть меню", menu_close: "Закрыть меню", primary_navigation: "Основная навигация" },
+  uk: { faq_search_label: "Знайти відповідь", faq_search_ph: "Пошук за питаннями та ключовими словами…", faq_clear: "Очистити пошук", faq_no_results: "Відповідей не знайдено. Спробуйте інше слово або зв’яжіться з нами.", faq_result_count: "Питань: {count} із {total}", language_label: "Вибрати мову", menu_open: "Відкрити меню", menu_close: "Закрити меню", primary_navigation: "Основна навігація" },
+  pt: { faq_search_label: "Encontre uma resposta", faq_search_ph: "Pesquise perguntas ou palavras-chave…", faq_clear: "Limpar pesquisa", faq_no_results: "Nenhuma resposta encontrada. Tente outra palavra ou contacte a nossa equipa.", faq_result_count: "{count} de {total} perguntas", language_label: "Alterar idioma", menu_open: "Abrir menu", menu_close: "Fechar menu", primary_navigation: "Navegação principal" }
+};
+Object.entries(interactionTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-let lang = localStorage.getItem("aureon_lang") || "en";
+// Storage can be unavailable in private browsing or restricted embedded browsers.
+let lang = "en";
+try {
+  const savedLanguage = localStorage.getItem("aureon_lang");
+  if (Object.hasOwn(translations, savedLanguage)) lang = savedLanguage;
+} catch { /* Keep the site usable without persistent preferences. */ }
 
 function tr(key) {
   return translations[lang]?.[key] ?? translations.en[key] ?? key;
 }
 
 function applyLanguage(nextLang) {
-  lang = translations[nextLang] ? nextLang : "en";
-  localStorage.setItem("aureon_lang", lang);
-  document.documentElement.lang = lang === "uk" ? "uk" : lang;
+  lang = Object.hasOwn(translations, nextLang) ? nextLang : "en";
+  try { localStorage.setItem("aureon_lang", lang); } catch { /* Optional preference. */ }
+  document.documentElement.lang = lang;
   document.title = tr("title");
-
   const description = $('meta[name="description"]');
   if (description) description.setAttribute("content", tr("description"));
 
   $$("[data-i18n]").forEach((node) => {
-    const key = node.dataset.i18n;
-    if (translations[lang][key] !== undefined) node.textContent = tr(key);
+    if (translations[lang][node.dataset.i18n] !== undefined) node.textContent = tr(node.dataset.i18n);
   });
-
-  $$("[data-placeholder]").forEach((node) => {
-    node.setAttribute("placeholder", tr(node.dataset.placeholder));
-  });
-
-  $("[data-current-flag]").textContent = tr("flag");
-  $("[data-current-label]").textContent = tr("label");
-
+  $$("[data-placeholder]").forEach((node) => node.setAttribute("placeholder", tr(node.dataset.placeholder)));
+  const flag = $("[data-current-flag]");
+  const label = $("[data-current-label]");
+  if (flag) flag.textContent = tr("flag");
+  if (label) label.textContent = tr("label");
   $$("[data-lang]").forEach((button) => {
-    button.classList.toggle("active", button.dataset.lang === lang);
+    const selected = button.dataset.lang === lang;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
   });
-
+  $("[data-lang-toggle]")?.setAttribute("aria-label", tr("language_label"));
+  const menuButton = $("[data-menu-toggle]");
+  menuButton?.setAttribute("aria-label", tr(menuButton.getAttribute("aria-expanded") === "true" ? "menu_close" : "menu_open"));
+  $$(".desktop-nav, [data-mobile-menu]").forEach((nav) => nav.setAttribute("aria-label", tr("primary_navigation")));
   renderFaq();
   syncCustomSelectsLang();
+  document.dispatchEvent(new CustomEvent("aureon:languagechange", { detail: { language: lang } }));
 }
 
-/* ---- FAQ helpers -------------------------------------------------- */
-
 function faqOpen(answer) {
-  answer.getAnimations().forEach(a => a.cancel());
-
-  // scrollHeight returns full content height even with height:0 + overflow:hidden —
-  // no need to set height:auto first (avoids the brief flash of unstyled content)
-  const targetH = answer.scrollHeight;
-
-  const anim = answer.animate(
-    [
-      { height: '0px',          opacity: '0', paddingBottom: '0px'  },
-      { height: targetH + 'px', opacity: '1', paddingBottom: '24px' }
-    ],
-    { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
-  );
-
-  // After animation: release to auto so content can reflow on window resize
-  anim.onfinish = () => {
-    answer.style.height        = 'auto';
-    answer.style.opacity       = '1';
-    answer.style.paddingBottom = '24px';
-    answer.style.overflow      = 'hidden';
-  };
+  answer.getAnimations().forEach((animation) => animation.cancel());
+  answer.hidden = false;
+  answer.inert = false;
+  answer.setAttribute("aria-hidden", "false");
+  Object.assign(answer.style, { height: "auto", opacity: "1", paddingBottom: "24px", overflow: "hidden" });
+  if (prefersReducedMotion()) return;
+  const height = answer.getBoundingClientRect().height;
+  answer.animate([
+    { height: "0px", opacity: 0, paddingBottom: "0px" },
+    { height: `${height}px`, opacity: 1, paddingBottom: "24px" }
+  ], { duration: 250, easing: "ease-out" });
 }
 
 function faqClose(answer) {
-  answer.getAnimations().forEach(a => a.cancel());
-
-  // Фіксуємо поточну висоту перед колапсом
-  const startH = answer.scrollHeight;
-  answer.style.height = startH + 'px';
-
-  answer.animate(
-    [
-      { height: startH + 'px', opacity: '1', paddingBottom: '24px' },
-      { height: '0px',         opacity: '0', paddingBottom: '0px'  }
-    ],
-    { duration: 320, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
-  );
+  const height = answer.getBoundingClientRect().height;
+  answer.getAnimations().forEach((animation) => animation.cancel());
+  answer.inert = true;
+  answer.setAttribute("aria-hidden", "true");
+  Object.assign(answer.style, { height: "0px", opacity: "0", paddingBottom: "0px" });
+  if (prefersReducedMotion() || !height) { answer.hidden = true; return; }
+  const animation = answer.animate([
+    { height: `${height}px`, opacity: 1, paddingBottom: "24px" },
+    { height: "0px", opacity: 0, paddingBottom: "0px" }
+  ], { duration: 180, easing: "ease-in" });
+  animation.onfinish = () => { answer.hidden = true; };
 }
-
-/* ---- renderFaq ---------------------------------------------------- */
 
 function renderFaq() {
   const grid = $("[data-faq-grid]");
   if (!grid) return;
-  grid.innerHTML = "";
-
+  const previousOpen = $(".faq-item.open", grid)?.dataset.faqIndex;
+  const firstRender = !grid.children.length;
+  grid.replaceChildren();
   translations[lang].faq.forEach((item, index) => {
     const article = document.createElement("article");
     article.className = "faq-item reveal";
-
+    article.dataset.faqIndex = String(index);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "faq-question";
-    button.setAttribute("aria-expanded", index === 0 ? "true" : "false");
-    button.innerHTML = `<span>${item.q}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>`;
-
+    button.id = `faq-question-${index}`;
+    button.setAttribute("aria-controls", `faq-answer-${index}`);
+    const text = document.createElement("span");
+    text.textContent = item.q;
+    button.append(text);
+    button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>');
     const answer = document.createElement("div");
+    answer.id = `faq-answer-${index}`;
     answer.className = "faq-answer";
+    answer.setAttribute("role", "region");
+    answer.setAttribute("aria-labelledby", button.id);
     answer.textContent = item.a;
-
-    // Перший пункт одразу відкритий (без анімації при ініціалізації)
-    if (index === 0) {
+    const open = firstRender ? index === 0 : previousOpen === String(index);
+    button.setAttribute("aria-expanded", String(open));
+    answer.setAttribute("aria-hidden", String(!open));
+    answer.hidden = !open;
+    answer.inert = !open;
+    if (open) {
       article.classList.add("open");
-      answer.style.height      = 'auto';
-      answer.style.opacity     = '1';
-      answer.style.paddingBottom = '24px';
-      answer.style.overflow    = 'hidden';
+      Object.assign(answer.style, { height: "auto", opacity: "1", paddingBottom: "24px" });
     }
-
     button.addEventListener("click", () => {
       const wasOpen = article.classList.contains("open");
-
-      // Закриваємо всі відкриті
-      $$(".faq-item", grid).forEach((faq) => {
-        if (faq.classList.contains("open")) {
-          faq.classList.remove("open");
-          $(".faq-question", faq).setAttribute("aria-expanded", "false");
-          faqClose($(".faq-answer", faq));
-        }
+      $$(".faq-item.open", grid).forEach((faq) => {
+        faq.classList.remove("open");
+        $(".faq-question", faq).setAttribute("aria-expanded", "false");
+        faqClose($(".faq-answer", faq));
       });
-
-      // Відкриваємо натиснутий (якщо він не був відкритий)
       if (!wasOpen) {
         article.classList.add("open");
         button.setAttribute("aria-expanded", "true");
         faqOpen(answer);
       }
     });
-
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const buttons = $$(".faq-item:not([hidden]) .faq-question", grid);
+      const current = buttons.indexOf(button);
+      const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next]?.focus();
+    });
     article.append(button, answer);
     grid.append(article);
   });
-
+  filterFaq();
   observeReveals();
+}
+
+function filterFaq() {
+  const search = $("[data-faq-search]");
+  const query = (search?.value || "").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase(lang);
+  const terms = query.split(/\s+/).filter(Boolean);
+  const articles = $$("[data-faq-grid] .faq-item");
+  let count = 0;
+  articles.forEach((article) => {
+    const content = article.textContent.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase(lang);
+    article.hidden = !terms.every((term) => content.includes(term));
+    if (!article.hidden) count += 1;
+  });
+  const status = $("[data-faq-count]");
+  if (status) status.textContent = tr("faq_result_count").replace("{count}", count).replace("{total}", articles.length);
+  const empty = $("[data-faq-empty]");
+  if (empty) empty.hidden = count > 0;
+  const clear = $("[data-faq-clear]");
+  if (clear) clear.hidden = !search?.value;
+}
+
+function setupFaqSearch() {
+  const search = $("[data-faq-search]");
+  if (!search) return;
+  search.addEventListener("input", filterFaq);
+  $("[data-faq-clear]")?.addEventListener("click", () => {
+    search.value = "";
+    filterFaq();
+    search.focus();
+  });
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && search.value) {
+      event.preventDefault();
+      search.value = "";
+      filterFaq();
+    }
+  });
 }
 
 function setupLanguageMenu() {
   const language = $("[data-language]");
-  const toggle   = $("[data-lang-toggle]");
-  if (!language || !toggle) return;
-
-  toggle.addEventListener("click", () => {
-    const open = language.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
+  const toggle = $("[data-lang-toggle]");
+  const menu = $("[data-lang-menu]");
+  if (!language || !toggle || !menu) return;
+  menu.id = "language-options";
+  toggle.setAttribute("aria-controls", menu.id);
+  menu.hidden = true;
+  const choices = $$("[data-lang]", menu);
+  const close = (restoreFocus = false) => {
+    language.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    menu.hidden = true;
+    if (restoreFocus) toggle.focus();
+  };
+  const open = () => {
+    menu.hidden = false;
+    language.classList.add("open");
+    toggle.setAttribute("aria-expanded", "true");
+  };
+  toggle.addEventListener("click", () => language.classList.contains("open") ? close() : open());
+  toggle.addEventListener("keydown", (event) => {
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    open();
+    (event.key === "ArrowUp" ? choices.at(-1) : choices.find((choice) => choice.dataset.lang === lang) || choices[0])?.focus();
   });
-
-  $$("[data-lang]").forEach((button) => {
-    button.addEventListener("click", () => {
-      applyLanguage(button.dataset.lang);
-      language.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-    });
+  menu.addEventListener("keydown", (event) => {
+    const current = choices.indexOf(document.activeElement);
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? choices.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length;
+    choices[next]?.focus();
   });
-
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest("[data-language]")) {
-      language.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-    }
+  $$("[data-lang]").forEach((button) => button.addEventListener("click", () => {
+    const restoreFocus = menu.contains(button);
+    applyLanguage(button.dataset.lang);
+    close(restoreFocus);
+  }));
+  document.addEventListener("click", (event) => { if (!language.contains(event.target)) close(); });
+  document.addEventListener("focusin", (event) => { if (!language.contains(event.target)) close(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && language.classList.contains("open")) { event.preventDefault(); close(true); }
   });
 }
 
 function setupMobileMenu() {
   const button = $("[data-menu-toggle]");
-  const menu   = $("[data-mobile-menu]");
+  const menu = $("[data-mobile-menu]");
   if (!button || !menu) return;
-
-  button.addEventListener("click", () => {
-    const open = menu.classList.toggle("open");
+  menu.id = "mobile-navigation";
+  menu.setAttribute("role", "navigation");
+  button.setAttribute("aria-controls", menu.id);
+  const setOpen = (open, restoreFocus = false) => {
+    menu.classList.toggle("open", open);
+    menu.inert = !open;
+    menu.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
-    // Animate hamburger icon
-    button.style.transform = open ? 'rotate(90deg)' : '';
-    button.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    button.setAttribute("aria-label", tr(open ? "menu_close" : "menu_open"));
+    button.style.transform = open ? "rotate(90deg)" : "";
+    if (restoreFocus) button.focus();
+  };
+  setOpen(false);
+  button.addEventListener("click", () => setOpen(!menu.classList.contains("open")));
+  $("[data-lang-toggle]")?.addEventListener("click", () => setOpen(false));
+  $$('a', menu).forEach((link) => link.addEventListener("click", () => {
+    setOpen(false);
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
+  }));
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); $("a", menu)?.focus(); }
   });
-
-  $$("[data-mobile-menu] a").forEach((link) => {
-    link.addEventListener("click", () => {
-      menu.classList.remove("open");
-      button.setAttribute("aria-expanded", "false");
-      button.style.transform = '';
-    });
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target) && !button.contains(event.target)) setOpen(false);
   });
+  document.addEventListener("focusin", (event) => {
+    if (!menu.contains(event.target) && !button.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.classList.contains("open")) { event.preventDefault(); setOpen(false, true); }
+  });
+  window.addEventListener("resize", () => {
+    if (getComputedStyle(button).display === "none") setOpen(false);
+  }, { passive: true });
 }
 
 let revealObserver;
 function observeReveals() {
-  if (!revealObserver) {
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+    $$(".reveal:not(.visible)").forEach((node) => node.classList.add("visible"));
+    return;
   }
-
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add("visible"); revealObserver.unobserve(entry.target); }
+      });
+    }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+  }
   $$(".reveal:not(.visible)").forEach((node) => revealObserver.observe(node));
 }
 
+const customSelectStates = new WeakMap();
 function setupCustomSelects() {
-  $$('[data-custom-select]').forEach(wrapper => {
-    const btn    = wrapper.querySelector('.custom-select-btn');
-    const valEl  = wrapper.querySelector('.custom-select-val');
-    const list   = wrapper.querySelector('.custom-select-list');
-    const hidden = wrapper.querySelector('input[type="hidden"]');
-    const items  = $$('li[role="option"]', wrapper);
-    if (!btn || !list || !hidden) return;
-
-    // ── Portal: move list to <body> so it escapes every stacking context ──
+  $$('[data-custom-select]').forEach((wrapper, index) => {
+    const btn = $('.custom-select-btn', wrapper);
+    const valEl = $('.custom-select-val', wrapper);
+    const list = $('.custom-select-list', wrapper);
+    const hidden = $('input[type="hidden"]', wrapper);
+    const items = $$('[role="option"]', wrapper);
+    if (!btn || !valEl || !list || !hidden) return;
+    const label = wrapper.closest('label')?.querySelector('[data-i18n="form_service"]');
+    list.id = `service-options-${index}`;
+    valEl.id ||= `service-value-${index}`;
+    if (label) {
+      label.id ||= `service-label-${index}`;
+      btn.setAttribute('aria-labelledby', `${label.id} ${valEl.id}`);
+      list.setAttribute('aria-labelledby', label.id);
+    }
+    btn.setAttribute('aria-controls', list.id);
+    btn.setAttribute('aria-required', 'true');
+    list.hidden = true;
     document.body.appendChild(list);
     list.style.position = 'fixed';
-
+    items.forEach((item, itemIndex) => {
+      item.id = `service-option-${index}-${itemIndex}`;
+      item.setAttribute('aria-selected', 'false');
+    });
     const reposition = () => {
       const r = btn.getBoundingClientRect();
-      list.style.top   = (r.bottom + 6) + 'px';
-      list.style.left  = r.left + 'px';
-      list.style.width = r.width + 'px';
+      const below = window.innerHeight - r.bottom - 14;
+      const above = r.top - 14;
+      const useAbove = below < 190 && above > below;
+      list.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8))}px`;
+      list.style.width = `${Math.min(r.width, window.innerWidth - 16)}px`;
+      list.style.maxHeight = `${Math.max(80, useAbove ? above : below)}px`;
+      list.style.overflowY = 'auto';
+      list.style.top = useAbove ? 'auto' : `${r.bottom + 6}px`;
+      list.style.bottom = useAbove ? `${window.innerHeight - r.top + 6}px` : 'auto';
     };
-
-    const close = () => {
+    const close = (restoreFocus = false) => {
       list.classList.remove('is-open');
+      list.hidden = true;
       wrapper.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) btn.focus();
     };
-
-    const open = () => {
-      reposition();
+    const sync = () => {
+      const selected = items.find((item) => item.dataset.value === hidden.value);
+      items.forEach((item) => item.setAttribute('aria-selected', String(item === selected)));
+      valEl.textContent = selected?.textContent.trim() || tr('form_service_ph');
+      wrapper.classList.toggle('has-value', Boolean(selected));
+      if (selected) { wrapper.classList.remove('select-error'); btn.removeAttribute('aria-invalid'); }
+    };
+    customSelectStates.set(wrapper, { sync });
+    const open = (focusChoice = false, last = false) => {
+      list.hidden = false;
       list.classList.add('is-open');
       wrapper.classList.add('open');
       btn.setAttribute('aria-expanded', 'true');
+      reposition();
+      if (focusChoice) (items.find((item) => item.dataset.value === hidden.value) || (last ? items.at(-1) : items[0]))?.focus();
     };
-
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      list.classList.contains('is-open') ? close() : open();
+    const choose = (item) => {
+      hidden.value = item.dataset.value;
+      sync();
+      hidden.dispatchEvent(new Event('input', { bubbles: true }));
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+      close(true);
+    };
+    btn.addEventListener('click', () => list.hidden ? open() : close());
+    btn.addEventListener('keydown', (event) => {
+      if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        open();
+        (event.key === 'Home' ? items[0] : items.at(-1))?.focus();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        open(true, event.key === 'ArrowUp');
+      }
     });
-
-    items.forEach(item => {
-      item.addEventListener('click', () => {
-        items.forEach(i => i.removeAttribute('aria-selected'));
-        item.setAttribute('aria-selected', 'true');
-        hidden.value = item.dataset.value;
-        valEl.textContent = item.textContent.trim();
-        wrapper.classList.add('has-value');
-        close();
-      });
+    items.forEach((item) => item.addEventListener('click', () => choose(item)));
+    list.addEventListener('keydown', (event) => {
+      const current = items.indexOf(document.activeElement);
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items[next]?.focus();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (items[current]) choose(items[current]);
+      } else if (event.key === 'Tab') {
+        close(true);
+      } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const match = items.find((item) => item.textContent.trim().toLocaleLowerCase(lang).startsWith(event.key.toLocaleLowerCase(lang)));
+        match?.focus();
+      }
     });
-
-    document.addEventListener('click',  (e) => {
-      if (!wrapper.contains(e.target) && !list.contains(e.target)) close();
+    hidden.addEventListener('change', sync);
+    wrapper.closest('form')?.addEventListener('reset', () => queueMicrotask(() => { sync(); close(); btn.removeAttribute('aria-invalid'); wrapper.classList.remove('select-error'); }));
+    document.addEventListener('click', (event) => { if (!wrapper.contains(event.target) && !list.contains(event.target)) close(); });
+    document.addEventListener('focusin', (event) => { if (!wrapper.contains(event.target) && !list.contains(event.target)) close(); });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); close(true); }
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-    window.addEventListener('scroll',   () => { if (list.classList.contains('is-open')) reposition(); }, { passive: true });
-    window.addEventListener('resize',   () => { if (list.classList.contains('is-open')) reposition(); }, { passive: true });
+    window.addEventListener('scroll', () => { if (!list.hidden) reposition(); }, { passive: true });
+    window.addEventListener('resize', () => { if (!list.hidden) reposition(); }, { passive: true });
+    sync();
   });
 }
 
-/* After a language change, re-sync the displayed text for selected options */
 function syncCustomSelectsLang() {
-  $$('[data-custom-select]').forEach(wrapper => {
-    const valEl   = wrapper.querySelector('.custom-select-val');
-    const hidden  = wrapper.querySelector('input[type="hidden"]');
-    if (!valEl || !hidden || !hidden.value) return;
-
-    // Find the matching option li (already had its textContent updated by applyLanguage)
-    const selected = wrapper.querySelector(`li[data-value="${hidden.value}"]`);
-    if (selected) valEl.textContent = selected.textContent.trim();
-  });
+  $$('[data-custom-select]').forEach((wrapper) => customSelectStates.get(wrapper)?.sync());
 }
 
 function setupContactForm() {
-  // ── Google Apps Script → Google Sheets + email ────────────────────────────
+  // Keep the existing Google Apps Script / Sheets integration and payload.
   const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbxzZiMWfQcY-3AqKYDsEt_tDpQje5JVbT9N-gElBBUXNLuxl-TfRlbMWWQKsv0yA-tcGw/exec";
-  // ─────────────────────────────────────────────────────────────────────────
-
   const form = $("[data-contact-form]");
   if (!form) return;
 
   const submitBtn = form.querySelector('[type="submit"]');
-  const btnLabel = submitBtn ? submitBtn.querySelector('span') || submitBtn : null;
-  let originalLabel = btnLabel ? btnLabel.textContent : "Send Message";
+  const btnLabel = submitBtn?.querySelector('span') || submitBtn;
+  const copy = {
+    en: {
+      sending: "Sending your message…", success: "Message received. Thank you — our team will get back to you using the contact you provided.",
+      error: "We couldn't confirm delivery. Your details are still here. Please try again, or contact us directly via Telegram, WhatsApp or email.",
+      timeout: "The request took too long. Delivery is unconfirmed. Please contact us directly or try again in a moment.",
+      offline: "You're offline. Your details are still here — reconnect and try again, or contact us directly.",
+      invalid: "Please check the highlighted fields before sending.",
+      name: "Enter your name (at least 2 characters).", contact: "Enter a valid email or Telegram username, such as @username.",
+      service: "Choose what you would like to discuss.", consent: "Please agree to the Privacy Policy to send your enquiry.",
+      long: "Please shorten this field to the allowed length."
+    },
+    ru: {
+      sending: "Отправляем сообщение…", success: "Сообщение получено. Спасибо! Наша команда свяжется с вами по указанному контакту.",
+      error: "Не удалось подтвердить доставку. Данные сохранены в форме. Попробуйте снова или напишите нам в Telegram, WhatsApp либо по email.",
+      timeout: "Время ожидания истекло. Доставка не подтверждена. Свяжитесь с нами напрямую или повторите попытку чуть позже.",
+      offline: "Нет подключения к интернету. Данные остались в форме — восстановите соединение и попробуйте снова.",
+      invalid: "Проверьте выделенные поля перед отправкой.",
+      name: "Укажите имя (не менее 2 символов).", contact: "Укажите корректный email или Telegram, например @username.",
+      service: "Выберите тему обращения.", consent: "Для отправки обращения примите Политику конфиденциальности.",
+      long: "Сократите текст до допустимой длины."
+    },
+    uk: {
+      sending: "Надсилаємо повідомлення…", success: "Повідомлення отримано. Дякуємо! Наша команда зв’яжеться з вами за вказаним контактом.",
+      error: "Не вдалося підтвердити доставку. Дані залишились у формі. Спробуйте знову або напишіть нам у Telegram, WhatsApp чи на email.",
+      timeout: "Час очікування вичерпано. Доставку не підтверджено. Зв’яжіться з нами напряму або повторіть спробу трохи пізніше.",
+      offline: "Немає з’єднання з інтернетом. Дані залишились у формі — відновіть з’єднання та спробуйте знову.",
+      invalid: "Перевірте виділені поля перед надсиланням.",
+      name: "Вкажіть ім’я (щонайменше 2 символи).", contact: "Вкажіть коректний email або Telegram, наприклад @username.",
+      service: "Оберіть тему звернення.", consent: "Щоб надіслати звернення, прийміть Політику конфіденційності.",
+      long: "Скоротіть текст до дозволеної довжини."
+    },
+    pt: {
+      sending: "A enviar a sua mensagem…", success: "Mensagem recebida. Obrigado! A nossa equipa irá responder através do contacto indicado.",
+      error: "Não foi possível confirmar a entrega. Os seus dados continuam no formulário. Tente novamente ou contacte-nos por Telegram, WhatsApp ou email.",
+      timeout: "O pedido demorou demasiado. A entrega não foi confirmada. Contacte-nos diretamente ou tente novamente dentro de momentos.",
+      offline: "Está sem ligação à Internet. Os seus dados continuam no formulário — volte a ligar-se e tente novamente.",
+      invalid: "Verifique os campos destacados antes de enviar.",
+      name: "Indique o seu nome (pelo menos 2 caracteres).", contact: "Indique um email válido ou um nome de utilizador do Telegram, como @username.",
+      service: "Escolha o assunto do seu pedido.", consent: "Aceite a Política de Privacidade para enviar o seu pedido.",
+      long: "Reduza este campo para o comprimento permitido."
+    }
+  };
+  const message = (key) => (copy[lang] || copy.en)[key];
+  let busy = false;
+  let feedbackKey = "";
+  let feedbackState = "";
+  const errors = new Map();
 
-  // Inject feedback element
-  let feedback = form.querySelector('.form-feedback');
+  let feedback = form.querySelector('[data-form-feedback], .form-feedback');
   if (!feedback) {
     feedback = document.createElement('div');
     feedback.className = 'form-feedback';
     form.appendChild(feedback);
   }
+  feedback.setAttribute('role', 'status');
+  feedback.setAttribute('aria-live', 'polite');
+  feedback.setAttribute('aria-atomic', 'true');
+
+  const setFeedback = (key = "", state = "") => {
+    feedbackKey = key;
+    feedbackState = state;
+    feedback.className = `form-feedback${state ? ` ${state}` : ""}`;
+    feedback.textContent = key ? message(key) : "";
+    feedback.hidden = !key;
+  };
+
+  const fieldControl = (name) => name === 'service'
+    ? form.querySelector('.custom-select-btn')
+    : form.elements.namedItem(name);
+
+  const showFieldError = (name, key = "") => {
+    const control = fieldControl(name);
+    const error = form.querySelector(`[data-field-error="${name}"]`);
+    if (key) errors.set(name, key);
+    else errors.delete(name);
+    control?.setAttribute('aria-invalid', key ? 'true' : 'false');
+    if (error) {
+      error.textContent = key ? message(key) : "";
+      error.hidden = !key;
+    }
+    if (name === 'service') {
+      form.querySelector('[data-custom-select]')?.classList.toggle('select-error', Boolean(key));
+    }
+  };
+
+  const validateField = (name) => {
+    const control = form.elements.namedItem(name);
+    const value = typeof control?.value === 'string' ? control.value.trim() : "";
+    let key = "";
+    if (name === 'name' && value.length < 2) key = 'name';
+    if (name === 'contact' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && !/^@[A-Za-z0-9_]{3,32}$/.test(value)) key = 'contact';
+    if (name === 'service' && !['sell', 'rent', 'valuation', 'referral'].includes(value)) key = 'service';
+    if (name === 'consent' && !control?.checked) key = 'consent';
+    const fallbackMax = { name: 100, contact: 254, message: 5000 }[name];
+    const maxLength = control?.maxLength > 0 ? control.maxLength : fallbackMax;
+    if (maxLength && value.length > maxLength) key = 'long';
+    showFieldError(name, key);
+    return !key;
+  };
+
+  const updateSubmitLabel = () => {
+    if (btnLabel) btnLabel.textContent = busy ? message('sending') : tr('form_submit');
+  };
+
+  ['input', 'change'].forEach((eventName) => {
+    form.addEventListener(eventName, (event) => {
+      const name = event.target.name;
+      if (errors.has(name)) validateField(name);
+      if (!busy && feedbackKey === 'invalid' && errors.size === 0) setFeedback();
+      if (!busy && feedbackKey === 'success') setFeedback();
+    });
+  });
+
+  document.addEventListener('aureon:languagechange', () => {
+    updateSubmitLabel();
+    for (const [name, key] of errors) showFieldError(name, key);
+    if (feedbackKey) setFeedback(feedbackKey, feedbackState);
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-
-    // Validate custom select
-    const serviceInput = form.querySelector('input[name="service"]');
-    if (serviceInput && !serviceInput.value) {
-      const wrapper = form.querySelector('[data-custom-select]');
-      const btn = wrapper?.querySelector('.custom-select-btn');
-      if (btn) {
-        btn.focus();
-        wrapper.classList.add('select-error');
-        setTimeout(() => wrapper.classList.remove('select-error'), 800);
-      }
+    if (busy) return;
+    const names = ['name', 'contact', 'service', 'message', 'consent'];
+    const valid = names.map(validateField).every(Boolean);
+    if (!valid) {
+      setFeedback('invalid', 'error');
+      fieldControl(errors.keys().next().value)?.focus();
+      return;
+    }
+    if (form.elements.namedItem('website')?.value) return;
+    if (!navigator.onLine) {
+      setFeedback('offline', 'error');
       return;
     }
 
-    // Loading state
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      originalLabel = btnLabel ? btnLabel.textContent : submitBtn.textContent;
-      if (btnLabel) btnLabel.textContent = "Sending…";
-      else submitBtn.textContent = "Sending…";
-    }
-    feedback.className = 'form-feedback';
-    feedback.textContent = '';
-
+    busy = true;
+    if (submitBtn) submitBtn.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    updateSubmitLabel();
+    setFeedback('sending', 'loading');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
       const data = new FormData(form);
       const payload = {
-        name:    data.get("name")    || "",
-        contact: data.get("contact") || "",
+        name: String(data.get("name") || "").trim(),
+        contact: String(data.get("contact") || "").trim(),
         service: `android-${data.get("service") || ""}`,
-        message: data.get("message") || ""
+        message: String(data.get("message") || "").trim()
       };
-
       const response = await fetch(FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
-
-      // Google Apps Script redirects POST→GET via echo endpoint;
-      // parse as text first to avoid JSON parse errors on redirect response
-      const text = await response.text();
-      let result = { success: false };
-      try { result = JSON.parse(text); } catch { /* not JSON */ }
-
-      if (result.success === "true" || result.success === true) {
-        feedback.className = 'form-feedback success';
-        feedback.textContent = "✓ Message sent! We'll reply within hours.";
-        form.reset();
-        // Reset custom select display
-        const valEl = form.querySelector('.custom-select-val');
-        const wrapper = form.querySelector('[data-custom-select]');
-        if (valEl) {
-          const lang = document.documentElement.lang || 'en';
-          valEl.textContent = translations[lang]?.form_service_ph || "Choose an option…";
-        }
-        if (wrapper) wrapper.classList.remove('has-value');
-      } else {
-        throw new Error("Server error");
+      if (!response.ok) throw new Error('HTTP error');
+      // Apps Script redirects to an echo endpoint: only confirmed JSON succeeds.
+      const result = JSON.parse(await response.text());
+      if (result?.success !== true && result?.success !== "true") {
+        throw new Error('Delivery not confirmed');
       }
-    } catch {
-      feedback.className = 'form-feedback error';
-      feedback.textContent = "Something went wrong. Please try again or contact us directly.";
+      form.reset();
+      names.forEach((name) => showFieldError(name));
+      setFeedback('success', 'success');
+    } catch (error) {
+      setFeedback(error.name === 'AbortError' ? 'timeout' : navigator.onLine ? 'error' : 'offline', 'error');
     } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        if (btnLabel) btnLabel.textContent = originalLabel;
-        else submitBtn.textContent = originalLabel;
-      }
+      window.clearTimeout(timeout);
+      busy = false;
+      form.setAttribute('aria-busy', 'false');
+      if (submitBtn) submitBtn.disabled = false;
+      updateSubmitLabel();
     }
   });
 }
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function setupCursor() {
-  if (!window.matchMedia("(pointer: fine)").matches || prefersReducedMotion()) return;
-
-  const dot = $("[data-cursor-dot]");
-  const halo = $("[data-cursor-halo]");
-  if (!dot || !halo) return;
-
-  document.body.classList.add("cursor-enabled");
-
-  // Event-driven: RAF only fires when cursor moves, not in an infinite loop
-  let raf = 0;
-  let x = 0;
-  let y = 0;
-  let lastMx = -1;
-  let lastMy = -1;
-  const W = () => window.innerWidth;
-  const H = () => window.innerHeight;
-
-  const applyPosition = () => {
-    const tx = x.toFixed(1);
-    const ty = y.toFixed(1);
-    dot.style.transform  = `translate3d(${tx}px,${ty}px,0) translate(-50%,-50%)`;
-    halo.style.transform = `translate3d(${tx}px,${ty}px,0) translate(-50%,-50%)`;
-
-    // Throttle CSS var updates — they trigger full style recalc on the whole doc.
-    // Only update when position shifted by ≥1% of viewport.
-    const mx = (x / W()) * 100;
-    const my = (y / H()) * 100;
-    if (Math.abs(mx - lastMx) > 1 || Math.abs(my - lastMy) > 1) {
-      document.documentElement.style.setProperty("--mx", mx.toFixed(1) + "%");
-      document.documentElement.style.setProperty("--my", my.toFixed(1) + "%");
-      lastMx = mx;
-      lastMy = my;
-    }
-    raf = 0;
-  };
-
-  const move = (event) => {
-    x = event.clientX;
-    y = event.clientY;
-    document.body.classList.add("cursor-ready");
-    document.body.classList.toggle("cursor-on-light", Boolean(event.target.closest(".contact-section")));
-    // Schedule one RAF per mousemove batch — no continuous loop
-    if (!raf) raf = requestAnimationFrame(applyPosition);
-  };
-
-  window.addEventListener("mousemove", move, { passive: true });
-  window.addEventListener("mouseleave", () => {
-    document.body.classList.remove("cursor-ready");
-    document.body.classList.remove("cursor-on-light");
-  });
-  window.addEventListener("mouseenter", () => document.body.classList.add("cursor-ready"));
-
-  const INTERACTIVE = "a, button, input, select, textarea, .service-card, .why-card, .step-card, .payout-card, .offer-board";
-
-  document.addEventListener("mouseover", (event) => {
-    if (event.target.closest(INTERACTIVE)) document.body.classList.add("cursor-active");
-  });
-
-  document.addEventListener("mouseout", (event) => {
-    if (event.target.closest(INTERACTIVE)) document.body.classList.remove("cursor-active");
-  });
-}
-
-function setupInteractiveGlow() {
-  if (prefersReducedMotion()) return;
-
-  const targets = [
-    ".header-inner",
-    ".glass-device",
-    ".floating-panel",
-    ".metric-card",
-    ".ios-wallet-card",
-    ".ios-notification",
-    ".service-card",
-    ".why-card",
-    ".step-card",
-    ".stats-panel",
-    ".contact-form",
-    ".direct-links a"
-  ].join(",");
-
-  $$(targets).forEach((element) => {
-    let raf = 0;
-    let clientX = 0;
-    let clientY = 0;
-
-    element.addEventListener("pointermove", (event) => {
-      clientX = event.clientX;
-      clientY = event.clientY;
-      if (raf) return;
-
-      raf = requestAnimationFrame(() => {
-        const rect = element.getBoundingClientRect();
-        element.style.setProperty("--mx", `${clientX - rect.left}px`);
-        element.style.setProperty("--my", `${clientY - rect.top}px`);
-        raf = 0;
-      });
-    }, { passive: true });
-  });
-}
-
-function setupTilt() {
-  if (!window.matchMedia("(pointer: fine)").matches || prefersReducedMotion()) return;
-  const targets = $$(".service-card, .why-card, .step-card, .metric-card, .ios-wallet-card, .ios-notification, .direct-links a");
-
-  targets.forEach((element) => {
-    let raf = 0;
-    let clientX = 0;
-    let clientY = 0;
-
-    element.addEventListener("pointermove", (event) => {
-      clientX = event.clientX;
-      clientY = event.clientY;
-      if (raf) return;
-
-      raf = requestAnimationFrame(() => {
-        const rect = element.getBoundingClientRect();
-        const x = (clientX - rect.left) / rect.width - 0.5;
-        const y = (clientY - rect.top) / rect.height - 0.5;
-        element.style.transform = `perspective(900px) rotateX(${(-y * 3.5).toFixed(2)}deg) rotateY(${(x * 3.5).toFixed(2)}deg) translateY(-3px)`;
-        raf = 0;
-      });
-    }, { passive: true });
-
-    element.addEventListener("pointerleave", () => {
-      if (raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      element.style.transform = "";
-    });
-  });
-}
-
-function setupParallax() {
-  if (!window.matchMedia("(pointer: fine)").matches || prefersReducedMotion()) return;
-  const visual = $(".company-visual");
-  if (!visual) return;
-
-  let raf = 0;
-  let clientX = 0;
-  let clientY = 0;
-
-  visual.addEventListener("pointermove", (event) => {
-    clientX = event.clientX;
-    clientY = event.clientY;
-    if (raf) return;
-
-    raf = requestAnimationFrame(() => {
-      const rect = visual.getBoundingClientRect();
-      const x = (clientX - rect.left) / rect.width - 0.5;
-      const y = (clientY - rect.top) / rect.height - 0.5;
-
-      $$(".floating-panel", visual).forEach((panel, index) => {
-        const depth = (index + 1) * 10;
-        panel.style.transform = `translate3d(${(x * depth).toFixed(1)}px, ${(y * depth).toFixed(1)}px, 0)`;
-      });
-
-      raf = 0;
-    });
-  }, { passive: true });
-
-  visual.addEventListener("pointerleave", () => {
-    if (raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    }
-    $$(".floating-panel", visual).forEach((panel) => {
-      panel.style.transform = "";
-    });
-  });
-}
-
-function setupOfferInteraction() {
-  if (!window.matchMedia("(pointer: fine)").matches || prefersReducedMotion()) return;
-
-  const board = $("[data-offer-board]");
-  if (!board) return;
-
-  const orbs = $$("[data-offer-orb]", board);
-  const main = $(".offer-main", board);
-  let raf = 0;
-  let clientX = 0;
-  let clientY = 0;
-
-  board.addEventListener("pointerenter", () => {
-    board.classList.add("is-interacting");
-  });
-
-  board.addEventListener("pointermove", (event) => {
-    clientX = event.clientX;
-    clientY = event.clientY;
-    if (raf) return;
-
-    raf = requestAnimationFrame(() => {
-      const rect = board.getBoundingClientRect();
-      const x = (clientX - rect.left) / rect.width - 0.5;
-      const y = (clientY - rect.top) / rect.height - 0.5;
-
-      orbs.forEach((orb, index) => {
-        const depth = [34, -24, 18][index] || 14;
-        orb.style.transform = `translate3d(${(x * depth).toFixed(1)}px, ${(y * depth).toFixed(1)}px, 0)`;
-      });
-
-      if (main) {
-        main.style.transform = `translate3d(${(-x * 8).toFixed(1)}px, ${(-y * 6).toFixed(1)}px, 0)`;
-      }
-
-      raf = 0;
-    });
-  }, { passive: true });
-
-  board.addEventListener("pointerleave", () => {
-    if (raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    }
-
-    board.classList.remove("is-interacting");
-    orbs.forEach((orb) => {
-      orb.style.transform = "";
-    });
-    if (main) main.style.transform = "";
-  });
-}
-
-function setupEscape() {
-  window.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    $("[data-language]")?.classList.remove("open");
-    $("[data-mobile-menu]")?.classList.remove("open");
-    $("[data-lang-toggle]")?.setAttribute("aria-expanded", "false");
-    $("[data-menu-toggle]")?.setAttribute("aria-expanded", "false");
-  });
 }
 
 /* =============================================
@@ -1188,159 +1161,37 @@ function setupScrollProgress() {
 }
 
 /* =============================================
-   PARTICLE CANVAS BACKGROUND
-   ============================================= */
-
-function setupParticleCanvas() {
-  if (prefersReducedMotion()) return;
-
-  const canvas = document.getElementById('particle-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d', { alpha: true });
-  let W, H, particles, animId;
-
-  // Зменшено COUNT 55→28 і MAX_DIST 130→80 → ~85% менше обчислень на кадр
-  const COUNT    = 28;
-  const MAX_DIST = 80;
-  const MAX_DIST_SQ = MAX_DIST * MAX_DIST; // уникаємо sqrt — порівнюємо квадрати
-  const COLORS = [
-    'rgba(93, 125, 255,',
-    'rgba(139, 92, 246,',
-    'rgba(40, 209, 146,',
-    'rgba(215, 174, 98,'
-  ];
-
-  // Обмежуємо FPS до 30 — для плавного фону 30 FPS достатньо
-  const TARGET_MS = 1000 / 30;
-  let lastTime = 0;
-
-  function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-
-  function createParticle() {
-    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    return {
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: (Math.random() - 0.5) * 0.3,
-      r: Math.random() * 1.6 + 0.5,
-      alpha: Math.random() * 0.45 + 0.15,
-      color,
-    };
-  }
-
-  function init() {
-    resize();
-    particles = Array.from({ length: COUNT }, createParticle);
-  }
-
-  function tick(now) {
-    animId = requestAnimationFrame(tick);
-
-    // Пропускаємо кадр якщо ще не пройшло TARGET_MS
-    if (now - lastTime < TARGET_MS) return;
-    lastTime = now;
-
-    ctx.clearRect(0, 0, W, H);
-
-    for (let i = 0; i < COUNT; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-
-      if (p.x < -10) p.x = W + 10;
-      else if (p.x > W + 10) p.x = -10;
-      if (p.y < -10) p.y = H + 10;
-      else if (p.y > H + 10) p.y = -10;
-
-      // Малюємо крапку
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.color + p.alpha + ')';
-      ctx.fill();
-
-      // З'єднуємо лініями — порівнюємо квадрат відстані (без sqrt)
-      for (let j = i + 1; j < COUNT; j++) {
-        const q = particles[j];
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-        const distSq = dx * dx + dy * dy;
-
-        if (distSq < MAX_DIST_SQ) {
-          // Quadratic falloff — avoids Math.sqrt entirely
-          const lineAlpha = (1 - distSq / MAX_DIST_SQ) * 0.14;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = p.color + lineAlpha + ')';
-          ctx.lineWidth = 0.6;
-          ctx.stroke();
-        }
-      }
-    }
-  }
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { resize(); }, 200);
-  }, { passive: true });
-
-  init();
-  animId = requestAnimationFrame(tick);
-}
-
-/* =============================================
    ACTIVE NAV LINK TRACKING
    ============================================= */
 
 function setupActiveNav() {
-  const navLinks = $$('.desktop-nav a');
-  if (!navLinks.length) return;
-
-  const sectionIds = navLinks.map(a => a.getAttribute('href').replace('#', '')).filter(Boolean);
-  const sections   = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+  const navLinks = $$('.desktop-nav a, [data-mobile-menu] a');
+  const sections = [...new Set(navLinks.map((link) => link.hash.slice(1)))].map((id) => document.getElementById(id)).filter(Boolean);
   if (!sections.length) return;
-
-  const setActive = (href) => {
-    navLinks.forEach(link =>
-      link.classList.toggle('nav-active', link.getAttribute('href') === href)
-    );
-  };
-
-  // ── Immediate update on click ──────────────────────────────────────────
-  // IntersectionObserver fires asynchronously (can be 300-1000ms late).
-  // Clicking a link should switch the highlight right away.
-  let clickLockTimer = 0;
-
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      setActive(link.getAttribute('href'));
-      // Lock the scroll-observer from overriding for 1.4s
-      // (enough time for smooth-scroll to settle).
-      clearTimeout(clickLockTimer);
-      clickLockTimer = setTimeout(() => { clickLockTimer = 0; }, 1400);
+  let ticking = false;
+  const update = () => {
+    const offset = ($('[data-header]')?.getBoundingClientRect().bottom || 80) + 48;
+    let active = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= offset) active = section;
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) active = sections.at(-1);
+    navLinks.forEach((link) => {
+      const selected = link.hash === `#${active.id}`;
+      link.classList.toggle('nav-active', selected);
+      if (selected) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
-  });
-
-  // ── Scroll-based update (only while not click-locked) ─────────────────
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (clickLockTimer) return; // user just clicked — don't fight it
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          setActive('#' + entry.target.id);
-        }
-      });
-    },
-    { threshold: 0.25, rootMargin: '-80px 0px -35% 0px' }
-  );
-
-  sections.forEach(s => observer.observe(s));
+    ticking = false;
+  };
+  const scheduleUpdate = () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  };
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate, { passive: true });
+  window.addEventListener('hashchange', scheduleUpdate);
+  document.addEventListener('aureon:languagechange', scheduleUpdate);
+  update();
 }
 
 /* =============================================
@@ -1372,6 +1223,7 @@ function setupHeaderScroll() {
    ============================================= */
 
 function setupCounters() {
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) return;
   const statsPanel = $('.stats-panel');
   if (!statsPanel) return;
 
@@ -1423,6 +1275,7 @@ function setupCounters() {
    ============================================= */
 
 function setupRipple() {
+  if (prefersReducedMotion()) return;
   const targets = $$('.button, .offer-final-cta');
 
   targets.forEach(el => {
@@ -1454,41 +1307,6 @@ function setupRipple() {
 }
 
 /* =============================================
-   MAGNETIC EFFECT ON PRIMARY CTAs
-   ============================================= */
-
-function setupMagneticCTAs() {
-  if (!window.matchMedia('(pointer: fine)').matches || prefersReducedMotion()) return;
-
-  const targets = $$('.company-actions .button:first-child, .hero-actions .button:first-child, .offer-final-cta');
-
-  targets.forEach(el => {
-    let raf = 0;
-    let mx = 0, my = 0;
-
-    el.addEventListener('pointermove', (e) => {
-      mx = e.clientX;
-      my = e.clientY;
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = (mx - cx) * 0.28;
-        const dy = (my - cy) * 0.28;
-        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) translateY(-2px)`;
-        raf = 0;
-      });
-    }, { passive: true });
-
-    el.addEventListener('pointerleave', () => {
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-      el.style.transform = '';
-    });
-  });
-}
-
-/* =============================================
    STAGGERED REVEALS (add delays to siblings)
    ============================================= */
 
@@ -1505,22 +1323,15 @@ function enhanceRevealStagger() {
 }
 
 setupScrollProgress();
-setupParticleCanvas();
 setupActiveNav();
 setupHeaderScroll();
 setupCounters();
 setupRipple();
-setupMagneticCTAs();
 enhanceRevealStagger();
 setupLanguageMenu();
 setupMobileMenu();
 setupCustomSelects();
 setupContactForm();
-setupCursor();
-setupInteractiveGlow();
-setupTilt();
-setupParallax();
-setupOfferInteraction();
-setupEscape();
+setupFaqSearch();
 applyLanguage(lang);
 observeReveals();

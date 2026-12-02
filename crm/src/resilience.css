@@ -1,0 +1,4 @@
+.workspace-recovery { min-height: 100dvh; padding: 40px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 24px; }
+.workspace-recovery > svg { width: 66px; height: 70px; color: var(--lime); }
+.workspace-recovery h1 { font-size: clamp(32px, 5vw, 48px); max-width: 600px; }
+.workspace-recovery p { color: var(--muted); max-width: 420px; line-height: 1.75; }

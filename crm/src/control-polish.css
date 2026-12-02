@@ -1,0 +1,120 @@
+/* One control language: charcoal surfaces, thin sage edges and lime selection. */
+.segment-control,
+.auth-tabs {
+  border: 1px solid rgba(180, 204, 154, .19);
+  border-radius: 7px;
+  background: #101710;
+  box-shadow: inset 0 1px 0 rgba(232, 251, 209, .025);
+}
+.segment-control > button,
+.auth-tabs > button {
+  min-height: 44px;
+  padding: 10px 14px;
+  color: #aebfa0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.segment-control > button {
+  border-right: 1px solid rgba(180, 204, 154, .14);
+}
+.segment-control > button:last-child { border-right: 0; }
+.segment-control > button:hover:not(:disabled):not(.active),
+.auth-tabs > button:hover:not(:disabled):not(.active) {
+  color: #e8f1dc;
+  background: #202d19;
+}
+.segment-control > button.active,
+.segment-control > button[aria-pressed='true'] {
+  color: #172208;
+  background: var(--lime);
+  font-weight: 600;
+}
+.auth-tabs > button { border-bottom: 2px solid transparent; }
+.auth-tabs > button.active {
+  color: var(--lime);
+  background: linear-gradient(180deg, rgba(199, 255, 0, .035), rgba(199, 255, 0, .085));
+  border-bottom-color: var(--lime);
+}
+.segment-control > button:focus-visible,
+.auth-tabs > button:focus-visible {
+  outline: 1px solid var(--lime);
+  outline-offset: -4px;
+}
+.segment-control > button.active:focus-visible,
+.segment-control > button[aria-pressed='true']:focus-visible {
+  outline-color: #172208;
+}
+.segment-control > button:disabled,
+.auth-tabs > button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Detail tabs keep their horizontal layout and a quiet active underline. */
+.tab-list { border-bottom-color: rgba(180, 204, 154, .2); }
+.tab-list > .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 14px;
+  color: #a9bc9a;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  line-height: 1.5;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.tab-list > .tab:hover:not(:disabled) { color: #e3eed7; background: rgba(199, 255, 0, .035); }
+.tab-list > .tab.active,
+.tab-list > .tab[aria-selected='true'] {
+  color: var(--lime);
+  border-bottom-color: var(--lime);
+  background: rgba(199, 255, 0, .045);
+}
+.tab-list > .tab:focus-visible { outline: 1px solid var(--lime); outline-offset: -4px; }
+.tab-list > .tab:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Context widths for the shared combobox; its menu styling lives in select.css. */
+.filter-select .aureon-select { min-width: 0; max-width: 190px; }
+.filter-select .aureon-select-trigger { min-height: 44px; font-size: 12px; }
+.language-select { min-width: 0; flex-shrink: 0; }
+.language-select .aureon-select { width: 64px; min-width: 64px; }
+.language-select .aureon-select-trigger {
+  width: 100%; min-height: 44px; padding: 8px 9px;
+  font-size: 12px; font-weight: 600; gap: 6px;
+}
+.language-select .aureon-select-trigger svg { width: 12px; height: 12px; }
+.rows-per-page .aureon-select { width: 72px; min-width: 72px; flex: 0 0 72px; }
+.rows-per-page .aureon-select-trigger { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 12px; }
+
+/* Native value-entry behavior stays intact without the bright platform spinner. */
+input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] { accent-color: var(--lime); }
+input[type='checkbox'], input[type='radio'] { min-width: 18px; min-height: 18px; }
+input[type='range'] { min-height: 44px; }
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible,
+input[type='range']:focus-visible { outline: 1px solid var(--lime); outline-offset: 3px; }
+
+@media (max-width: 680px) {
+  .panel-toolbar .filter-select .aureon-select { flex: 1; width: 100%; max-width: none; }
+  .panel-toolbar .filter-select .aureon-select-trigger { width: 100%; min-width: 100px; }
+  .topbar .language-select .aureon-select { width: 56px; min-width: 56px; }
+  .topbar .language-select .aureon-select-trigger { min-width: 56px; padding-inline: 7px; }
+  .segment-control > button, .auth-tabs > button { padding-inline: 12px; }
+  .tab-list > .tab { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segment-control > button, .auth-tabs > button, .tab-list > .tab { transition: none; }
+}
+@media (max-width: 420px) {
+  .topbar .breadcrumb { display: none; }
+}

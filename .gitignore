@@ -1,3 +1,9 @@
 dist/
 *.tar.gz
 .qa-*.png
+
+.DS_Store
+**/.DS_Store
+node_modules/
+.env
+.env.*

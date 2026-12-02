@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050505">
+    <script src="theme-init.js?v=20261201-light"></script>
     <meta
       name="description"
       content="Aureon Enterprise buys and rents Google Play Console accounts with fast USDT payouts, private communication, and transparent long-term cooperation."
@@ -57,14 +58,19 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png?v=20260712-brand-icon">
     <link rel="icon" type="image/png" sizes="512x512" href="favicon-512x512.png?v=20260712-brand-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180x180.png?v=20260712-brand-icon">
-    <link rel="stylesheet" href="styles.css?v=20260811-android-edition">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=20261201-motion-restored">
+    <link rel="stylesheet" href="motion.css?v=20261201-no-cursor-glow">
+    <link rel="stylesheet" href="orbital-experience.css?v=20261201-clean-orbit">
+    <link rel="stylesheet" href="offer-calculator.css?v=20261201-motion-restored">
+    <link rel="stylesheet" href="light-theme.css?v=20261201-light">
   </head>
   <body>
     <div id="scroll-progress" aria-hidden="true"></div>
     <canvas id="particle-canvas" aria-hidden="true"></canvas>
     <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
     <div class="cursor-halo" data-cursor-halo aria-hidden="true"></div>
-    <div class="page-spotlight" data-page-spotlight aria-hidden="true"></div>
     <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
     <header class="site-header" data-header>
@@ -86,9 +92,14 @@
           <a href="#teams" data-i18n="nav_teams">Who We Work With</a>
           <a href="#faq" data-i18n="nav_faq">FAQ</a>
           <a href="#contact" data-i18n="nav_contact">Contact</a>
+          <a href="/crm/">CRM</a>
         </nav>
 
         <div class="header-actions">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+          </button>
           <div class="language" data-language>
             <button class="lang-toggle" type="button" data-lang-toggle aria-expanded="false" aria-label="Change language">
               <span data-current-flag>🇺🇸</span>
@@ -119,6 +130,7 @@
         <a href="#teams" data-i18n="nav_teams">Who We Work With</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
         <a href="#contact" data-i18n="nav_contact">Contact</a>
+          <a href="/crm/">CRM</a>
       </div>
     </header>
 
@@ -150,6 +162,8 @@
             <img
               class="hero-phone-render"
               src="hero-android-render.png?v=20260712"
+              data-theme-dark-src="hero-android-render.png?v=20260712"
+              data-theme-light-src="hero-android-render-light.png?v=20261201-light"
               width="1407"
               height="1118"
               alt=""
@@ -177,40 +191,51 @@
               </a>
               <a class="button button-ghost dark" href="#offer" data-i18n="promo_label">Our Offer</a>
             </div>
-            <div class="trust-row">
-              <div><strong>USDT</strong><span data-i18n="trust1">Instant USDT Payment</span></div>
-              <div><strong>Private</strong><span data-i18n="trust2">Secure & Confidential</span></div>
-              <div><strong>24h</strong><span data-i18n="trust3">Same-Day Response</span></div>
-            </div>
           </div>
 
-          <div class="hero-card-stack reveal" aria-hidden="true">
-            <div class="metric-card top-card">
-              <span data-i18n="fc_label">Accounts Acquired</span>
-              <strong>500+</strong>
-            </div>
-            <div class="ios-wallet-card">
-              <span>USDT</span>
-              <strong data-i18n="wallet_instant">Instant</strong>
-              <i></i>
-            </div>
-            <div class="developer-orbit">
-              <div class="orbit-ring"></div>
-              <div class="orbit-ring small"></div>
-              <div class="developer-badge">
-                <span class="developer-logo-frame">
-                  <img src="aureon-developer-logo-clean.png" alt="Aureon Enterprise">
-                </span>
-                <strong>Google Play</strong>
+          <div class="orbital-experience">
+            <div class="hero-card-stack reveal" role="group" aria-labelledby="partnership-visual-title">
+              <h3 class="sr-only" id="partnership-visual-title" data-ui-text="partnership_title">Partnership at a glance</h3>
+              <canvas class="orbital-field" data-orbital-field aria-hidden="true"></canvas>
+              <button class="metric-card top-card" type="button" data-orbit-node="accounts" aria-pressed="false">
+                <span data-i18n="fc_label">Accounts Acquired</span>
+                <strong>1000+</strong>
+              </button>
+              <button class="ios-notification" type="button" data-orbit-node="review" aria-pressed="false">
+                <span data-i18n="notif_label">Play Review</span>
+                <strong><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="m6 10 3 3 5-6"></path></svg><span data-i18n="notif_status">Ready for review</span></strong>
+              </button>
+              <div class="developer-orbit">
+                <div class="orbit-ring" aria-hidden="true"></div>
+                <div class="orbit-ring small" aria-hidden="true"></div>
+                <button class="developer-badge" type="button" data-orbit-core aria-label="Activate the partnership orbit">
+                  <span class="developer-logo-frame" aria-hidden="true">
+                    <svg viewBox="0 0 96 100">
+                      <defs>
+                        <linearGradient id="orbit-logo-face" x1="12" y1="15" x2="79" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ffd0"></stop><stop offset=".32" stop-color="#d2ff39"></stop><stop offset=".58" stop-color="#c7ff00"></stop><stop offset="1" stop-color="#9dca00"></stop></linearGradient>
+                        <linearGradient id="orbit-logo-edge" x1="48" y1="5" x2="83" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ffd0"></stop><stop offset="1" stop-color="#7e9f1b"></stop></linearGradient>
+                      </defs>
+                      <path class="developer-logo-depth" d="M48 5 91 90H68L58 69H38L28 90H5L48 5Z" transform="translate(0 4)"></path>
+                      <path class="developer-logo-shape" d="M48 5 91 90H68L58 69H38L28 90H5L48 5Z"></path>
+                      <path class="developer-logo-facet" d="m48 5 43 85H80L48 25Z"></path>
+                      <path class="developer-logo-rim" d="M28 90H5L48 5l43 85H68"></path>
+                      <path class="developer-logo-inset" d="m48 27 18 11v24L48 73 30 62V38Z"></path>
+                      <path d="m48 31 14 9v19l-14 9-14-9V40Z"></path><path d="m40 56 8-16 8 16m-12 4h8"></path>
+                    </svg>
+                  </span>
+                  <strong>Google Play</strong>
+                  <span class="orbit-core-action"><span class="orbit-core-caption" data-orbit-caption>Activate orbit</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7a6.5 6.5 0 1 0 .3 5M16 3v4h-4"></path></svg></span>
+                </button>
               </div>
-            </div>
-            <div class="metric-card bottom-card">
-              <span data-i18n="vb_title">Trusted Buyer</span>
-              <strong data-i18n="vb_sub">Since 2022</strong>
-            </div>
-            <div class="ios-notification">
-              <span data-i18n="notif_label">Play Review</span>
-              <strong data-i18n="notif_status">Ready for review</strong>
+              <button class="ios-wallet-card" type="button" data-orbit-node="payment" aria-pressed="false">
+                <span>USDT</span>
+                <strong data-i18n="wallet_instant">Instant</strong>
+                <i aria-hidden="true"></i>
+              </button>
+              <button class="metric-card bottom-card" type="button" data-orbit-node="trust" aria-pressed="false">
+                <span data-i18n="vb_title">Trusted Buyer</span>
+                <strong data-i18n="vb_sub">Since 2022</strong>
+              </button>
             </div>
           </div>
         </div>
@@ -229,16 +254,19 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h15l-2 10H8L6 7ZM6 7 5 4H3"></path><path d="M9 21h.1M18 21h.1"></path></svg>
               <h3 data-i18n="svc1_title">We Buy Accounts</h3>
               <p data-i18n="svc1_text">Sell your Android developer account to us for an instant one-time USDT payment. Fresh or active accounts, single or in batches - we review and respond same day.</p>
+              <a class="service-link" href="#contact" data-service-choice="sell"><span data-ui-text="sell_cta">Get a purchase offer</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3h10v10M15 3 3 15"></path></svg></a>
             </article>
             <article class="service-card reveal">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z"></path><path d="M10 7h4M10 11h4M10 15h2"></path></svg>
               <h3 data-i18n="svc2_title">We Rent Accounts</h3>
               <p data-i18n="svc2_text">We pay you a recurring fee to publish apps under your Android developer account. Earn up to $580 in your first month with zero effort on your part.</p>
+              <a class="service-link" href="#income-calculator"><span data-ui-text="rent_cta">Calculate rental income</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3h10v10M15 3 3 15"></path></svg></a>
             </article>
             <article class="service-card reveal">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8h14M7 16h10"></path></svg>
               <h3 data-i18n="svc3_title">You Stay in Control</h3>
               <p data-i18n="svc3_text">We handle the entire publishing process. Your account, your rules - we operate transparently and keep you informed every step of the way.</p>
+              <a class="service-link" href="#contact" data-service-choice="valuation"><span data-ui-text="valuation_cta">Get a free valuation</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3h10v10M15 3 3 15"></path></svg></a>
             </article>
           </div>
         </div>
@@ -291,6 +319,7 @@
             </div>
 
             <p class="formula" data-i18n="offer_formula">$80 review + $80 live + 4 × $80 weekly + $100 monthly bonus = up to $580 in the first month</p>
+            <div id="income-calculator" data-partnership-calculator></div>
 
             <div class="buyout-band">
               <span data-i18n="buyout_label">Selling instead of renting?</span>
@@ -386,9 +415,9 @@
             </div>
           </div>
           <div class="stats-panel reveal">
-            <div><span class="stats-emoji">📊</span><div class="stats-text"><strong>500+</strong><span data-i18n="tsc1_label">Accounts Purchased</span></div></div>
-            <div><span class="stats-emoji">🌍</span><div class="stats-text"><strong>30+</strong><span data-i18n="tsc2_label">Countries</span></div></div>
-            <div><span class="stats-emoji">💬</span><div class="stats-text"><strong>4</strong><span data-i18n="tsc3_label">Languages</span></div></div>
+            <div><div class="stats-text"><strong>1000+</strong><span data-i18n="tsc1_label">Accounts Purchased</span></div></div>
+            <div><div class="stats-text"><strong>30+</strong><span data-i18n="tsc2_label">Countries</span></div></div>
+            <div><div class="stats-text"><strong>4</strong><span data-i18n="tsc3_label">Languages</span></div></div>
           </div>
         </div>
       </section>
@@ -400,7 +429,20 @@
             <h2 id="faq-title" data-i18n="sec_title_faq">Frequently Asked Questions</h2>
             <p data-i18n="sec_sub_faq">Everything you need to know about selling or renting your account to us.</p>
           </div>
-          <div class="faq-grid" data-faq-grid></div>
+          <div class="faq-tools">
+            <label class="faq-search-label" for="faq-search" data-i18n="faq_search_label">Find an answer</label>
+            <div class="faq-search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+              <input id="faq-search" type="search" data-faq-search data-placeholder="faq_search_ph" placeholder="Search questions and answers…" autocomplete="off" aria-controls="faq-results">
+              <button type="button" data-faq-clear data-i18n="faq_clear" hidden>Clear</button>
+            </div>
+            <p class="faq-result-count" data-faq-count role="status" aria-live="polite"></p>
+          </div>
+          <div class="faq-grid" id="faq-results" data-faq-grid></div>
+          <div class="faq-empty" data-faq-empty hidden>
+            <p data-i18n="faq_no_results">No matching answers. Try another search or contact our team.</p>
+            <a class="service-link" href="#contact" data-ui-text="ask_team">Ask our team ↗</a>
+          </div>
         </div>
       </section>
 
@@ -415,23 +457,30 @@
               <a href="https://wa.me/351960412012" target="_blank" rel="noreferrer"><span>WhatsApp</span>+351 960 412 012</a>
               <a href="mailto:aur.ent.global@gmail.com"><span>Email</span>aur.ent.global@gmail.com</a>
             </div>
+            <button class="copy-contact" type="button" data-copy-email><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"></path></svg><span data-ui-text="copy_email">Copy email address</span></button>
           </div>
 
-          <form class="contact-form reveal" data-contact-form>
+          <form class="contact-form reveal" data-contact-form novalidate aria-labelledby="form-title">
+            <div class="form-intro">
+              <h3 id="form-title" data-ui-text="form_title">Let's discuss your account</h3>
+              <p data-ui-text="form_intro">About a minute. No obligation.</p>
+            </div>
             <label>
               <span data-i18n="form_name">Your Name</span>
-              <input name="name" type="text" data-placeholder="form_name_ph" placeholder="Your full name" required>
+              <input name="name" type="text" autocomplete="name" minlength="2" maxlength="100" aria-describedby="name-error" data-placeholder="form_name_ph" placeholder="Your full name" required>
+              <small class="field-error" id="name-error" data-field-error="name"></small>
             </label>
             <label>
               <span data-i18n="form_contact">Telegram / Email</span>
-              <input name="contact" type="text" data-placeholder="form_contact_ph" placeholder="@username or email" required>
+              <input name="contact" type="text" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-describedby="contact-error" data-placeholder="form_contact_ph" placeholder="@username or email" required>
+              <small class="field-error" id="contact-error" data-field-error="contact"></small>
             </label>
             <label>
-              <span data-i18n="form_service">I Want To</span>
+              <span id="service-label" data-i18n="form_service">I Want To</span>
               <div class="custom-select" data-custom-select>
                 <input type="hidden" name="service">
-                <button type="button" class="custom-select-btn" aria-haspopup="listbox" aria-expanded="false">
-                  <span class="custom-select-val" data-i18n="form_service_ph">Choose an option…</span>
+                <button type="button" class="custom-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="service-label service-value" aria-describedby="service-error" aria-required="true">
+                  <span class="custom-select-val" id="service-value" data-i18n="form_service_ph">Choose an option…</span>
                   <svg class="custom-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 9l6 6 6-6"/>
                   </svg>
@@ -443,15 +492,24 @@
                   <li role="option" tabindex="-1" data-value="referral"  data-i18n="form_service_sell">Refer Someone</li>
                 </ul>
               </div>
+              <small class="field-error" id="service-error" data-field-error="service"></small>
             </label>
             <label>
               <span data-i18n="form_msg">Message</span>
-              <textarea name="message" rows="5" data-placeholder="form_msg_ph" placeholder="Tell us about your account - type, age, status..."></textarea>
+              <textarea name="message" rows="4" maxlength="5000" aria-describedby="message-error" data-placeholder="form_msg_ph" placeholder="Tell us about your account - type, age, status..."></textarea>
+              <small class="field-error" id="message-error" data-field-error="message"></small>
             </label>
+            <label class="form-consent">
+              <input type="checkbox" name="consent" required aria-describedby="consent-error">
+              <span><span data-ui-text="consent">I agree to the processing of my details to respond to this enquiry.</span> <a href="privacy-policy.html" target="_blank" rel="noopener" data-ui-text="privacy">Privacy policy</a></span>
+              <small class="field-error" id="consent-error" data-field-error="consent"></small>
+            </label>
+            <div hidden aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
             <button class="button form-submit" type="submit">
               <span data-i18n="form_submit">Send Message</span>
               <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12"></path><path d="m10 4 5 5-5 5"></path></svg>
             </button>
+            <p class="form-feedback" data-form-feedback role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
         </div>
       </section>
@@ -479,7 +537,7 @@
           <a href="#why" data-i18n="footer_why">Why Work With Us</a>
           <a href="#how" data-i18n="nav_how">How It Works</a>
           <a href="#faq" data-i18n="nav_faq">FAQ</a>
-          <a href="privacy-policy.html">Privacy Policy</a>
+          <a href="privacy-policy.html" data-ui-text="privacy">Privacy Policy</a>
         </div>
         <div class="footer-langs">
           <button type="button" data-lang="en">🇺🇸 EN</button>
@@ -517,6 +575,19 @@
       <p class="shell android-attribution">Android is a trademark of Google LLC. The Android robot is reproduced or modified from work created and shared by Google and used according to the Creative Commons 3.0 Attribution License.</p>
     </footer>
 
-    <script src="app.js?v=20260811-android-edition"></script>
+    <a class="back-to-top" href="#company" data-back-top hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"></path></svg><span class="sr-only" data-ui-text="back_top">Back to top</span></a>
+    <nav class="mobile-contact-bar" data-contact-bar aria-label="Quick actions" hidden>
+      <a href="#income-calculator" data-ui-text="calculate">Calculate income</a>
+      <a href="#contact" data-ui-text="get_offer">Get an offer ↗</a>
+    </nav>
+    <div class="site-toast" data-site-toast role="status" aria-live="polite" hidden></div>
+    <noscript><style>.reveal { opacity: 1; transform: none; } .contact-form, .faq-tools { display: none; }</style></noscript>
+    <script src="app.js?v=20261201-ui-polish" defer></script>
+    <script src="enhancements.js?v=20261201-orbital-scene" defer></script>
+    <script src="offer-calculator.js?v=20261201-motion-restored" defer></script>
+    <script src="motion.js?v=20261201-theme-aware" defer></script>
+    <script src="orbital-field.js?v=20261201-theme-aware" defer></script>
+    <script src="orbital-interaction.js?v=20261201-clean-orbit" defer></script>
+    <script src="theme.js?v=20261201-light-adaptive" defer></script>
   </body>
 </html>

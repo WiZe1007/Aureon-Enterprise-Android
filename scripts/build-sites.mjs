@@ -3,13 +3,25 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
-const output = new URL("../dist/server/", import.meta.url);
+const deploymentOrigin = process.env.AUREON_SITE_ORIGIN || "https://aureon-android.nemofresh.chatgpt.site";
 const files = [
   "index.html",
   "privacy-policy.html",
+  "theme-init.js",
+  "theme.js",
+  "light-theme.css",
   "styles.css",
   "app.js",
+  "motion.js",
+  "motion.css",
+  "orbital-field.js",
+  "orbital-interaction.js",
+  "orbital-experience.css",
+  "enhancements.js",
+  "offer-calculator.js",
+  "offer-calculator.css",
   "hero-android-render.png",
+  "hero-android-render-light.png",
   "android-offer-logo.png",
   "aureon-developer-logo-clean.png",
   "usdt-offer-logo.png",
@@ -42,6 +54,11 @@ const routes = {};
 for (const file of files) {
   const extension = extname(file);
   const contents = await readFile(new URL(file, root));
+  if ([".html", ".xml", ".txt"].includes(extension)) {
+    const adjusted = contents.toString("utf8").replaceAll("https://aureonenterprises.com", deploymentOrigin);
+    routes[`/${file}`] = { body: adjusted, encoding: "text", type: contentTypes[extension] };
+    continue;
+  }
   routes[`/${file}`] = {
     body: textExtensions.has(extension) ? contents.toString("utf8") : contents.toString("base64"),
     encoding: textExtensions.has(extension) ? "text" : "base64",
@@ -51,38 +68,36 @@ for (const file of files) {
 
 routes["/"] = routes["/index.html"];
 
-const worker = `const routes = ${JSON.stringify(routes)};
-
-function decodeBase64(value) {
-  const binary = atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return bytes;
-}
-
-export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    const pathname = url.pathname !== "/" && url.pathname.endsWith("/")
-      ? url.pathname.slice(0, -1)
-      : url.pathname;
-    const asset = routes[pathname] ?? routes[pathname + ".html"];
-
-    if (!asset) {
-      return new Response("Not found", { status: 404 });
+// Serve both products from one origin so the CRM's protected cookies and API
+// requests remain same-origin. Runtime databases, credentials and uploads are
+// never copied into this artifact.
+const { build } = await import('../crm/node_modules/vite/dist/node/index.js');
+await build({ root: fileURLToPath(new URL('../crm/', import.meta.url)), configFile: fileURLToPath(new URL('../crm/vite.config.js', import.meta.url)) });
+const { readdir } = await import('node:fs/promises');
+async function collect(directory, prefix) {
+  for (const item of await readdir(directory, { withFileTypes: true })) {
+    const pathname = join(directory, item.name);
+    if (item.isDirectory()) await collect(pathname, `${prefix}/${item.name}`);
+    else {
+      const extension = extname(item.name);
+      const contents = await readFile(pathname);
+      routes[`${prefix}/${item.name}`] = { body: textExtensions.has(extension) ? contents.toString('utf8') : contents.toString('base64'), encoding: textExtensions.has(extension) ? 'text' : 'base64', type: contentTypes[extension] || 'application/octet-stream' };
     }
-
-    const body = asset.encoding === "base64" ? decodeBase64(asset.body) : asset.body;
-    const headers = new Headers({ "Content-Type": asset.type });
-    if (pathname !== "/" && pathname !== "/index.html") {
-      headers.set("Cache-Control", "public, max-age=86400");
-    }
-
-    return new Response(body, { status: 200, headers });
   }
-};
-`;
-
-await rm(new URL("../dist/", import.meta.url), { recursive: true, force: true });
-await mkdir(output, { recursive: true });
-await writeFile(join(fileURLToPath(output), "index.js"), worker);
+}
+await collect(fileURLToPath(new URL('../crm/dist/', import.meta.url)), '/crm');
+routes['/crm/'] = routes['/crm/index.html'];
+await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true });
+await mkdir(new URL('../dist/.build/', import.meta.url), { recursive: true });
+await writeFile(new URL('../dist/.build/assets.mjs', import.meta.url), `export default ${JSON.stringify(routes)};`);
+await build({
+  root: fileURLToPath(root), configFile: false,
+  build: { target: 'es2022', outDir: 'dist/server', emptyOutDir: true, minify: true,
+    lib: { entry: fileURLToPath(new URL('../crm/server/worker-entry.mjs', import.meta.url)), formats: ['es'], fileName: () => 'index.js' },
+    rolldownOptions: { external: [/^node:/] }
+  }
+});
+await rm(new URL('../dist/.build/', import.meta.url), { recursive: true, force: true });
+await mkdir(new URL('../dist/.openai/', import.meta.url), { recursive: true });
+await writeFile(new URL('../dist/.openai/hosting.json', import.meta.url), await readFile(new URL('../.openai/hosting.json', import.meta.url)));
+console.log('Built Aureon website + CRM with managed D1/R2 storage.');

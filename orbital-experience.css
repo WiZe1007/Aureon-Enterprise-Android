@@ -1,0 +1,118 @@
+/* The existing orbital composition, with charcoal glass and a faceted brand core. */
+.orbital-experience {
+  --orbit-rim: rgba(230, 242, 216, .2);
+  --orbit-glass: #101412;
+  width: 100%; max-width: 560px; min-width: 0; margin-inline: auto;
+}
+.orbital-field { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.orbital-experience .hero-card-stack::before {
+  content: ''; position: absolute; z-index: -1; inset: 16% -5%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 48% 46%, rgba(199,255,0,.055), transparent 57%), radial-gradient(ellipse at 62% 60%, rgba(204,221,230,.035), transparent 68%);
+}
+.hero-card-stack > button {
+  appearance: none; display: block; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  scroll-margin-block: 110px 90px; z-index: 3; overflow: hidden; isolation: isolate;
+  background: linear-gradient(145deg, #191e1a, var(--orbit-glass) 65%);
+  border-color: var(--orbit-rim);
+  box-shadow: inset 0 1px 0 rgba(248,255,235,.035), 0 16px 36px rgba(0,0,0,.24);
+}
+.hero-card-stack > button:not(.motion-tilt), .hero-card-stack > button.motion-tilt {
+  transition: transform .25s ease, border-color .35s ease, box-shadow .35s ease, background-color .35s ease;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero-card-stack > button {
+    background: linear-gradient(145deg, rgba(27,33,28,.88), rgba(12,16,14,.94) 70%);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+}
+.hero-card-stack > button::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(118deg, rgba(246,255,227,.06), transparent 34% 75%, rgba(199,255,0,.015));
+  box-shadow: inset 0 1px 0 rgba(244,255,225,.08);
+}
+.hero-card-stack > button:hover { border-color: rgba(217,239,172,.5); }
+.hero-card-stack > button:focus-visible, .orbital-experience .developer-badge:focus-visible {
+  outline: 2px solid var(--text); outline-offset: 5px;
+}
+.hero-card-stack > button.is-energized {
+  border-color: rgba(199,255,0,.5);
+  box-shadow: 0 0 24px rgba(199,255,0,.045), inset 0 1px 0 rgba(239,255,207,.08);
+}
+.hero-card-stack > button.is-selected {
+  border-color: rgba(199,255,0,.78);
+  box-shadow: inset 3px 0 0 var(--lime), inset 0 1px 0 rgba(239,255,207,.08), 0 16px 36px rgba(0,0,0,.28);
+}
+.hero-card-stack > button::after {
+  content: ''; position: absolute; inset: auto 18px 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lime), #e0ebcf, transparent);
+  opacity: 0; transform: scaleX(.25); transform-origin: center;
+}
+.hero-card-stack > button.is-energized::after { animation: orbit-node-charge 1.4s ease-out; }
+
+.orbital-experience .developer-orbit { z-index: 1; }
+/* Canvas supplies the three orbital planes; quiet rings retain the original silhouette. */
+.orbital-experience .orbit-ring { opacity: .18; border-color: rgba(199,255,0,.2); }
+.orbital-experience .orbit-ring.small { border-color: rgba(218,231,206,.2); }
+.orbital-experience .hero-card-stack:hover .orbit-ring { border-color: rgba(199,255,0,.28); }
+.orbital-experience .hero-card-stack:hover .orbit-ring.small { border-color: rgba(218,231,206,.28); }
+.orbital-experience .orbit-ring.small::after { background: #d9e7cc; box-shadow: 0 0 10px rgba(218,231,206,.15); }
+.orbital-experience .developer-badge {
+  appearance: none; pointer-events: auto; isolation: isolate; padding: 0; margin: 0; width: 190px;
+  text-align: center; color: var(--text); cursor: pointer; gap: 10px;
+  border: 1px solid rgba(228,244,199,.35);
+  background: radial-gradient(ellipse at 29% 16%, rgba(211,233,178,.13), transparent 48%), linear-gradient(150deg, #20291b, #0c120e 57%, #10160e);
+  box-shadow: inset 0 0 0 5px rgba(6,11,7,.65), inset 0 0 0 6px rgba(237,255,210,.065), inset 0 12px 22px rgba(235,255,216,.025), 0 22px 45px rgba(0,0,0,.4), 0 0 50px rgba(199,255,0,.045);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.orbital-experience .developer-badge > * { position: relative; z-index: 1; }
+.orbital-experience .developer-badge::before {
+  content: ''; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(220,238,195,.08); border-top-color: rgba(234,255,202,.62); border-right-color: rgba(199,255,0,.24);
+  animation: orbit-spin 16s linear infinite;
+}
+.orbital-experience .developer-badge::after {
+  content: ''; position: absolute; inset: 9px; z-index: 0; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(133deg, rgba(244,255,230,.1), rgba(244,255,230,.015) 29%, transparent 30% 67%, rgba(199,255,0,.035));
+  border: 1px solid rgba(232,249,206,.07);
+}
+.orbital-experience .developer-badge:hover {
+  border-color: rgba(227,255,183,.75);
+  box-shadow: inset 0 0 0 5px rgba(6,11,7,.65), inset 0 0 0 6px rgba(237,255,210,.1), 0 22px 45px rgba(0,0,0,.4), 0 0 60px rgba(199,255,0,.07);
+}
+.orbital-experience .developer-logo-frame { width: 76px; height: 79px; }
+.orbital-experience .developer-logo-shape { fill: url(#orbit-logo-face); }
+.developer-logo-depth { fill: #5d7810; stroke: none; }
+.developer-logo-facet { fill: url(#orbit-logo-edge); stroke: none; }
+.developer-logo-rim { fill: none; stroke: #efffc9; stroke-width: .65; opacity: .85; }
+.orbit-core-action { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: calc(100% - 24px); }
+.orbit-core-caption { display: block; color: #bdcbb0; font: 500 11px/1.5 var(--body); letter-spacing: .01em; }
+.orbit-core-action > svg { flex: 0 0 12px; width: 12px; height: 12px; color: #b4c89a; transition: transform .35s ease; }
+.developer-badge:hover .orbit-core-action > svg { transform: rotate(45deg); }
+
+/* Opacity-only entrances compose with the original float and pointer tilt. */
+.hero-card-stack.visible > button {
+  animation-name: card-float, orbit-material-in;
+  animation-duration: 6s, .8s;
+  animation-timing-function: ease-in-out, cubic-bezier(.22,.75,.3,1);
+  animation-iteration-count: infinite, 1;
+  animation-delay: var(--orbit-float-delay, 0s), var(--orbit-enter-delay, .12s);
+  animation-fill-mode: none, both;
+}
+.hero-card-stack .ios-notification { --orbit-float-delay: -1.5s; --orbit-enter-delay: .22s; }
+.hero-card-stack .ios-wallet-card { --orbit-float-delay: -3s; --orbit-enter-delay: .32s; }
+.hero-card-stack .bottom-card { --orbit-float-delay: -4.5s; --orbit-enter-delay: .42s; }
+.hero-card-stack.visible .developer-badge { animation: orbit-material-in .85s ease both; }
+.hero-card-stack.visible .orbital-field { animation: orbit-material-in 1.4s ease both; }
+
+@keyframes orbit-node-charge { 20% { opacity: 1; transform: scaleX(.6); } 65% { opacity: .8; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes orbit-material-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 900px) { .orbital-experience { max-width: 540px; } }
+@media (max-width: 640px) {
+  .orbital-experience .developer-badge { width: 164px; gap: 7px; }
+  .orbital-experience .developer-logo-frame { width: 64px; height: 67px; }
+  .orbit-core-caption { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-card-stack > button.is-energized::after, .hero-card-stack.visible > button, .hero-card-stack.visible .developer-badge, .hero-card-stack.visible .orbital-field, .orbital-experience .developer-badge::before { animation: none; }
+  .hero-card-stack > button, .orbital-experience .developer-badge, .orbit-core-action > svg { transition: none; }
+}

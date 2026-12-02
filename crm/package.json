@@ -1,0 +1,15 @@
+{
+  "name": "aureon-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4175",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "seed:demo": "node server/cli.mjs seed-demo"
+  },
+  "dependencies": {"react": "19.3.1", "react-dom": "19.3.1"},
+  "devDependencies": {"vite": "8.4.0", "@vitejs/plugin-react": "6.3.0"}
+}

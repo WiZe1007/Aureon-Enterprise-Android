@@ -1,0 +1,5 @@
+.team-setup-note { margin: 23px 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: var(--surface); font-size: 12px; line-height: 1.7; }
+.team-setup .auth-form { gap: 18px; }
+.team-setup .auth-submit { justify-content: center; }
+.team-setup-cancel { min-height: 44px; margin-top: 16px; padding: 7px 0; white-space: normal; text-align: left; }
+.team-setup-invalid { margin-top: 24px; }

@@ -1,0 +1,162 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Select } from './Select.jsx';
+import { Icon, BrandMark } from './icons.jsx';
+import { useI18n } from './i18n.jsx';
+import { statusLabel, formatDate, money, initials, activityLabel, dateToday } from './utils.js';
+import {
+  ACCOUNT_STATUSES, APP_STATUSES, ArchiveFilter, CsvExport, EmptyState,
+  Pagination, SortHeader, StatusBadge, archiveMatches, formatPayment,
+  matchesSearch, useRecordTable
+} from './workspace-tools.jsx';
+
+export { StatusBadge };
+
+export function ConsoleTable({ data, query = '', onOpen, compact = false, clientId = '', onClearClient, onViewAll, initialStatus = 'all' }) {
+  const { t } = useI18n();
+  const [status, setStatus] = useState(initialStatus);
+  useEffect(() => { setStatus(initialStatus); }, [initialStatus]);
+  const [archive, setArchive] = useState('active');
+  const [search, setSearch] = useState('');
+  const team = data.user.role === 'team';
+  const clients = useMemo(() => new Map((data.clients || []).map(client => [client.id, client])), [data.clients]);
+  const appsByConsole = useMemo(() => {
+    const grouped = new Map();
+    for (const app of data.applications) grouped.set(app.consoleId, [...(grouped.get(app.consoleId) || []), app]);
+    return grouped;
+  }, [data.applications]);
+  const rows = useMemo(() => data.consoles.filter(record => {
+    const owner = clients.get(record.clientId);
+    const apps = appsByConsole.get(record.id) || [];
+    const payments = data.payments.filter(payment => payment.consoleId === record.id);
+    const text = [record.name, record.id, record.googlePlayId, record.accountEmail, record.country,
+      record.dealType, owner?.name, owner?.email, ...apps.flatMap(app => [app.name, app.packageName]),
+      ...payments.flatMap(payment => [payment.reference, payment.recipient])];
+    return (!clientId || record.clientId === clientId)
+      && archiveMatches(record, archive)
+      && matchesSearch(text, query) && matchesSearch(text, search)
+      && (status === 'all' || record.status === status || apps.some(app => app.status === status));
+  }), [data, clients, appsByConsole, query, search, status, archive, clientId]);
+  const table = useRecordTable(rows, {
+    name: record => record.name,
+    client: record => clients.get(record.clientId)?.name || record.accountEmail,
+    status: record => statusLabel(record.status),
+    price: record => record.price,
+    updated: record => record.updatedAt
+  }, { key: 'updated', direction: 'desc' }, [query, search, status, archive, clientId].join('|'));
+  const displayed = compact ? table.sorted.slice(0, 5) : table.visible;
+  const selectedClient = clients.get(clientId);
+
+  return <section className="panel console-panel">
+    <div className="panel-toolbar">
+      <h2>{t(team ? 'Consoles' : 'My consoles')}<span className="count-label">{rows.length}</span></h2>
+      <div className="segment-control" aria-label={t('Account status')}>
+        {[['all', 'All'], ['account_review', 'In review'], ['account_approved', 'Approved']].map(([value, label]) =>
+          <button key={value} className={status === value ? 'active' : ''} aria-pressed={status === value} onClick={() => setStatus(value)}>{t(label)}</button>)}
+      </div>
+      <label className="table-search"><Icon name="search" size={17} />
+        <input value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Search consoles…')} aria-label={t('Search consoles')} />
+      </label>
+      {!compact && <>
+        <label className="filter-select"><span className="sr-only">{t('Filter by status')}</span>
+          <Select aria-label={t('Filter by status')} value={status} onChange={event => setStatus(event.target.value)}>
+            <option value="all">{t('All statuses')}</option>
+            <optgroup label={t('Account status')}>{ACCOUNT_STATUSES.map(value => <option key={value} value={value}>{statusLabel(value)}</option>)}</optgroup>
+            <optgroup label={t('Application status')}>{APP_STATUSES.map(value => <option key={value} value={value}>{statusLabel(value)}</option>)}</optgroup>
+          </Select>
+        </label>
+        <ArchiveFilter value={archive} onChange={setArchive} />
+        <CsvExport filename="aureon-consoles.csv" columns={['Console', 'Google Play ID', 'Client', 'Account status', 'Application statuses', 'Agreed price (USD)', 'Price period', 'Archived', 'Submitted', 'Updated']}
+          rows={table.sorted.map(record => [record.name, record.googlePlayId, clients.get(record.clientId)?.name || record.accountEmail,
+            statusLabel(record.status), (appsByConsole.get(record.id) || []).map(app => statusLabel(app.status)).join('; '),
+            record.price, t(record.pricePeriod === 'once' ? 'One-time' : record.pricePeriod === 'monthly' ? 'Monthly' : 'Weekly'),
+            record.archivedAt ? t('Yes') : t('No'), record.submittedAt, record.updatedAt])} />
+      </>}
+    </div>
+    {clientId && <div className="active-filter"><Icon name="users" size={16} /><span>{t('Client')}: <strong>{selectedClient?.name || clientId}</strong></span>
+      <button type="button" className="text-link" onClick={onClearClient}>{t('Clear client filter')}<Icon name="close" size={14} /></button></div>}
+    <div className="table-scroll" role="region" aria-label={t('Consoles')} tabIndex={0}>
+      <table className="records-table"><thead><tr>
+        <SortHeader label="Console" field="name" table={table} />
+        {team && <SortHeader label="Client" field="client" table={table} />}
+        <SortHeader label="Account status" field="status" table={table} />
+        {!compact && <th scope="col">{t('Applications')}</th>}
+        <SortHeader label="Terms" field="price" table={table} />
+        <SortHeader label="Updated" field="updated" table={table} />
+        <th scope="col"><span className="sr-only">{t('Open console')}</span></th>
+      </tr></thead><tbody>{displayed.map(record => {
+        const client = clients.get(record.clientId);
+        const appStatuses = [...new Set((appsByConsole.get(record.id) || []).map(app => app.status))];
+        return <tr key={record.id}>
+          <td><button className="record-link" onClick={() => onOpen(record.id)}>
+            <span className="console-icon"><BrandMark /></span><span><strong>{record.name}</strong>
+              <small>ID: {record.googlePlayId || record.id.slice(0, 8)}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span>
+          </button></td>
+          {team && <td><span className="person"><span className="avatar small">{initials(client?.name)}</span><span>{client?.name || record.accountEmail}</span></span></td>}
+          <td><StatusBadge status={record.status} /></td>
+          {!compact && <td><div className="status-stack">{appStatuses.length ? appStatuses.map(value => <StatusBadge key={value} status={value} />) : <span className="muted">—</span>}</div></td>}
+          <td><span className="terms">{record.price == null ? t('Not agreed yet') : money(record.price)}
+            <small>{record.price != null && t(record.pricePeriod === 'once' ? 'One-time' : record.pricePeriod === 'monthly' ? 'Monthly' : 'Weekly')}</small></span></td>
+          <td className="date-cell">{formatDate(record.updatedAt)}</td>
+          <td><button className="icon-button" onClick={() => onOpen(record.id)} aria-label={`${t('Open console')}: ${record.name}`}><Icon name="chevron-right" /></button></td>
+        </tr>;
+      })}</tbody></table>
+    </div>
+    {!rows.length && <EmptyState icon="layers" title={data.consoles.length ? 'No matching consoles' : 'Your next partnership starts here.'}
+      description={data.consoles.length ? 'Try a different search or filter.' : 'Submit a Google Play console to start the review.'}>
+      {(status !== 'all' || search || archive !== 'active' || clientId) && <button className="text-link" onClick={() => { setSearch(''); setStatus('all'); setArchive('active'); onClearClient?.(); }}>{t('Clear filters')}</button>}
+    </EmptyState>}
+    {!compact && <Pagination table={table} />}
+    {compact && rows.length > 5 && <div className="table-foot workspace-table-foot"><span>{t('Showing {count} of {total} consoles', { count: 5, total: rows.length })}</span>
+      <button className="text-link" onClick={onViewAll}>{t('View all')}<Icon name="arrow-right" size={15} /></button></div>}
+  </section>;
+}
+
+export function ActivityList({ activity, consoles, onOpen, limit = 5 }) {
+  const { t } = useI18n();
+  return <div className="activity-list">{activity.slice(0, limit).map((event, index) =>
+    <button key={event.id} className="activity-row" disabled={!event.consoleId} onClick={() => onOpen(event.consoleId, 'history')}>
+      <span className={`activity-marker ${index === 0 ? 'lime' : ''}`}><Icon name={event.kind?.includes('payment') ? 'wallet' : event.kind?.includes('app') ? 'grid' : 'check'} size={14} /></span>
+      <span className="activity-content"><strong>{consoles.find(record => record.id === event.consoleId)?.name || t('Workspace update')}</strong>
+        <span>{t(activityLabel(event))}</span><small>{formatDate(event.createdAt, true)} · {event.actorName}</small></span>
+      {event.consoleId && <Icon name="chevron-right" size={16} />}
+    </button>)}{!activity.length && <p className="empty-inline">{t('New activity will appear here.')}</p>}</div>;
+}
+
+export default function Dashboard({ data, query, onOpen, onNavigate }) {
+  const { t, locale } = useI18n();
+  const consoles = data.consoles.filter(record => !record.archivedAt);
+  const activeIds = new Set(consoles.map(record => record.id));
+  const applications = data.applications.filter(app => activeIds.has(app.consoleId));
+  const pending = data.payments.filter(payment => payment.status === 'pending' && activeIds.has(payment.consoleId));
+  const overdue = pending.filter(payment => payment.dueDate && payment.dueDate < dateToday());
+  const total = currency => pending.filter(payment => payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
+  const reviewCount = consoles.filter(record => record.status === 'account_review').length;
+  const number = value => new Intl.NumberFormat(locale).format(value);
+
+  return <>
+    <section className="metrics-strip">
+      <div><span>{t('Active consoles')}</span><strong>{number(consoles.length)}<small>{t('Archived records excluded')}</small></strong></div>
+      <div><span>{t('In review')}</span><strong>{number(reviewCount)}<small><i className="status-dot amber" />{t('Awaiting a decision')}</small></strong></div>
+      <div><span>{t('Apps live')}</span><strong>{number(applications.filter(app => app.status === 'app_live').length)}<small><i className="status-dot green" />{t('Published on Google Play')}</small></strong></div>
+      <div><span>{t('Scheduled payouts')}</span><strong className="payout-total">{formatPayment(total('USDT'), 'USDT', locale)}<small>{formatPayment(total('USD'), 'USD', locale)} PayPal</small></strong></div>
+    </section>
+    {(reviewCount > 0 || overdue.length > 0) && <div className="attention-strip" role="status">
+      <Icon name="clock" size={19} /><span>{t('Needs attention')}</span>
+      {reviewCount > 0 && <button onClick={() => onNavigate('consoles', 'account_review')}>{t('{count} accounts in review', { count: reviewCount })}<Icon name="arrow-right" size={14} /></button>}
+      {overdue.length > 0 && <button onClick={() => onNavigate('payments', 'overdue')}>{t('{count} overdue payments', { count: overdue.length })}<Icon name="arrow-right" size={14} /></button>}
+    </div>}
+    <ConsoleTable data={data} query={query} onOpen={onOpen} compact onViewAll={() => onNavigate('consoles')} />
+    <div className="overview-bottom">
+      <section className="panel"><div className="section-toolbar"><h2>{t('Recent activity')}</h2><button className="text-link" onClick={() => onNavigate('activity')}>{t('View all')}<Icon name="arrow-right" size={16} /></button></div>
+        <ActivityList activity={data.activity} consoles={data.consoles} onOpen={onOpen} limit={3} /></section>
+      <section className="panel"><div className="section-toolbar"><h2>{t('Upcoming payouts')}</h2><button className="text-link" onClick={() => onNavigate('payments')} aria-label={t('View payments')}><Icon name="arrow-right" size={17} /></button></div>
+        <div className="payout-list">{pending.slice().sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).slice(0, 3).map(payment =>
+          <button key={payment.id} onClick={() => onOpen(payment.consoleId, 'payments')} className="payout-row">
+            <span className={`payment-icon ${payment.method === 'paypal' ? 'paypal' : ''}`}>{payment.method === 'paypal' ? 'P' : '₮'}</span>
+            <span><strong>{formatPayment(payment.amount, payment.currency, locale)}</strong><small>{payment.method === 'paypal' ? 'PayPal' : 'USDT TRC20'}</small></span>
+            <span className="payout-date">{formatDate(payment.dueDate)}<small>{data.consoles.find(record => record.id === payment.consoleId)?.name}</small></span>
+          </button>)}{!pending.length && <p className="empty-inline">{t('No scheduled payouts yet.')}</p>}</div>
+      </section>
+    </div>
+  </>;
+}

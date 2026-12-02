@@ -1,0 +1,240 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { api } from './api.js';
+import Auth from './Auth.jsx';
+import Dashboard, { ConsoleTable, ActivityList } from './Dashboard.jsx';
+import ConsoleDetail from './ConsoleDetail.jsx';
+import WorkspaceSettings from './WorkspaceSettings.jsx';
+import { SubmitConsoleForm, PaymentForm, ProfileForm } from './RecordForms.jsx';
+import { Icon, BrandMark } from './icons.jsx';
+import { useI18n, LanguageSelect } from './i18n.jsx';
+import { ThemeToggle } from './Theme.jsx';
+import { formatDate, initials, dateToday } from './utils.js';
+import { ApplicationsView, PaymentsView, ClientsView, ClientDetail, CalendarView, NotificationsView } from './workspace-tools.jsx';
+import './workspace-tools.css';
+
+const views = {
+  overview: ['Overview', 'Partnership overview', 'All your consoles, publishing milestones and payouts, together.'],
+  consoles: ['Consoles', 'Your console workspace', 'Submit, review and manage every Google Play console.'],
+  applications: ['Applications', 'Publication pipeline', 'Follow preparation, moderation, releases and updates.'],
+  payments: ['Payments', 'Payouts & agreements', 'Your agreed payments, methods and transaction history.'],
+  clients: ['Clients', 'Your partners', 'A clear view of every client and their consoles.'],
+  calendar: ['Calendar', 'Partnership calendar', 'Recorded application milestones and payment due dates.'],
+  notifications: ['Notifications', 'Your updates', 'Stay informed and keep track of unread partnership updates.'],
+  activity: ['Activity', 'Workspace activity', 'Every milestone, decision and update in one timeline.'],
+  settings: ['Settings', 'Workspace settings', 'Your profile and payment preferences.']
+};
+const nav = [['overview', 'home'], ['consoles', 'layers'], ['applications', 'grid'], ['payments', 'wallet'], ['clients', 'users'], ['calendar', 'calendar'], ['activity', 'activity']];
+const detailTabs = ['overview', 'applications', 'payments', 'history', 'attachments'];
+function readRoute() {
+  const [route, parameters = ''] = location.hash.slice(1).split('?');
+  const params = new URLSearchParams(parameters);
+  return {
+    view: Object.hasOwn(views, route) ? route : 'overview',
+    record: params.get('console') ? { id: params.get('console'), initialTab: detailTabs.includes(params.get('tab')) ? params.get('tab') : 'overview' } : null
+  };
+}
+
+export default function App() {
+  const { t } = useI18n();
+  const [user, setUser] = useState(null);
+  const [data, setData] = useState(null);
+  const [boot, setBoot] = useState(true);
+  const [demo, setDemo] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [view, setView] = useState(() => readRoute().view);
+  const [query, setQuery] = useState('');
+  const [modal, setModal] = useState(null);
+  const [record, setRecord] = useState(() => readRoute().record);
+  const [clientId, setClientId] = useState('');
+  const [listPreset, setListPreset] = useState({ view: '', status: 'all' });
+  const [clientDetailId, setClientDetailId] = useState(null);
+  const [toast, setToast] = useState('');
+  const [mobile, setMobile] = useState(false);
+  const requestId = useRef(0);
+  const lastRefresh = useRef(0);
+  const toastTimer = useRef(null);
+  const sidebar = useRef(null);
+  const menuButton = useRef(null);
+  const searchInput = useRef(null);
+
+  const notify = useCallback(message => {
+    setToast(message); clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 4500);
+  }, []);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(() => {
+    let alive = true;
+    api('/auth/session').then(session => {
+      if (alive) { setUser(session.user); setDemo(session.demo); }
+    }).catch(error => { if (alive) setLoadError(error.message); }).finally(() => { if (alive) setBoot(false); });
+    return () => { alive = false; };
+  }, []);
+
+  const load = useCallback(async () => {
+    const id = ++requestId.current;
+    lastRefresh.current = Date.now(); setRefreshing(true);
+    try {
+      const result = await api('/dashboard');
+      if (requestId.current === id) { setData(result); setLoadError(''); }
+    } catch (error) { if (requestId.current === id) setLoadError(error.message); }
+    finally { if (requestId.current === id) setRefreshing(false); }
+  }, []);
+  useEffect(() => {
+    if (!user) return;
+    load();
+    const refreshVisible = () => { if (!document.hidden && Date.now() - lastRefresh.current > 1000) load(); };
+    const poll = setInterval(refreshVisible, 30000);
+    window.addEventListener('focus', refreshVisible);
+    document.addEventListener('visibilitychange', refreshVisible);
+    return () => {
+      clearInterval(poll); window.removeEventListener('focus', refreshVisible);
+      document.removeEventListener('visibilitychange', refreshVisible); requestId.current++;
+    };
+  }, [user?.id, load]);
+  useEffect(() => {
+    const expired = () => {
+      requestId.current++; setUser(null); setData(null); setRecord(null); setModal(null); setClientDetailId(null);
+      notify(t('Your session expired. Please sign in again.'));
+    };
+    window.addEventListener('aureon:sessionexpired', expired);
+    return () => window.removeEventListener('aureon:sessionexpired', expired);
+  }, [notify, t]);
+  useEffect(() => {
+    const changed = () => { const route = readRoute(); setView(route.view); setRecord(route.record); setMobile(false); };
+    window.addEventListener('hashchange', changed); window.addEventListener('popstate', changed);
+    return () => { window.removeEventListener('hashchange', changed); window.removeEventListener('popstate', changed); };
+  }, []);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 680px)');
+    const changed = () => { if (!media.matches) setMobile(false); };
+    media.addEventListener('change', changed);
+    return () => media.removeEventListener('change', changed);
+  }, []);
+  useEffect(() => {
+    if (!mobile) return;
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focus = requestAnimationFrame(() => sidebar.current?.querySelector('a, button')?.focus());
+    const handleKey = event => {
+      if (event.key === 'Escape') { event.preventDefault(); setMobile(false); return; }
+      if (event.key !== 'Tab') return;
+      const controls = Array.from(sidebar.current?.querySelectorAll('a[href], button:not([disabled])') || []).filter(node => node.getClientRects().length);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first) return;
+      if (event.shiftKey && (document.activeElement === first || !sidebar.current.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !sidebar.current.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      cancelAnimationFrame(focus); document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', handleKey);
+      requestAnimationFrame(() => { if (previous?.isConnected) previous.focus(); else menuButton.current?.focus(); });
+    };
+  }, [mobile]);
+
+  function navigate(next, status = 'all') {
+    if (!Object.hasOwn(views, next)) return;
+    setListPreset({ view: next, status });
+    location.hash = next; setView(next); setRecord(null); setMobile(false);
+  }
+  function openRecord(id, initialTab = 'overview') {
+    if (!id) return;
+    setClientDetailId(null); setRecord({ id, initialTab }); setMobile(false);
+    const params = new URLSearchParams({ console: id, tab: initialTab });
+    history.pushState(null, '', `#${view}?${params}`);
+  }
+  function closeRecord() { setRecord(null); history.replaceState(null, '', `#${view}`); }
+  function viewClientConsoles(id) { setClientId(id); setQuery(''); setClientDetailId(null); navigate('consoles'); }
+  function addPayment(consoleRecord) {
+    closeRecord(); setModal({ type: 'payment', consoleId: consoleRecord?.id || '' });
+  }
+  function closeSearch() {
+    if (window.matchMedia('(max-width: 680px)').matches) menuButton.current?.focus();
+    else document.activeElement?.blur();
+  }
+  async function signOut() {
+    try {
+      await api('/auth/logout', { method: 'POST' }); requestId.current++;
+      setUser(null); setData(null); setRecord(null); setModal(null); setClientDetailId(null);
+      setQuery(''); setClientId(''); navigate('overview');
+    } catch (error) { notify(t(error.message)); }
+  }
+
+  if (boot) return <div className="app-loading"><BrandMark /><span>{t('Opening your workspace…')}</span></div>;
+  if (!user) return <>
+    <Auth onAuth={next => { setUser(next); setLoadError(''); }} demo={demo} />
+    {loadError && <div className="connection-error" role="alert">{t(loadError)} <button onClick={() => location.reload()}>{t('Try again')}</button></div>}
+    {toast && <div className="toast" role="status">{toast}<button className="icon-button" onClick={() => setToast('')} aria-label={t('Dismiss')}><Icon name="close" size={14} /></button></div>}
+  </>;
+
+  const team = user.role === 'team';
+  const activeView = view === 'clients' && !team ? 'overview' : view;
+  const title = views[activeView] || views.overview;
+  const unread = data?.unreadCount ?? (data?.notifications || []).filter(item => !item.readAt).length;
+  const currentClient = data?.clients?.find(client => client.id === clientDetailId);
+  const canAdd = ['overview', 'consoles', 'applications', 'payments', 'clients'].includes(activeView);
+
+  return <div className={`workspace ${mobile ? 'mobile-open' : ''}`}>
+    <a className="skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }}>{t('Skip to content')}</a>
+    {mobile && <button tabIndex={-1} className="sidebar-scrim" onClick={() => setMobile(false)} aria-label={t('Close menu')} />}
+    <aside className="sidebar" ref={sidebar} role={mobile ? 'dialog' : undefined} aria-modal={mobile || undefined} aria-label={mobile ? t('Main navigation') : undefined}>
+      <a className="brand" href="#overview" onClick={() => navigate('overview')} aria-label="Aureon Workspace"><BrandMark /><span>AUREON<small>WORKSPACE</small></span></a>
+      {mobile && <button className="icon-button sidebar-close" onClick={() => setMobile(false)} aria-label={t('Close menu')}><Icon name="close" /></button>}
+      <nav className="main-nav" aria-label={t('Main navigation')}>{nav.filter(([key]) => team || key !== 'clients').map(([key, icon]) =>
+        <button key={key} className={activeView === key ? 'active' : ''} onClick={() => { setQuery(''); setClientId(''); navigate(key); }} aria-current={activeView === key ? 'page' : undefined}>
+          <Icon name={icon} size={21} /><span>{t(views[key][0])}</span>
+          {key === 'consoles' && data?.consoles.some(item => !item.archivedAt && item.status === 'account_review') && <small>{data.consoles.filter(item => !item.archivedAt && item.status === 'account_review').length}</small>}
+        </button>)}</nav>
+      <div className="sidebar-bottom">
+        <button onClick={() => navigate('settings')} className={activeView === 'settings' ? 'active' : ''}><Icon name="settings" />{t('Settings')}</button>
+        <a href="https://t.me/AureonEnterprise" target="_blank" rel="noreferrer"><Icon name="help" />{t('Support')}<Icon name="arrow-up-right" size={14} /></a>
+        <button className="profile-control" onClick={() => { setMobile(false); setModal('profile'); }}><span className="avatar">{initials(data?.user.name || user.name)}</span><span><strong>{data?.user.name || user.name}</strong><small>{t(team ? 'Aureon team' : 'Partner account')}</small></span><Icon name="chevron-down" size={15} /></button>
+        <button className="logout-control" onClick={signOut}><Icon name="logout" size={16} />{t('Sign out')}</button>
+      </div>
+    </aside>
+    <div className="workspace-body" inert={mobile || undefined}>
+      <header className="topbar">
+        <button ref={menuButton} className="icon-button mobile-menu" onClick={() => setMobile(!mobile)} aria-label={t('Open menu')} aria-expanded={mobile}><Icon name="menu" size={22} /></button>
+        <div className="breadcrumb"><span>{t('Workspace')}</span><span>/</span><strong>{t(title[0])}</strong></div>
+        <div className="global-search" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); closeSearch(); } }}>
+          <button type="button" className="global-search-trigger" onClick={() => searchInput.current?.focus()} aria-label={t('Search workspace')}><Icon name="search" /></button>
+          <input ref={searchInput} aria-label={t('Search workspace')} placeholder={t('Search console or client')} value={query} onChange={event => { setQuery(event.target.value); if (!['overview', 'consoles', 'applications', 'payments', 'clients', 'calendar'].includes(activeView)) navigate('consoles'); }} />
+          {query && <button type="button" className="search-clear" onClick={() => setQuery('')} aria-label={t('Clear search')}><Icon name="close" size={15} /></button>}
+          <button type="button" className="mobile-search-close" onClick={closeSearch} aria-label={t('Close search')}>{t('Close')}</button>
+        </div>
+        <ThemeToggle />
+        <LanguageSelect />
+        <button className="icon-button notification-button" onClick={() => navigate('notifications')} aria-label={`${t('Notifications')}${unread ? ` · ${t('{count} unread', { count: unread })}` : ''}`}><Icon name="bell" size={20} />{unread > 0 && <span className="notification-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
+        <button className="avatar profile-avatar" onClick={() => { setMobile(false); setModal('profile'); }} aria-label={t('Open profile')}>{initials(data?.user.name || user.name)}</button>
+      </header>
+      <main className="main-content" id="workspace-content" tabIndex={-1}>
+        <div className="page-heading"><div><h1>{t(title[1])}</h1><p>{t(title[2])}</p></div><div className="page-actions">
+          {(demo || data?.demo) && <span className="demo-badge">{t('Demo data')}</span>}
+          <span className="today"><Icon name="calendar" size={16} />{formatDate(dateToday())}</span>
+          {canAdd && <button className="btn btn-primary" disabled={!data} onClick={() => setModal(activeView === 'payments' && team ? { type: 'payment' } : 'submit')}><Icon name="plus" size={17} />{t(activeView === 'payments' && team ? 'Add payment' : team ? 'Add console' : 'Submit console')}</button>}
+        </div></div>
+        {loadError && <div className="inline-error" role="alert">{t(loadError)} <button onClick={load}>{t('Try again')}</button></div>}
+        {!data ? <div className="loading-panel" role="status">{t('Loading your workspace…')}</div> : <>
+          {activeView === 'overview' && <Dashboard data={data} query={query} onOpen={openRecord} onNavigate={navigate} />}
+          {activeView === 'consoles' && <ConsoleTable data={data} query={query} clientId={clientId} initialStatus={listPreset.view === 'consoles' ? listPreset.status : 'all'} onClearClient={() => setClientId('')} onOpen={openRecord} />}
+          {activeView === 'applications' && <ApplicationsView data={data} query={query} onOpen={openRecord} />}
+          {activeView === 'payments' && <PaymentsView data={data} query={query} onOpen={openRecord} initialStatus={listPreset.view === 'payments' ? listPreset.status : 'all'} />}
+          {activeView === 'clients' && team && <ClientsView data={data} query={query} onOpenClient={setClientDetailId} onViewConsoles={viewClientConsoles} />}
+          {activeView === 'calendar' && <CalendarView data={data} query={query} onOpen={openRecord} />}
+          {activeView === 'notifications' && <NotificationsView data={data} onOpen={openRecord} onSaved={load} />}
+          {activeView === 'activity' && <section className="panel full-activity"><div className="section-toolbar"><h2>{t('Activity history')}</h2><span className="count-label">{data.activity.length}</span></div><ActivityList activity={data.activity} consoles={data.consoles} onOpen={openRecord} limit={data.activity.length} /></section>}
+          {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} notify={notify} />}
+        </>}
+        <footer className="workspace-footer"><span>© {new Date().getFullYear()} Aureon Enterprise</span><button onClick={load} disabled={refreshing}><span className={`connection-dot ${loadError ? 'offline' : ''}`} />{t(refreshing ? 'Refreshing…' : 'Refresh workspace')}<Icon name="refresh" size={13} /></button></footer>
+      </main>
+    </div>
+    {modal === 'submit' && <SubmitConsoleForm user={data?.user || user} clients={data?.clients || []} onClose={() => setModal(null)} onSaved={load} notify={notify} />}
+    {modal?.type === 'payment' && team && <PaymentForm consoles={(data?.consoles || []).filter(item => !item.archivedAt)} clients={data?.clients || []} initialConsoleId={modal.consoleId} onClose={() => setModal(null)} onSaved={load} notify={notify} />}
+    {modal === 'profile' && <ProfileForm user={data?.user || user} onClose={() => setModal(null)} onSaved={load} notify={notify} />}
+    {record && <ConsoleDetail recordId={record.id} initialTab={record.initialTab} user={data?.user || user} onClose={closeRecord} onSaved={load} onAddPayment={addPayment} notify={notify} />}
+    {currentClient && team && <ClientDetail client={currentClient} data={data} onClose={() => setClientDetailId(null)} onViewConsoles={viewClientConsoles} onOpen={openRecord} />}
+    {toast && <div className="toast" role="status"><Icon name="check" size={17} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label={t('Dismiss')}><Icon name="close" size={14} /></button></div>}
+  </div>;
+}

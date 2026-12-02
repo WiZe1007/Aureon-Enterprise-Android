@@ -1,0 +1,11 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import App from './App.jsx';
+import {I18nProvider} from './i18n.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
+import {ThemeProvider} from './Theme.jsx';
+import './styles.css';
+import './resilience.css';
+import './control-polish.css';
+import './theme.css';
+createRoot(document.getElementById('root')).render(<React.StrictMode><ErrorBoundary><I18nProvider><ThemeProvider><App/></ThemeProvider></I18nProvider></ErrorBoundary></React.StrictMode>);
