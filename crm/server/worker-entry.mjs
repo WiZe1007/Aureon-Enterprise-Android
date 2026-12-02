@@ -8,8 +8,8 @@ function apiFor(env) {
   let handlersForEnvironment = handlers.get(env.DB);
   if (!handlersForEnvironment) {
     const createDb = () => new D1StoreAdapter(env.DB);
-    const api = createWorkerApi({ createDb, bucket: env.BUCKET, publicOrigin: env.AUREON_PUBLIC_ORIGIN, timeZone: 'Europe/Kyiv' });
-    const setup = createTeamSetup({ createDb, login: api, token: env.AUREON_TEAM_SETUP_TOKEN, setupEmail: env.AUREON_TEAM_SETUP_EMAIL, expiresAt: env.AUREON_TEAM_SETUP_EXPIRES, publicOrigin: env.AUREON_PUBLIC_ORIGIN });
+    const api = createWorkerApi({ createDb, bucket: env.BUCKET, publicOrigin: env.AUREON_PUBLIC_ORIGIN, timeZone: 'Europe/Kyiv', proxySecret: env.AUREON_PROXY_SECRET });
+    const setup = createTeamSetup({ createDb, login: api, token: env.AUREON_TEAM_SETUP_TOKEN, setupEmail: env.AUREON_TEAM_SETUP_EMAIL, expiresAt: env.AUREON_TEAM_SETUP_EXPIRES, publicOrigin: env.AUREON_PUBLIC_ORIGIN, proxySecret: env.AUREON_PROXY_SECRET });
     handlersForEnvironment = { api, setup };
     handlers.set(env.DB, handlersForEnvironment);
   }

@@ -1,5 +1,6 @@
 import { transaction, activity, newId, nowIso, businessDate, publicUser, publicConsole, publicApplication, publicPayment, listActivity, listNotes, listAttachments, notifications, notificationScope } from './worker-store.mjs';
 import { ApiError, invalid, text, email, choice, date, money, safeUrl, tronAddress, hashPassword, verifyPassword, token, digest, equals, readJson, allowFields, attachmentData } from './worker-security.mjs';
+import { verifiedProxyIp } from './worker-proxy.mjs';
 
 const accountStatuses = ['account_review', 'account_approved', 'account_rejected'];
 const appStatuses = ['app_preparing', 'app_moderation', 'app_live', 'app_rejected', 'app_banned'];
@@ -187,7 +188,7 @@ export function createWorkerApi(options = {}) {
 
   async function api(request, pathname) {
     const method = request.method;
-    const ip = request.headers.get('cf-connecting-ip') || 'local';
+    const ip = verifiedProxyIp(request, options.proxySecret) || request.headers.get('cf-connecting-ip') || 'local';
     let session = (await getSession(request));
     await limit(session?.user_id ? `all:user:${session.user_id}` : `all:ip:${ip}`, 360, 60000);
     if (Date.now() - lastCleanup > 60000) { (await db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now())); lastCleanup = Date.now(); }

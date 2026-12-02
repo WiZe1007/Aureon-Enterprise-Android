@@ -1,4 +1,6 @@
 dist/
+.netlify-publish/
+.netlify/
 *.tar.gz
 .qa-*.png
 

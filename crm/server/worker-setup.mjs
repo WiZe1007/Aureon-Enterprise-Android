@@ -1,14 +1,16 @@
 import { ApiError, allowFields, digest, email, equals, hashPassword, readJson, text } from './worker-security.mjs';
 import { newId, nowIso } from './worker-store.mjs';
+import { verifiedProxyIp } from './worker-proxy.mjs';
 
-export function createTeamSetup({ createDb, login, token, setupEmail, expiresAt, publicOrigin }) {
+export function createTeamSetup({ createDb, login, token, setupEmail, expiresAt, publicOrigin, proxySecret }) {
+  const allowedOrigins = (publicOrigin || '').split(',').map(value => { try { return new URL(value.trim()).origin; } catch { return ''; } }).filter(Boolean);
   return async request => {
     const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
     try {
       if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST' } });
-      if (request.headers.get('origin') !== publicOrigin || request.headers.get('sec-fetch-site') === 'cross-site') throw new ApiError(403, 'origin_rejected', 'This request origin is not allowed.');
+      if (!allowedOrigins.includes(request.headers.get('origin')) || request.headers.get('sec-fetch-site') === 'cross-site') throw new ApiError(403, 'origin_rejected', 'This request origin is not allowed.');
       const db = createDb();
-      await db.rateLimit(`setup:${request.headers.get('cf-connecting-ip') || 'unknown'}`, 10, 3600000);
+      await db.rateLimit(`setup:${verifiedProxyIp(request, proxySecret) || request.headers.get('cf-connecting-ip') || 'unknown'}`, 10, 3600000);
       const body = allowFields(await readJson(request), ['token', 'name', 'email', 'password']);
       if (!token || !Number.isFinite(Date.parse(expiresAt)) || Date.now() > Date.parse(expiresAt) || typeof body.token !== 'string' || !equals(digest(body.token), digest(token))) throw new ApiError(403, 'setup_unavailable', 'This setup link is invalid or has expired.');
       const address = email(body.email);

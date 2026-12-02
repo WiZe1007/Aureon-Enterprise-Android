@@ -4,6 +4,10 @@ A separate React workspace served at `/crm/`, with a Node.js HTTP API and persis
 
 ## Hosted deployment
 
+For the GitHub-backed Netlify frontend and its persistent API connection, see
+[`DEPLOYMENT.md`](../DEPLOYMENT.md). The Sites backend below remains the data
+service; the Netlify build is separate from the Worker build.
+
 The published website and CRM share one origin:
 
 - Website: https://aureon-android.nemofresh.chatgpt.site/

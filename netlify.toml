@@ -1,0 +1,76 @@
+[build]
+  command = "corepack pnpm@11.25.0 --dir crm install --frozen-lockfile --prod=false && npm run build:netlify"
+  publish = ".netlify-publish"
+
+[build.environment]
+  NODE_VERSION = "24"
+  COREPACK_ENABLE_AUTO_PIN = "0"
+  COREPACK_ENABLE_DOWNLOAD_PROMPT = "0"
+
+# The API remains on the existing managed Sites Worker with persistent D1/R2.
+# The Edge Function signs the client IP using AUREON_PROXY_SECRET, configured on
+# both Netlify (Functions scope) and Sites. Origin, cookies and CSRF stay intact.
+# There is deliberately no unsigned API redirect or main-site SPA catch-all:
+# missing Edge configuration fails closed rather than bypassing signed requests.
+# netlify/edge-functions/crm-api.js registers /api/* with its inline config.
+
+[[redirects]]
+  from = "/privacy-policy"
+  to = "/privacy-policy.html"
+  status = 200
+
+# Real files shadow these rules. Missing assets must return 404 rather than the
+# SPA HTML, which would otherwise produce script MIME/parse errors.
+[[redirects]]
+  from = "/crm/assets/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/crm/theme-init.js"
+  to = "/404.html"
+  status = 404
+
+# Netlify's default Pretty URLs handles /crm via the actual crm/index.html.
+# A /crm -> /crm/ redirect would loop because redirect matching ignores slashes.
+[[redirects]]
+  from = "/crm/*"
+  to = "/crm/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Proxied response caching is controlled by the Worker's no-store response.
+# Retain this declaration for any future Netlify-served API responses as well.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/crm/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+[[headers]]
+  for = "/crm/index.html"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/crm/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/crm/theme-init.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
