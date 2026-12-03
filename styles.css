@@ -179,27 +179,6 @@ svg {
 .desktop-nav a.active::after,
 .desktop-nav a.nav-active::after { right: 0; }
 .header-actions { display: flex; align-items: center; gap: 10px; }
-.platform-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  color: var(--text);
-  background: var(--surface);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
-}
-.platform-link:hover, .platform-link:focus-visible {
-  color: var(--lime);
-  border-color: var(--lime);
-  background: var(--surface-2);
-}
 .mobile-menu .mobile-platform { display: flex; align-items: center; gap: 10px; color: var(--lime); font-weight: 600; }
 .language { position: relative; }
 .lang-toggle,
@@ -1214,7 +1193,6 @@ button, [role='option'] { cursor: pointer; }
 @media (max-width: 640px) {
   .header-inner { gap: 12px; }
   .header-actions { gap: 6px; }
-  .platform-link { display: none; }
   .company-visual { min-height: clamp(270px, 80vw, 390px); }
   .hero-phone-render { width: 115vw; }
   .hero-card-stack { grid-template-rows: minmax(106px, auto) minmax(212px, 1fr) minmax(106px, auto); gap: 14px; min-height: 488px; }

@@ -171,7 +171,7 @@
 :root[data-theme='light'] .cursor-halo { border-color: rgba(28,40,31,.68); box-shadow: none; }
 :root[data-theme='light'] .cursor-halo::before { border-top-color: #1c281f; border-right-color: #4f6f26; }
 
-@media (max-width: 1280px) {
+@media (max-width: 1360px) {
   .desktop-nav { display: none; }
   .menu-toggle { display: grid; }
 }
