@@ -2,6 +2,12 @@
 
 Repository: https://github.com/WiZe1007/Aureon-Enterprise-Android
 
+Production website: https://aureon-enterprise-android-wize1007.netlify.app/
+
+Production CRM: https://aureon-enterprise-android-wize1007.netlify.app/crm/
+
+Netlify project: `d6fb8026-30f5-4468-aec2-dec0b941812d`, team `wize1007`.
+
 Publish the `main` branch with the repository's `netlify.toml`. It pins Node 24,
 installs the CRM's frozen pnpm dependencies, and runs `npm run build:netlify`.
 The publish directory is `.netlify-publish/`. Subsequent GitHub pushes should
