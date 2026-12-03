@@ -60,17 +60,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180x180.png?v=20260712-brand-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261203-es">
-    <link rel="stylesheet" href="motion.css?v=20261201-no-cursor-glow">
-    <link rel="stylesheet" href="orbital-experience.css?v=20261201-clean-orbit">
-    <link rel="stylesheet" href="offer-calculator.css?v=20261201-motion-restored">
-    <link rel="stylesheet" href="light-theme.css?v=20261201-light">
+    <link rel="stylesheet" href="styles.css?v=20261203-site-review">
+    <link rel="stylesheet" href="motion.css?v=20261203-site-review">
+    <link rel="stylesheet" href="orbital-experience.css?v=20261203-site-review">
+    <link rel="stylesheet" href="offer-calculator.css?v=20261203-site-review">
+    <link rel="stylesheet" href="light-theme.css?v=20261203-site-review">
   </head>
   <body>
     <div id="scroll-progress" aria-hidden="true"></div>
     <canvas id="particle-canvas" aria-hidden="true"></canvas>
-    <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
-    <div class="cursor-halo" data-cursor-halo aria-hidden="true"></div>
     <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
     <header class="site-header" data-header>
@@ -98,7 +96,7 @@
         </nav>
 
         <div class="header-actions">
-          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
             <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
             <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
           </button>
@@ -381,7 +379,7 @@
             <article class="why-card reveal"><span>02</span><h3 data-i18n="why2_title">Same-Day Response</h3><p data-i18n="why2_text">Send us a message today and get an answer within hours. We review every account and make an offer the same day.</p></article>
             <article class="why-card reveal"><span>03</span><h3 data-i18n="why3_title">Escrow Available</h3><p data-i18n="why3_text">For added security, escrow and guarantor options are always available. We operate with full transparency - your safety first.</p></article>
             <article class="why-card reveal"><span>04</span><h3 data-i18n="why4_title">Private & Discreet</h3><p data-i18n="why4_text">All communication via private Telegram channels. No public records, no exposure - complete discretion guaranteed.</p></article>
-            <article class="why-card reveal"><span>05</span><h3 data-i18n="why5_title">Long-Term Income</h3><p data-i18n="why5_text">Renting your account means recurring monthly payments. Many of our partners have been earning with us for years.</p></article>
+            <article class="why-card reveal"><span>05</span><h3 data-i18n="why5_title">Long-Term Income</h3><p data-i18n="why5_text">Renting your account provides recurring payments at agreed milestones. Many of our partners have been earning with us for years.</p></article>
             <article class="why-card reveal"><span>06</span><h3 data-i18n="why6_title">Referral Bonuses</h3><p data-i18n="why6_text">Refer someone with an account to us and earn $25 USDT per successful deal - with no cap on referrals.</p></article>
           </div>
         </div>
@@ -398,7 +396,7 @@
             <article class="step-card reveal"><div class="step-visual" aria-hidden="true">💬</div><span>01</span><h3 data-i18n="step1_title">Contact Us</h3><p data-i18n="step1_text">Reach out via Telegram, WhatsApp, or email. Tell us about your account - type, age, status.</p></article>
             <article class="step-card reveal"><div class="step-visual" aria-hidden="true">🔎</div><span>02</span><h3 data-i18n="step2_title">We Make an Offer</h3><p data-i18n="step2_text">We review your account and send you a fair offer for buying or renting - same day, no obligations.</p></article>
             <article class="step-card reveal"><div class="step-visual" aria-hidden="true">🤝</div><span>03</span><h3 data-i18n="step3_title">We Agree on Terms</h3><p data-i18n="step3_text">If you accept, we confirm the details and set up a secure handover. Escrow available if needed.</p></article>
-            <article class="step-card reveal"><div class="step-visual" aria-hidden="true">💸</div><span>04</span><h3 data-i18n="step4_title">You Get Paid</h3><p data-i18n="step4_text">Instant USDT payment on sale. Monthly payouts if renting. Payouts start the same day.</p></article>
+            <article class="step-card reveal"><div class="step-visual" aria-hidden="true">💸</div><span>04</span><h3 data-i18n="step4_title">You Get Paid</h3><p data-i18n="step4_text">Instant USDT payment on sale. Rental payments follow the agreed milestones.</p></article>
           </div>
         </div>
       </section>
@@ -469,13 +467,13 @@
               <p data-ui-text="form_intro">About a minute. No obligation.</p>
             </div>
             <label>
-              <span data-i18n="form_name">Your Name</span>
-              <input name="name" type="text" autocomplete="name" minlength="2" maxlength="100" aria-describedby="name-error" data-placeholder="form_name_ph" placeholder="Your full name" required>
+              <span id="contact-name-label" data-i18n="form_name">Your Name</span>
+              <input name="name" type="text" autocomplete="name" minlength="2" maxlength="100" aria-labelledby="contact-name-label" aria-describedby="name-error" data-placeholder="form_name_ph" placeholder="Your full name" required>
               <small class="field-error" id="name-error" data-field-error="name"></small>
             </label>
             <label>
-              <span data-i18n="form_contact">Telegram / Email</span>
-              <input name="contact" type="text" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-describedby="contact-error" data-placeholder="form_contact_ph" placeholder="@username or email" required>
+              <span id="contact-address-label" data-i18n="form_contact">Telegram / Email</span>
+              <input name="contact" type="text" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-labelledby="contact-address-label" aria-describedby="contact-error" data-placeholder="form_contact_ph" placeholder="@username or email" required>
               <small class="field-error" id="contact-error" data-field-error="contact"></small>
             </label>
             <label>
@@ -498,13 +496,13 @@
               <small class="field-error" id="service-error" data-field-error="service"></small>
             </label>
             <label>
-              <span data-i18n="form_msg">Message</span>
-              <textarea name="message" rows="4" maxlength="5000" aria-describedby="message-error" data-placeholder="form_msg_ph" placeholder="Tell us about your account - type, age, status..."></textarea>
+              <span id="contact-message-label" data-i18n="form_msg">Message</span>
+              <textarea name="message" rows="4" maxlength="5000" aria-labelledby="contact-message-label" aria-describedby="message-error" data-placeholder="form_msg_ph" placeholder="Tell us about your account - type, age, status..."></textarea>
               <small class="field-error" id="message-error" data-field-error="message"></small>
             </label>
             <label class="form-consent">
-              <input type="checkbox" name="consent" required aria-describedby="consent-error">
-              <span><span data-ui-text="consent">I agree to the processing of my details to respond to this enquiry.</span> <a href="privacy-policy.html" target="_blank" rel="noopener" data-ui-text="privacy">Privacy policy</a></span>
+              <input type="checkbox" name="consent" required aria-labelledby="contact-consent-label" aria-describedby="consent-error">
+              <span id="contact-consent-label"><span data-ui-text="consent">I agree to the processing of my details to respond to this enquiry.</span> <a href="privacy-policy.html" target="_blank" rel="noopener" data-ui-text="privacy">Privacy policy</a></span>
               <small class="field-error" id="consent-error" data-field-error="consent"></small>
             </label>
             <div hidden aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
@@ -580,18 +578,14 @@
     </footer>
 
     <a class="back-to-top" href="#company" data-back-top hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"></path></svg><span class="sr-only" data-ui-text="back_top">Back to top</span></a>
-    <nav class="mobile-contact-bar" data-contact-bar aria-label="Quick actions" hidden>
-      <a href="#income-calculator" data-ui-text="calculate">Calculate income</a>
-      <a href="#contact" data-ui-text="get_offer">Get an offer ↗</a>
-    </nav>
     <div class="site-toast" data-site-toast role="status" aria-live="polite" hidden></div>
     <noscript><style>.reveal { opacity: 1; transform: none; } .contact-form, .faq-tools { display: none; }</style></noscript>
-    <script src="app.js?v=20261203-es" defer></script>
-    <script src="enhancements.js?v=20261203-es" defer></script>
-    <script src="offer-calculator.js?v=20261203-es" defer></script>
-    <script src="motion.js?v=20261201-theme-aware" defer></script>
-    <script src="orbital-field.js?v=20261201-theme-aware" defer></script>
-    <script src="orbital-interaction.js?v=20261203-es" defer></script>
-    <script src="theme.js?v=20261203-es" defer></script>
+    <script src="app.js?v=20261203-site-review" defer></script>
+    <script src="enhancements.js?v=20261203-site-review" defer></script>
+    <script src="offer-calculator.js?v=20261203-site-review" defer></script>
+    <script src="motion.js?v=20261203-site-review" defer></script>
+    <script src="orbital-field.js?v=20261203-site-review" defer></script>
+    <script src="orbital-interaction.js?v=20261203-site-review" defer></script>
+    <script src="theme.js?v=20261203-site-review" defer></script>
   </body>
 </html>

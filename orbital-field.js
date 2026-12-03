@@ -46,7 +46,6 @@
     let nextPulse = 1.25;
     let pulseIndex = 0;
     let pulse = null;
-    let selected = 'accounts';
 
     const floatOffset = node => {
       const animation = node.float;
@@ -192,7 +191,7 @@
         context.beginPath();
         context.moveTo(center.x, center.y);
         context.quadraticCurveTo(curve.control.x, curve.control.y, curve.end.x, curve.end.y);
-        context.strokeStyle = color(node.name === 'review' || node.name === 'trust' ? palette.champagne : palette.lime, staticMode && node.name === selected ? .18 : .045);
+        context.strokeStyle = color(node.name === 'review' || node.name === 'trust' ? palette.champagne : palette.lime, staticMode && node.name === stage.dataset.orbitSelected ? .18 : .045);
         context.stroke();
       });
     }
@@ -295,7 +294,6 @@
 
     function startPulse(name, manual = false) {
       if (!nodes.some(node => node.name === name)) return;
-      selected = name;
       nodes.forEach(node => node.element.classList.remove('is-energized'));
       if (reduced.matches) {
         pulse = null;

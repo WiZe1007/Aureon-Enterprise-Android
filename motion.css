@@ -27,23 +27,8 @@
 .motion-tilt.visible, .motion-tilt:not(.reveal) { transform: perspective(900px) rotateX(var(--motion-tilt-x, 0deg)) rotateY(var(--motion-tilt-y, 0deg)) translateY(var(--motion-lift, 0px)); transition: transform .25s ease, opacity .75s ease, box-shadow .3s ease, background-color .3s ease; }
 .motion-magnetic, .motion-magnetic:hover { transform: translate3d(var(--motion-magnet-x, 0px), var(--motion-magnet-y, 0px), 0); transition: transform .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }
 
-.cursor-dot, .cursor-halo { position: fixed; top: 0; left: 0; z-index: 10020; pointer-events: none; opacity: 0; border-radius: 50%; }
-.cursor-dot { width: 9px; height: 9px; border: 2px solid var(--blue); background: #fff; box-shadow: none; transition: opacity .18s ease, width .18s ease, height .18s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
-.cursor-halo { width: 46px; height: 46px; border: 1px solid rgba(255,255,255,.68); box-shadow: none; transition: opacity .18s ease, width .2s ease, height .2s ease, border-color .2s ease, box-shadow .2s ease; }
-.cursor-halo::before { content: ''; position: absolute; inset: 4px; border: 2px solid transparent; border-top-color: var(--lime); border-right-color: var(--blue); border-radius: inherit; transform: rotate(35deg); animation: cursor-orbit 4s linear infinite; }
-@keyframes cursor-orbit { to { transform: rotate(395deg); } }
-.cursor-ready .cursor-dot, .cursor-ready .cursor-halo { opacity: 1; }
-.cursor-active .cursor-dot { width: 12px; height: 12px; background: var(--lime); }
-.cursor-active .cursor-halo { width: 64px; height: 64px; border-color: rgba(255,255,255,.9); }
-.cursor-on-light .cursor-dot { border-color: #fff; background: #050505; box-shadow: none; }
-.cursor-on-light .cursor-halo { border-color: rgba(5,5,5,.82); box-shadow: none; }
-.cursor-on-light .cursor-halo::before { border-top-color: #050505; border-right-color: var(--blue); }
-@media (hover: hover) and (pointer: fine) {
-  body.cursor-enabled, body.cursor-enabled :is(a, button, input, textarea, select, [role='option']) { cursor: none; }
-}
-@media (hover: none), (pointer: coarse) {
-  .cursor-dot, .cursor-halo { display: none; }
-}
+/* Native pointers keep text selection and control states clear. */
+.cursor-dot, .cursor-halo { display: none; }
 @media (prefers-reduced-motion: reduce) {
   #particle-canvas, .cursor-dot, .cursor-halo { display: none; }
   .hero-phone-render, .offer-main, .metric-card, .ios-wallet-card, .ios-notification { translate: none; }

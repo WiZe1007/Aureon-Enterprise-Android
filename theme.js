@@ -23,7 +23,7 @@
     const language = root.lang.split('-')[0].toLowerCase();
     const label = (labels[language] || labels.en)[current === 'light' ? 'dark' : 'light'];
     toggles.forEach(button => {
-      button.setAttribute('aria-pressed', String(current === 'light'));
+      button.removeAttribute('aria-pressed');
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
     });

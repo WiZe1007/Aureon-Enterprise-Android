@@ -80,7 +80,7 @@ const translations = {
     why4_title: "Private & Discreet",
     why4_text: "All communication via private Telegram channels. No public records, no exposure - complete discretion guaranteed.",
     why5_title: "Long-Term Income",
-    why5_text: "Renting your account means recurring monthly payments. Many of our partners have been earning with us for years.",
+    why5_text: "Renting your account provides recurring payments at agreed milestones. Many of our partners have been earning with us for years.",
     why6_title: "Referral Bonuses",
     why6_text: "Refer someone with an account to us and earn $25 USDT per successful deal - with no cap on referrals.",
     sec_label_how: "Process",
@@ -93,7 +93,7 @@ const translations = {
     step3_title: "We Agree on Terms",
     step3_text: "If you accept, we confirm the details and set up a secure handover. Escrow available if needed.",
     step4_title: "You Get Paid",
-    step4_text: "Instant USDT payment on sale. Monthly payouts if renting. Payouts start the same day.",
+    step4_text: "Instant USDT payment on sale. Rental payments follow the agreed milestones.",
     sec_label_teams: "Who We Work With",
     sec_title_teams: "Individual Owners & Bulk Sellers",
     sec_text_teams: "We work with individual Android developer account owners, resellers, and anyone looking to monetize unused or active accounts. Single accounts or batches - we handle it all.",
@@ -111,7 +111,7 @@ const translations = {
     faq: [
       { q: "How much will I get for my account?", a: "It depends on the account type, age, and history. We review each account individually and make a fair market offer the same day. Contact us for a free valuation." },
       { q: "Is renting my account safe?", a: "Yes. We operate transparently and keep you informed. Escrow and guarantor options are always available. Many of our rental partners have been working with us for years." },
-      { q: "How do I receive payment?", a: "All payments are made in USDT - instant, secure, and borderless. For rentals, you receive monthly payouts starting from the day your account goes live." },
+      { q: "How do I receive payment?", a: "All payments are made in USDT. For rentals, payment timing follows the milestones and terms agreed individually." },
       { q: "Can I sell multiple accounts?", a: "Absolutely. We actively buy accounts in bulk and offer better rates for batches. Get in touch with the details and we'll make you a competitive offer." },
       { q: "Which languages do you support?", a: "We communicate in English, Russian, Ukrainian, Portuguese, and Spanish - so you can always deal with us in your native language." },
       { q: "What if I change my mind after agreeing?", a: "No problem. Until the transfer is complete, you're under no obligation. We believe in fair, pressure-free cooperation." }
@@ -219,7 +219,7 @@ const translations = {
     why4_title: "Приватно и дискретно",
     why4_text: "Всё общение через приватный Telegram. Никаких публичных записей - полная конфиденциальность гарантирована.",
     why5_title: "Постоянный доход",
-    why5_text: "Аренда аккаунта - это регулярные ежемесячные выплаты. Многие наши партнёры зарабатывают с нами уже несколько лет.",
+    why5_text: "Аренда аккаунта — это регулярные выплаты по согласованным этапам. Многие наши партнёры зарабатывают с нами уже несколько лет.",
     why6_title: "Реферальные бонусы",
     why6_text: "Приведите знакомого с аккаунтом - получите $25 USDT за каждую успешную сделку. Без ограничений по количеству.",
     sec_label_how: "Процесс",
@@ -232,7 +232,7 @@ const translations = {
     step3_title: "Согласовываем условия",
     step3_text: "Если вы согласны - подтверждаем детали и организуем безопасную передачу. При необходимости - эскроу.",
     step4_title: "Вы получаете деньги",
-    step4_text: "Мгновенная выплата USDT при продаже. Ежемесячные выплаты при аренде. Выплаты начинаются в день сделки.",
+    step4_text: "Мгновенная выплата USDT при продаже. Выплаты при аренде производятся по согласованным этапам.",
     sec_label_teams: "С кем мы работаем",
     sec_title_teams: "Владельцы аккаунтов и оптовые продавцы",
     sec_text_teams: "Мы работаем с частными владельцами Google Play Console аккаунтов, реселлерами и всеми, кто хочет монетизировать неиспользуемые или активные аккаунты. Один аккаунт или партия - берём всё.",
@@ -250,7 +250,7 @@ const translations = {
     faq: [
       { q: "Сколько я получу за свой аккаунт?", a: "Зависит от типа, возраста и истории аккаунта. Мы рассматриваем каждый аккаунт индивидуально и делаем честное рыночное предложение в тот же день. Напишите нам для бесплатной оценки." },
       { q: "Безопасно ли сдавать аккаунт в аренду?", a: "Да. Мы работаем прозрачно и держим вас в курсе. Опции эскроу и гаранта всегда доступны. Многие наши арендные партнёры работают с нами уже несколько лет." },
-      { q: "Как я получу оплату?", a: "Все выплаты производятся в USDT - мгновенно, безопасно и без границ. При аренде вы получаете ежемесячные выплаты с первого дня активности аккаунта." },
+      { q: "Как я получу оплату?", a: "Все выплаты производятся в USDT. При аренде сроки выплат зависят от этапов и условий, согласованных индивидуально." },
       { q: "Можно ли продать несколько аккаунтов?", a: "Конечно. Мы активно покупаем аккаунты оптом и предлагаем лучшие условия за партии. Напишите нам с деталями - сделаем конкурентное предложение." },
       { q: "Какие языки поддерживаются?", a: "Мы общаемся на английском, русском, украинском, португальском и испанском языках - так что всегда сможете работать с нами на родном языке." },
       { q: "Что если я передумаю?", a: "Без проблем. До завершения передачи аккаунта вы ни к чему не обязаны. Мы за честное сотрудничество без давления." }
@@ -358,7 +358,7 @@ const translations = {
     why4_title: "Приватно і дискретно",
     why4_text: "Все спілкування через приватний Telegram. Жодних публічних записів - повна конфіденційність гарантована.",
     why5_title: "Постійний дохід",
-    why5_text: "Оренда акаунту - це регулярні щомісячні виплати. Багато наших партнерів заробляють з нами вже кілька років.",
+    why5_text: "Оренда акаунту — це регулярні виплати за погодженими етапами. Багато наших партнерів заробляють з нами вже кілька років.",
     why6_title: "Реферальні бонуси",
     why6_text: "Приведіть знайомого з акаунтом - отримайте $25 USDT за кожну успішну угоду. Без обмежень по кількості.",
     sec_label_how: "Процес",
@@ -371,7 +371,7 @@ const translations = {
     step3_title: "Погоджуємо умови",
     step3_text: "Якщо ви погоджуєтесь - підтверджуємо деталі та організовуємо безпечну передачу. При необхідності - ескроу.",
     step4_title: "Ви отримуєте гроші",
-    step4_text: "Миттєва виплата USDT при продажу. Щомісячні виплати при оренді. Виплати починаються в день угоди.",
+    step4_text: "Миттєва виплата USDT при продажу. Виплати за оренду здійснюються за погодженими етапами.",
     sec_label_teams: "З ким ми працюємо",
     sec_title_teams: "Власники акаунтів та оптові продавці",
     sec_text_teams: "Ми працюємо з приватними власниками Google Play Console акаунтів, реселлерами та всіма, хто хоче монетизувати невикористані або активні акаунти. Один акаунт або партія - беремо все.",
@@ -389,7 +389,7 @@ const translations = {
     faq: [
       { q: "Скільки я отримаю за свій акаунт?", a: "Залежить від типу, віку та історії акаунту. Ми розглядаємо кожен акаунт індивідуально і робимо чесну ринкову пропозицію того ж дня. Напишіть нам для безкоштовної оцінки." },
       { q: "Чи безпечно здавати акаунт в оренду?", a: "Так. Ми працюємо прозоро і тримаємо вас у курсі. Опції ескроу та гаранта завжди доступні. Багато наших орендних партнерів працюють з нами вже кілька років." },
-      { q: "Як я отримаю оплату?", a: "Всі виплати здійснюються в USDT - миттєво, безпечно і без кордонів. При оренді ви отримуєте щомісячні виплати з першого дня активності акаунту." },
+      { q: "Як я отримаю оплату?", a: "Усі виплати здійснюються в USDT. За оренди строки виплат залежать від етапів та умов, погоджених індивідуально." },
       { q: "Чи можна продати кілька акаунтів?", a: "Звичайно. Ми активно купуємо акаунти оптом і пропонуємо кращі умови за партії. Напишіть нам з деталями - зробимо конкурентну пропозицію." },
       { q: "Які мови підтримуються?", a: "Ми спілкуємося англійською, російською, українською, португальською та іспанською мовами - тож завжди зможете працювати з нами рідною мовою." },
       { q: "Що якщо я передумаю?", a: "Без проблем. До завершення передачі акаунту ви ні до чого не зобов'язані. Ми за чесну співпрацю без тиску." }
@@ -497,7 +497,7 @@ const translations = {
     why4_title: "Privado e Discreto",
     why4_text: "Toda a comunicação via Telegram privado. Sem registos públicos - total discrição garantida.",
     why5_title: "Rendimento Contínuo",
-    why5_text: "Alugar a sua conta significa pagamentos mensais recorrentes. Muitos dos nossos parceiros ganham connosco há anos.",
+    why5_text: "Alugar a sua conta permite receber pagamentos de acordo com as etapas acordadas. Muitos dos nossos parceiros ganham connosco há anos.",
     why6_title: "Bónus de Referência",
     why6_text: "Refira alguém com uma conta e ganhe $25 USDT por cada negócio bem-sucedido - sem limite de referências.",
     sec_label_how: "Processo",
@@ -510,7 +510,7 @@ const translations = {
     step3_title: "Acordamos os Termos",
     step3_text: "Se aceitar, confirmamos os detalhes e organizamos uma transferência segura. Garantia disponível se necessário.",
     step4_title: "Recebe o Pagamento",
-    step4_text: "Pagamento imediato USDT na venda. Pagamentos mensais no aluguer. Os pagamentos começam no dia do acordo.",
+    step4_text: "Pagamento imediato em USDT na venda. No aluguer, os pagamentos seguem as etapas acordadas.",
     sec_label_teams: "Com Quem Trabalhamos",
     sec_title_teams: "Proprietários e Vendedores em Lote",
     sec_text_teams: "Trabalhamos com proprietários individuais de contas Android developer, revendedores e qualquer pessoa que queira monetizar contas não utilizadas ou ativas. Uma conta ou um lote - tratamos de tudo.",
@@ -528,7 +528,7 @@ const translations = {
     faq: [
       { q: "Quanto recebo pela minha conta?", a: "Depende do tipo, idade e histórico da conta. Analisamos cada conta individualmente e fazemos uma oferta justa no mesmo dia. Contacte-nos para uma avaliação gratuita." },
       { q: "É seguro alugar a minha conta?", a: "Sim. Operamos com total transparência e mantemo-lo informado. Opções de garantia estão sempre disponíveis. Muitos dos nossos parceiros de aluguer trabalham connosco há anos." },
-      { q: "Como recebo o pagamento?", a: "Todos os pagamentos são feitos em USDT - imediatos, seguros e sem fronteiras. No aluguer, recebe pagamentos mensais a partir do dia em que a sua conta fica ativa." },
+      { q: "Como recebo o pagamento?", a: "Todos os pagamentos são feitos em USDT. No aluguer, o calendário de pagamentos segue as etapas e condições acordadas individualmente." },
       { q: "Posso vender várias contas?", a: "Absolutamente. Compramos ativamente contas em lote e oferecemos melhores condições para lotes. Entre em contacto com os detalhes e faremos uma oferta competitiva." },
       { q: "Que idiomas suportam?", a: "Comunicamos em inglês, russo, ucraniano, português e espanhol - para que possa sempre trabalhar connosco na sua língua nativa." },
       { q: "E se mudar de ideias após aceitar?", a: "Sem problema. Até a transferência estar concluída, não tem qualquer obrigação. Acreditamos numa cooperação justa e sem pressão." }
@@ -594,13 +594,13 @@ const translations = {
     why2_title: "Respuesta el mismo día", why2_text: "Escríbenos hoy y recibe una respuesta en unas horas. Evaluamos cada cuenta y presentamos una oferta el mismo día.",
     why3_title: "Depósito en garantía disponible", why3_text: "Para mayor seguridad, siempre puedes optar por un depósito en garantía o un garante. Trabajamos con total transparencia y priorizamos tu seguridad.",
     why4_title: "Privacidad y discreción", why4_text: "Toda la comunicación se realiza por canales privados de Telegram. Sin registros públicos ni exposición: garantizamos total discreción.",
-    why5_title: "Ingresos a largo plazo", why5_text: "Alquilar tu cuenta te permite recibir pagos mensuales recurrentes. Muchos de nuestros colaboradores llevan años trabajando con nosotros.",
+    why5_title: "Ingresos a largo plazo", why5_text: "Alquilar tu cuenta te permite recibir pagos según las etapas acordadas. Muchos de nuestros colaboradores llevan años trabajando con nosotros.",
     why6_title: "Bonos por recomendaciones", why6_text: "Recomiéndanos a alguien que tenga una cuenta y gana $25 USDT por cada operación completada, sin límite de recomendaciones.",
     sec_label_how: "Proceso", sec_title_how: "Cómo funciona", sec_sub_how: "Un proceso sencillo y rápido: del primer mensaje al primer pago en tan solo un día.",
     step1_title: "Contáctanos", step1_text: "Escríbenos por Telegram, WhatsApp o correo electrónico. Cuéntanos el tipo, la antigüedad y el estado de tu cuenta.",
     step2_title: "Te hacemos una oferta", step2_text: "Evaluamos tu cuenta y te enviamos una oferta justa de compra o alquiler el mismo día y sin compromiso.",
     step3_title: "Acordamos las condiciones", step3_text: "Si aceptas, confirmamos los detalles y organizamos una transferencia segura. Puedes utilizar un depósito en garantía si lo necesitas.",
-    step4_title: "Recibes el pago", step4_text: "Pago inmediato en USDT si vendes tu cuenta y pagos mensuales si la alquilas. Los pagos comienzan el mismo día.",
+    step4_title: "Recibes el pago", step4_text: "Pago inmediato en USDT si vendes tu cuenta. Si la alquilas, los pagos siguen las etapas acordadas.",
     sec_label_teams: "Con quién trabajamos", sec_title_teams: "Propietarios particulares y vendedores por lotes",
     sec_text_teams: "Trabajamos con propietarios de cuentas de desarrollador Android, revendedores y personas que quieren monetizar cuentas activas o sin uso. Gestionamos tanto cuentas individuales como lotes completos.",
     tag1: "Propietarios de cuentas", tag2: "Revendedores", tag3: "Desarrolladores", tag4: "Agencias", tag5: "Vendedores por lotes",
@@ -609,7 +609,7 @@ const translations = {
     faq: [
       { q: "¿Cuánto recibiré por mi cuenta?", a: "Depende del tipo de cuenta, su antigüedad y su historial. Evaluamos cada cuenta de forma individual y hacemos una oferta justa de mercado el mismo día. Contáctanos para recibir una valoración gratuita." },
       { q: "¿Es seguro alquilar mi cuenta?", a: "Sí. Trabajamos con transparencia y te mantenemos informado. Siempre puedes utilizar un depósito en garantía o un garante. Muchos de nuestros colaboradores llevan años alquilándonos sus cuentas." },
-      { q: "¿Cómo recibo el pago?", a: "Todos los pagos se realizan en USDT: de forma inmediata, segura y sin fronteras. Si alquilas tu cuenta, recibirás pagos mensuales a partir del día en que comience a utilizarse para publicar." },
+      { q: "¿Cómo recibo el pago?", a: "Todos los pagos se realizan en USDT. Si alquilas tu cuenta, los plazos de pago dependen de las etapas y condiciones acordadas de forma individual." },
       { q: "¿Puedo vender varias cuentas?", a: "Por supuesto. Compramos cuentas por lotes y ofrecemos mejores condiciones para operaciones de mayor volumen. Envíanos los detalles y te haremos una oferta competitiva." },
       { q: "¿En qué idiomas podéis atenderme?", a: "Nos comunicamos en inglés, ruso, ucraniano, portugués y español para que puedas trabajar con nosotros en tu propio idioma." },
       { q: "¿Qué pasa si cambio de opinión después de aceptar?", a: "No hay problema. Hasta que se complete la transferencia, no tienes ninguna obligación. Creemos en una colaboración justa y sin presiones." }
@@ -971,8 +971,9 @@ function setupCustomSelects() {
       wrapper.classList.toggle('has-value', Boolean(selected));
       if (selected) { wrapper.classList.remove('select-error'); btn.removeAttribute('aria-invalid'); }
     };
-    customSelectStates.set(wrapper, { sync });
+    customSelectStates.set(wrapper, { sync, close });
     const open = (focusChoice = false, last = false) => {
+      if (btn.disabled) return;
       list.hidden = false;
       list.classList.add('is-open');
       wrapper.classList.add('open');
@@ -981,13 +982,14 @@ function setupCustomSelects() {
       if (focusChoice) (items.find((item) => item.dataset.value === hidden.value) || (last ? items.at(-1) : items[0]))?.focus();
     };
     const choose = (item) => {
+      if (btn.disabled) return;
       hidden.value = item.dataset.value;
       sync();
       hidden.dispatchEvent(new Event('input', { bubbles: true }));
       hidden.dispatchEvent(new Event('change', { bubbles: true }));
       close(true);
     };
-    btn.addEventListener('click', () => list.hidden ? open() : close());
+    btn.addEventListener('click', () => list.hidden ? open(true) : close());
     btn.addEventListener('keydown', (event) => {
       if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault();
@@ -1185,21 +1187,24 @@ function setupContactForm() {
       return;
     }
 
+    // Disabled fields are omitted from FormData, so take the complete snapshot first.
+    const data = new FormData(form);
+    const payload = {
+      name: String(data.get("name") || "").trim(),
+      contact: String(data.get("contact") || "").trim(),
+      service: `android-${data.get("service") || ""}`,
+      message: String(data.get("message") || "").trim()
+    };
+    const disabledStates = Array.from(form.elements, control => [control, control.disabled]);
     busy = true;
-    if (submitBtn) submitBtn.disabled = true;
+    disabledStates.forEach(([control]) => { control.disabled = true; });
+    form.querySelectorAll('[data-custom-select]').forEach(wrapper => customSelectStates.get(wrapper)?.close());
     form.setAttribute('aria-busy', 'true');
     updateSubmitLabel();
     setFeedback('sending', 'loading');
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
-      const data = new FormData(form);
-      const payload = {
-        name: String(data.get("name") || "").trim(),
-        contact: String(data.get("contact") || "").trim(),
-        service: `android-${data.get("service") || ""}`,
-        message: String(data.get("message") || "").trim()
-      };
       const response = await fetch(FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
@@ -1221,7 +1226,7 @@ function setupContactForm() {
       window.clearTimeout(timeout);
       busy = false;
       form.setAttribute('aria-busy', 'false');
-      if (submitBtn) submitBtn.disabled = false;
+      disabledStates.forEach(([control, disabled]) => { control.disabled = disabled; });
       updateSubmitLabel();
     }
   });

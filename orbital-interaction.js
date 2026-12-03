@@ -6,6 +6,7 @@
     en: {
       initialCaption: 'Activate orbit',
       coreLabel: 'Show the next partnership detail',
+      selectionCleared: 'Partnership selection cleared.',
       accounts: {
         caption: '1000+ accounts'
       },
@@ -22,6 +23,7 @@
     ru: {
       initialCaption: 'Запустить орбиту',
       coreLabel: 'Показать следующий факт о сотрудничестве',
+      selectionCleared: 'Выбор факта сброшен.',
       accounts: {
         caption: '1000+ аккаунтов'
       },
@@ -38,6 +40,7 @@
     uk: {
       initialCaption: 'Запустити орбіту',
       coreLabel: 'Показати наступний факт про співпрацю',
+      selectionCleared: 'Вибір факту скасовано.',
       accounts: {
         caption: '1000+ акаунтів'
       },
@@ -54,6 +57,7 @@
     pt: {
       initialCaption: 'Ativar órbita',
       coreLabel: 'Mostrar o próximo detalhe da parceria',
+      selectionCleared: 'Seleção da parceria limpa.',
       accounts: {
         caption: '1000+ contas'
       },
@@ -70,6 +74,7 @@
     es: {
       initialCaption: 'Activar órbita',
       coreLabel: 'Mostrar el siguiente detalle de la colaboración',
+      selectionCleared: 'Selección de la colaboración borrada.',
       accounts: { caption: 'Más de 1000 cuentas' },
       review: { caption: 'Revisión de la cuenta' },
       payment: { caption: 'Pagos en USDT' },
@@ -81,6 +86,12 @@
   const core = component.querySelector('[data-orbit-core]');
   if (!cards.length && !core) return;
   const caption = component.querySelector('[data-orbit-caption]');
+  const announcement = document.createElement('span');
+  announcement.className = 'sr-only';
+  announcement.setAttribute('role', 'status');
+  announcement.setAttribute('aria-live', 'polite');
+  announcement.setAttribute('aria-atomic', 'true');
+  component.append(announcement);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pulses = new Map();
   let selected = null;
@@ -113,6 +124,8 @@
   function activate(node, source, toggle = false) {
     selected = toggle && selected === node ? null : node;
     render();
+    // Announce explicit choices only; decorative canvas pulses remain silent.
+    announcement.textContent = selected ? copy[language][selected].caption : copy[language].selectionCleared;
     pulse(core, 1.055);
     if (source !== core) pulse(source, 1.018);
     component.dispatchEvent(new CustomEvent('aureon:orbitpulse', { bubbles: true, detail: { node } }));

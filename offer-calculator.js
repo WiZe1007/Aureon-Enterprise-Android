@@ -70,6 +70,7 @@
     }
   };
   const state = { accounts: 1, weeks: 4, bonus: true };
+  let generatedMessage = null;
   let language = copy[document.documentElement.lang] ? document.documentElement.lang : 'en';
   const t = (key, values = {}) => Object.entries(values).reduce(
     (result, [name, value]) => result.replaceAll(`{${name}}`, String(value)), copy[language][key]
@@ -219,6 +220,7 @@
   });
   mount.querySelector('.calculator-cta').addEventListener('click', () => {
     const form = document.querySelector('[data-contact-form]');
+    if (form?.getAttribute('aria-busy') === 'true') return;
     const service = form?.querySelector('[name="service"]');
     if (service) {
       service.value = 'rent';
@@ -226,9 +228,10 @@
       service.dispatchEvent(new Event('change', { bubbles: true }));
     }
     const message = form?.querySelector('[name="message"]');
-    if (message && !message.value.trim()) {
-      message.value = t('summary', { accounts: state.accounts, weeks: state.weeks,
+    if (message && (!message.value.trim() || message.value === generatedMessage)) {
+      generatedMessage = t('summary', { accounts: state.accounts, weeks: state.weeks,
         bonus: t(state.weeks === 4 && state.bonus ? 'yes' : 'no'), total: number(total()) });
+      message.value = generatedMessage;
       message.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });

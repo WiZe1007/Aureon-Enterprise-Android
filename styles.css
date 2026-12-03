@@ -178,7 +178,8 @@ svg {
 .desktop-nav a:hover::after,
 .desktop-nav a.active::after,
 .desktop-nav a.nav-active::after { right: 0; }
-.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.header-actions .button-small { flex-shrink: 0; white-space: nowrap; }
 .mobile-menu .mobile-platform { display: flex; align-items: center; gap: 10px; color: var(--lime); font-weight: 600; }
 .language { position: relative; }
 .lang-toggle,
@@ -985,7 +986,7 @@ svg {
     50% { transform: translate3d(calc(-50% - 5px), -12px, 0) scale(1.012); }
   }
   .hero-grid { grid-template-columns: 1fr; }
-  .service-card, .why-card { grid-template-columns: 70px 1fr; }
+  .service-card, .why-card { grid-template-columns: 70px minmax(0, 1fr); }
   .service-card p, .why-card p { grid-column: 2; }
   .payout-grid { grid-template-columns: 1fr 1fr; }
   .payout-card:nth-child(2) { border-right: 0; padding-left: 22px; }
@@ -1010,7 +1011,7 @@ svg {
   .brand { font-size: 10px; letter-spacing: .14em; }
   .brand > span:last-child { max-width: 78px; }
   .brand-mark { width: 34px; height: 34px; }
-  .header-actions .button-small { display: none; }
+  .site-header:not(.legal-header) .header-actions .button-small { display: inline-flex; min-height: 44px; padding: 8px 12px; }
   .lang-toggle { min-width: 66px; height: 44px; padding: 0 8px; }
   .menu-toggle { width: 44px; height: 44px; }
   .section-heading h2,
@@ -1030,7 +1031,7 @@ svg {
   .hero-content .lead { font-size: 16px; }
   .services-section, .offer-section, .why-section, .process-section, .teams-section, .faq-section { padding: 60px 0; }
   .services-grid, .why-grid, .faq-grid { margin-top: 36px; }
-  .service-card, .why-card { grid-template-columns: 48px 1fr; gap: 18px; min-height: 0; padding: 26px 0; }
+  .service-card, .why-card { grid-template-columns: 48px minmax(0, 1fr); gap: 18px; min-height: 0; padding: 26px 0; }
   .service-card::before, .why-card > span { font-size: 38px; }
   .service-card h3, .why-card h3 { font-size: 30px; }
   .service-card p, .why-card p { font-size: 15px; }
@@ -1129,12 +1130,11 @@ button, [role='option'] { cursor: pointer; }
 .back-to-top svg { width: 22px; height: 22px; }
 .back-to-top:hover { background: var(--lime); color: #050505; }
 .site-toast { position: fixed; bottom: 28px; left: 50%; z-index: 10030; width: max-content; max-width: calc(100% - 40px); padding: 14px 22px; transform: translateX(-50%); border: 1px solid var(--lime); background: #111; color: var(--text); font-size: 13px; box-shadow: 0 12px 35px #0005; }
-.mobile-contact-bar { display: none; }
 /* Shared rhythm and interaction sizes across every section. */
 :where(a, button, input, select, textarea) { -webkit-tap-highlight-color: rgba(199,255,0,.16); touch-action: manipulation; }
 :where(section, h1, h2, h3)[id] { scroll-margin-top: 12px; }
 :where(h2, h3) { text-wrap: balance; }
-.desktop-nav { gap: clamp(14px, 1.5vw, 24px); }
+.desktop-nav { gap: clamp(12px, 1vw, 18px); }
 .desktop-nav a { min-height: 44px; display: inline-flex; align-items: center; font-size: 13px; }
 .mobile-menu, .lang-menu, .custom-select-list { overscroll-behavior: contain; }
 .button, .offer-final-cta { gap: 16px; font-size: 14px; }
@@ -1222,23 +1222,45 @@ button, [role='option'] { cursor: pointer; }
   .stats-text { gap: 16px; }
   .stats-text span { max-width: 160px; font-size: 14px; }
   .contact-copy h2 { font-size: clamp(38px, 10.6vw, 52px); }
-  .service-card h3, .why-card h3 { overflow-wrap: break-word; line-height: 1.12; }
+  .service-card h3, .why-card h3 { min-width: 0; overflow-wrap: anywhere; line-height: 1.12; }
   .service-card .service-link { font-size: 14px; }
   .footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 24px; }
-  .mobile-contact-bar a { font-size: 13px; }
   .faq-tools { margin-top: 34px; }
   .faq-search-box { padding-inline: 12px; gap: 10px; }
   .faq-search-box input, .contact-form input, .contact-form textarea, .custom-select-btn { font-size: 16px; }
   .form-intro { padding: 20px 15px; }
   .form-intro h3 { font-size: 28px; }
   .service-card .service-link { font-size: 13px; }
-  .mobile-contact-bar { position: fixed; inset: auto 10px 10px; z-index: 1050; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom)); border: 1px solid var(--line); background: #0a0b0bf5; box-shadow: 0 4px 28px #0008; }
-  .mobile-contact-bar a { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px; color: var(--text); font-size: 12px; text-align: center; }
-  .mobile-contact-bar a:last-child { color: #050505; background: var(--lime); font-weight: 600; }
-  .back-to-top { right: 14px; bottom: 86px; width: 44px; height: 44px; }
-  .site-toast { bottom: 90px; }
-  .site-footer { padding-bottom: 90px; }
+  .back-to-top { display: none; }
+  .site-toast { bottom: max(14px, env(safe-area-inset-bottom)); }
 }
 @media (max-width: 420px) {
   .footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep the primary contact action visible without squeezing mobile controls. */
+@media (max-width: 560px) {
+  .site-header .header-inner { width: calc(100% - 20px); gap: 4px; padding: 6px; }
+  .site-header .brand { flex-shrink: 0; }
+  .site-header .brand > span:last-child { display: none; }
+  .site-header .header-actions { flex-shrink: 0; gap: 3px; }
+  .site-header .header-actions .language { flex: 0 0 52px; }
+  .site-header .lang-toggle { width: 52px; min-width: 52px; padding-inline: 7px; gap: 4px; }
+  .site-header .lang-toggle [data-current-flag] { display: none; }
+  .site-header:not(.legal-header) .header-actions .button-small { width: clamp(92px, 22vw, 110px); padding: 4px 6px; font-size: 12px; line-height: 1.25; text-align: center; justify-content: center; white-space: normal; }
+  .site-header:not(.legal-header) .header-actions .button-small > svg { display: none; }
+  .site-header .theme-toggle, .site-header .menu-toggle { flex: 0 0 44px; }
+}
+@media (max-width: 340px) {
+  .site-header .header-inner { width: calc(100% - 12px); padding: 4px; }
+}
+.custom-select-list { z-index: 10020; }
+@media (max-width: 1400px) {
+  .desktop-nav { display: none; }
+  .menu-toggle { display: grid; }
+}
+body:has([data-mobile-menu].open) .back-to-top { visibility: hidden; }
+@media (max-width: 420px) {
+  :root:lang(ru) :is(.section-heading h2, .contact-copy h2),
+  :root:lang(uk) :is(.section-heading h2, .contact-copy h2) { font-size: clamp(30px, 9.6vw, 40px); }
 }

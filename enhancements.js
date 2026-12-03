@@ -57,7 +57,7 @@
   document.querySelectorAll('[data-service-choice]').forEach(link => {
     link.addEventListener('click', () => {
       const input = document.querySelector('[name="service"]');
-      if (!input) return;
+      if (!input || input.form?.getAttribute('aria-busy') === 'true') return;
       input.value = link.dataset.serviceChoice;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     });
@@ -81,31 +81,13 @@
   });
 
   const backTop = document.querySelector('[data-back-top]');
-  const contactBar = document.querySelector('[data-contact-bar]');
-  const activeForms = new Set();
   let frame = 0;
   const updateShortcuts = () => {
     frame = 0;
     if (backTop) backTop.hidden = window.scrollY < 700;
-    if (contactBar) contactBar.hidden = window.scrollY < 700 || activeForms.size > 0;
   };
   window.addEventListener('scroll', () => {
     if (!frame) frame = requestAnimationFrame(updateShortcuts);
   }, { passive: true });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) activeForms.add(entry.target);
-        else activeForms.delete(entry.target);
-      });
-      updateShortcuts();
-    });
-    const contact = document.getElementById('contact');
-    if (contact) observer.observe(contact);
-    const calculator = document.querySelector('[data-partnership-calculator]');
-    if (calculator) observer.observe(calculator);
-    const orbit = document.querySelector('.orbital-experience');
-    if (orbit) observer.observe(orbit);
-  }
   updateShortcuts();
 })();

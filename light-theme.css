@@ -155,8 +155,6 @@
 :root[data-theme='light'] .back-to-top { color: var(--lime); background: #fff; box-shadow: 0 6px 20px rgba(42,66,22,.09); }
 :root[data-theme='light'] .back-to-top:hover { color: #142003; background: var(--brand-lime); }
 :root[data-theme='light'] .site-toast { color: var(--text); background: #fff; box-shadow: 0 12px 35px rgba(39,60,22,.15); }
-:root[data-theme='light'] .mobile-contact-bar { background: #fcfdf9f5; box-shadow: 0 4px 28px rgba(43,62,25,.14); }
-:root[data-theme='light'] .mobile-contact-bar a:last-child { color: #142003; background: var(--brand-lime); }
 :root[data-theme='light'] .legal-page { background: radial-gradient(circle at 82% 5%, rgba(147,177,90,.1), transparent 30%), var(--bg); }
 :root[data-theme='light'] .legal-page::before { background: linear-gradient(90deg, transparent 0 29.95%, rgba(58,83,34,.03) 30% 30.05%, transparent 30.1%); }
 :root[data-theme='light'] .legal-hero-meta p,
@@ -167,9 +165,6 @@
 :root[data-theme='light'] .legal-summary { background: linear-gradient(135deg, #e9f1db, #f9fbf4); border-color: rgba(91,120,43,.26); }
 :root[data-theme='light'] .legal-summary::after { border-color: rgba(91,120,43,.28); box-shadow: none; }
 :root[data-theme='light'] .legal-contact address { color: #4e5e43; background: #eaf0e1; }
-:root[data-theme='light'] .cursor-dot { background: #1c281f; border-color: #fff; box-shadow: none; }
-:root[data-theme='light'] .cursor-halo { border-color: rgba(28,40,31,.68); box-shadow: none; }
-:root[data-theme='light'] .cursor-halo::before { border-top-color: #1c281f; border-right-color: #4f6f26; }
 
 @media (max-width: 1360px) {
   .desktop-nav { display: none; }
