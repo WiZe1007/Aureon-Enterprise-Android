@@ -180,7 +180,7 @@ export default function App() {
     <a className="skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }}>{t('Skip to content')}</a>
     {mobile && <button tabIndex={-1} className="sidebar-scrim" onClick={() => setMobile(false)} aria-label={t('Close menu')} />}
     <aside className="sidebar" ref={sidebar} role={mobile ? 'dialog' : undefined} aria-modal={mobile || undefined} aria-label={mobile ? t('Main navigation') : undefined}>
-      <a className="brand" href="#overview" onClick={() => navigate('overview')} aria-label="Aureon Workspace"><BrandMark /><span>AUREON<small>WORKSPACE</small></span></a>
+      <a className="brand" href="#overview" onClick={() => navigate('overview')} aria-label="Aureon Platform"><BrandMark /><span>AUREON<small>PLATFORM</small></span></a>
       {mobile && <button className="icon-button sidebar-close" onClick={() => setMobile(false)} aria-label={t('Close menu')}><Icon name="close" /></button>}
       <nav className="main-nav" aria-label={t('Main navigation')}>{nav.filter(([key]) => team || key !== 'clients').map(([key, icon]) =>
         <button key={key} className={activeView === key ? 'active' : ''} onClick={() => { setQuery(''); setClientId(''); navigate(key); }} aria-current={activeView === key ? 'page' : undefined}>

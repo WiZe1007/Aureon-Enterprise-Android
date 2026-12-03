@@ -11,6 +11,7 @@ const translations = {
     nav_teams: "Who We Work With",
     nav_faq: "FAQ",
     nav_contact: "Contact",
+    platform_entry_label: "Open Aureon Platform",
     btn_contact: "Contact Us",
     company_badge: "Mobile Games & Android Applications",
     company_title: "Aureon Enterprise",
@@ -149,6 +150,7 @@ const translations = {
     nav_teams: "С кем мы работаем",
     nav_faq: "FAQ",
     nav_contact: "Контакт",
+    platform_entry_label: "Войти в Aureon Platform",
     btn_contact: "Написать нам",
     company_badge: "Мобильные игры и Android приложения",
     company_title: "Aureon Enterprise",
@@ -287,6 +289,7 @@ const translations = {
     nav_teams: "З ким ми працюємо",
     nav_faq: "FAQ",
     nav_contact: "Контакт",
+    platform_entry_label: "Відкрити Aureon Platform",
     btn_contact: "Написати нам",
     company_badge: "Мобільні ігри та Android застосунки",
     company_title: "Aureon Enterprise",
@@ -425,6 +428,7 @@ const translations = {
     nav_teams: "Com Quem Trabalhamos",
     nav_faq: "FAQ",
     nav_contact: "Contacto",
+    platform_entry_label: "Abrir Aureon Platform",
     btn_contact: "Contacte-nos",
     company_badge: "Jogos móveis e aplicações Android",
     company_title: "Aureon Enterprise",
@@ -587,6 +591,8 @@ function applyLanguage(nextLang) {
     if (translations[lang][node.dataset.i18n] !== undefined) node.textContent = tr(node.dataset.i18n);
   });
   $$("[data-placeholder]").forEach((node) => node.setAttribute("placeholder", tr(node.dataset.placeholder)));
+  $$("[data-i18n-aria]").forEach((node) => node.setAttribute("aria-label", tr(node.dataset.i18nAria)));
+  $$("[data-i18n-title]").forEach((node) => node.setAttribute("title", tr(node.dataset.i18nTitle)));
   const flag = $("[data-current-flag]");
   const label = $("[data-current-label]");
   if (flag) flag.textContent = tr("flag");
