@@ -1,0 +1,14 @@
+.client-access .detail-section-heading { flex-wrap: wrap; }
+.client-access-description, .client-access-demo { color: var(--muted); font-size: 12px; line-height: 1.75; }
+.client-access-demo { margin-top: 10px; }
+.client-access-form { display: grid; gap: 20px; margin-top: 22px; }
+.client-access-form .form-grid { align-items: start; }
+.client-access-password { display: block; position: relative; min-width: 0; }
+.client-access-password .input { padding-right: 46px; }
+.client-access .client-access-password > .icon-button { position: absolute; inset: 0 0 0 auto; width: 44px; min-height: 44px; height: 100%; display: grid; place-items: center; padding: 0; }
+.client-access-reauth { padding-top: 20px; border-top: 1px solid var(--line); }
+.client-access-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+@media (max-width: 480px) {
+  .client-access .detail-section-heading { align-items: flex-start; gap: 12px; }
+  .client-access-actions > button { flex: 1 1 auto; }
+}

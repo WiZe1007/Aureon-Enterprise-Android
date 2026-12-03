@@ -4,6 +4,7 @@ import { Icon } from './icons.jsx';
 import { useI18n } from './i18n.jsx';
 import { ModalFrame } from './RecordForms.jsx';
 import { api } from './api.js';
+import ClientAccess from './ClientAccess.jsx';
 import { statusLabel, statusTone, formatDate, initials, downloadCsv, dateToday, activityLabel } from './utils.js';
 
 export const ACCOUNT_STATUSES = ['account_review', 'account_approved', 'account_rejected'];
@@ -187,17 +188,19 @@ export function ClientsView({ data, query, onOpenClient, onViewConsoles }) {
   </section>;
 }
 
-export function ClientDetail({ client, data, onClose, onViewConsoles, onOpen }) {
+export function ClientDetail({ client, data, user, onClose, onViewConsoles, onOpen, onSaved, notify }) {
+  const [accessBusy, setAccessBusy] = useState(false);
   const { t, locale } = useI18n();
   const records = data.consoles.filter(record => record.clientId === client.id);
   const payments = data.payments.filter(payment => payment.clientId === client.id);
   const totals = (status, currency) => payments.filter(payment => payment.status === status && payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
-  return <ModalFrame title={client.name} onClose={onClose} drawer>
+  return <ModalFrame title={client.name} onClose={onClose} drawer busy={accessBusy}>
     <div className="client-summary"><span className="avatar large">{initials(client.name)}</span><div><p>{client.email}</p><small>{t('Joined')}: {formatDate(client.createdAt)}</small></div></div>
+    <ClientAccess key={client.id} client={client} user={user} onSaved={onSaved} notify={notify} onBusyChange={setAccessBusy} />
     <section className="detail-section"><h3>{t('Payment details')}</h3><dl className="detail-grid"><div><dt>{t('Preferred payout method')}</dt><dd>{client.paymentMethod === 'paypal' ? 'PayPal' : client.paymentMethod ? 'USDT TRC20' : t('Not set')}</dd></div><div><dt>{t('PayPal email')}</dt><dd>{client.paypalEmail || '—'}</dd></div><div><dt>{t('USDT TRC20 address')}</dt><dd>{client.usdtAddress || '—'}</dd></div></dl></section>
     <section className="client-payment-summary"><div><span>{t('Total paid')}</span><strong>{formatPayment(totals('paid', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('paid', 'USD'), 'USD', locale)} PayPal</small></div><div><span>{t('Scheduled payouts')}</span><strong>{formatPayment(totals('pending', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('pending', 'USD'), 'USD', locale)} PayPal</small></div></section>
-    <section className="detail-section"><div className="detail-section-heading"><h3>{t('Consoles')} <span className="count-label">{records.length}</span></h3><button className="text-link" onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div>
-      <div className="client-console-list">{records.map(record => <button key={record.id} onClick={() => onOpen(record.id)}><span><strong>{record.name}</strong><small>{record.googlePlayId || record.accountEmail}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span><StatusBadge status={record.status} /><Icon name="chevron-right" size={17} /></button>)}{!records.length && <p className="muted">{t('No consoles yet')}</p>}</div>
+    <section className="detail-section"><div className="detail-section-heading"><h3>{t('Consoles')} <span className="count-label">{records.length}</span></h3><button className="text-link" disabled={accessBusy} onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div>
+      <div className="client-console-list">{records.map(record => <button key={record.id} disabled={accessBusy} onClick={() => onOpen(record.id)}><span><strong>{record.name}</strong><small>{record.googlePlayId || record.accountEmail}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span><StatusBadge status={record.status} /><Icon name="chevron-right" size={17} /></button>)}{!records.length && <p className="muted">{t('No consoles yet')}</p>}</div>
     </section>
   </ModalFrame>;
 }

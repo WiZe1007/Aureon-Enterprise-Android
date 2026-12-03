@@ -6,9 +6,10 @@ import {workspaceTranslations} from './workspace-translations.js';
 import {settingsTranslations} from './settings-translations.js';
 import {serverTranslations} from './server-translations.js';
 import {datePickerTranslations} from './date-picker-translations.js';
+import {clientAccessTranslations} from './client-access-translations.js';
 const dictionaries = Object.fromEntries(['uk', 'ru'].map(locale => [locale, {
   ...translations[locale], ...detailTranslations[locale], ...workspaceTranslations[locale],
-  ...settingsTranslations[locale], ...serverTranslations[locale], ...datePickerTranslations[locale]
+  ...settingsTranslations[locale], ...serverTranslations[locale], ...datePickerTranslations[locale], ...clientAccessTranslations[locale]
 }]));
 const Context=createContext(null);
 const valid=['en','uk','ru'];

@@ -96,10 +96,14 @@ export function createCrmServer(options = {}) {
     return db.prepare('SELECT s.*, u.role FROM sessions s LEFT JOIN users u ON u.id = s.user_id WHERE s.cookie_hash = ? AND s.expires_at > ?').get(digest(raw), Date.now()) || null;
   }
 
-  function makeSession(response, userId = null, oldSession = null) {
+  function makeSession(response, userId = null, oldSession = null, expectedPasswordHash = null, expectedEmail = null) {
     const raw = token();
     const session = { cookie_hash: digest(raw), csrf_token: token(), user_id: userId, expires_at: Date.now() + (userId ? 7 * 86400000 : 3600000) };
     transaction(db, () => {
+      if (userId) {
+        const fresh = db.prepare('SELECT password_hash,email FROM users WHERE id=?').get(userId);
+        if (!fresh || (expectedPasswordHash && fresh.password_hash !== expectedPasswordHash) || (expectedEmail && fresh.email !== expectedEmail)) throw new ApiError(409, 'conflict', 'Your account changed. Sign in again before changing your password.');
+      }
       if (oldSession) db.prepare('DELETE FROM sessions WHERE cookie_hash = ?').run(oldSession.cookie_hash);
       db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, ?)').run(session.cookie_hash, session.csrf_token, userId, session.expires_at, Date.now());
     });
@@ -225,7 +229,7 @@ export function createCrmServer(options = {}) {
         if (!user || !valid) throw new ApiError(401, 'invalid_credentials', 'Email or password is incorrect.');
         if (user.is_demo && !demoAllowed(request)) throw new ApiError(403, 'demo_local_only', 'Demo accounts are available only on a local, non-production server.');
       }
-      session = makeSession(response, user.id, session);
+      session = makeSession(response, user.id, session, user.password_hash, user.email);
       json(response, pathname.endsWith('/register') ? 201 : 200, { user: publicUser(user), csrfToken: session.csrf_token, demo: Boolean(user.is_demo) }); return;
     }
     const user = auth(session, request);
@@ -273,6 +277,39 @@ export function createCrmServer(options = {}) {
       db.prepare('DELETE FROM sessions WHERE cookie_hash = ?').run(session.cookie_hash);
       response.setHeader('Set-Cookie', `${cookieName}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureCookie ? '; Secure' : ''}`);
       json(response, 200, { ok: true }); return;
+    }
+    const clientAccessMatch = pathname.match(/^\/api\/clients\/([^/]+)\/access$/);
+    if (method === 'PATCH' && clientAccessMatch) {
+      team(user);
+      if (user.is_demo) throw new ApiError(403, 'demo_readonly', 'Client access changes are disabled for sample demo accounts.');
+      limit(`client-access:${user.id}`, 8, 15 * 60000);
+      const body = allowFields(await readJson(request), ['email', 'newPassword', 'currentPassword']);
+      const currentPassword = password(body.currentPassword, 'currentPassword');
+      const target = db.prepare("SELECT * FROM users WHERE id=? AND role='client'").get(clientAccessMatch[1]);
+      if (!target) notFound();
+      if (target.is_demo) throw new ApiError(403, 'demo_readonly', 'Client access changes are disabled for sample demo accounts.');
+      const address = has(body, 'email') ? email(body.email) : target.email;
+      const newPassword = has(body, 'newPassword') ? password(body.newPassword, 'newPassword') : null;
+      if (address.trim().toLowerCase() === target.email.trim().toLowerCase() && !newPassword) invalid('email', 'Enter a different email address or set a new password.');
+      if (!await verifyPassword(currentPassword, user.password_hash)) invalid('currentPassword', 'The current password is incorrect.');
+      const hash = newPassword ? await hashPassword(newPassword) : target.password_hash;
+      const updatedClient = transaction(db, () => {
+        const freshSession = db.prepare('SELECT * FROM sessions WHERE cookie_hash=?').get(session.cookie_hash);
+        const actor = db.prepare('SELECT role,is_demo,password_hash FROM users WHERE id=?').get(user.id);
+        if (!freshSession || freshSession.user_id !== user.id || freshSession.expires_at <= Date.now() || !actor || actor.role !== 'team' || actor.is_demo) throw new ApiError(401, 'auth_required', 'Please sign in to continue.');
+        csrf(request, freshSession);
+        if (actor.password_hash !== user.password_hash) throw new ApiError(409, 'conflict', 'Your account changed. Sign in again before changing client access.');
+        const freshTarget = db.prepare("SELECT * FROM users WHERE id=? AND role='client'").get(target.id);
+        if (!freshTarget) notFound();
+        if (freshTarget.is_demo) throw new ApiError(403, 'demo_readonly', 'Client access changes are disabled for sample demo accounts.');
+        if (freshTarget.email !== target.email || freshTarget.password_hash !== target.password_hash) throw new ApiError(409, 'conflict', 'This record changed. Refresh it before saving your changes.');
+        if (db.prepare('SELECT id FROM users WHERE email=? AND id<>?').get(address, target.id)) throw new ApiError(409, 'email_exists', 'An account with this email already exists.', {email: 'An account with this email already exists.'});
+        db.prepare('UPDATE users SET email=?,password_hash=? WHERE id=?').run(address, hash, target.id);
+        db.prepare('DELETE FROM sessions WHERE user_id=?').run(target.id);
+        activity(db, target.id, null, user.id, 'client_access_updated', 'Client sign-in details updated.');
+        return publicUser({...freshTarget, email: address});
+      });
+      json(response, 200, {client: updatedClient, sessionsRevoked: true}); return;
     }
     if (method === 'GET' && pathname === '/api/dashboard') {
       const own = user.role === 'team' ? '' : ' WHERE client_id = ?';

@@ -38,6 +38,7 @@ Current hosting terms: Sites hosting is free through January 31, 2027. From Febr
 - Independent application lifecycles: preparing, moderation, live, rejected and banned, with review, release, update and ban dates.
 - Application table and publication board; calendar of application milestones and payment due dates.
 - Client records, precise client filters, searchable and sortable tables, pagination and filtered CSV exports.
+- Team-only client access management: change a client's sign-in email or set a new password after confirming the administrator's password; revoke all client sessions and record the change in the activity history.
 - Shared notes and private review attachments: PDF, PNG, JPEG or WebP; up to 5 MiB each and 20 per console.
 - Payment agreements and ledger entries in USDT TRC20 or USD through PayPal, recipient snapshots, due dates, references and recorded paid dates.
 - Persistent personal notifications and read state, activity history, automatic refresh and conflict detection when editing stale records.
@@ -85,6 +86,8 @@ node crm/server/cli.mjs reset-password --email partner@example.com
 
 Recovery hashes the new password and revokes all existing sessions. It does not print the password. Demo account passwords cannot be changed. Signed-in users can change their own password under Settings; the current password is required, other sessions are revoked, and the current session cookie and CSRF token rotate.
 
+Team members can open **Clients → Client details → Manage access** to update a registered client's sign-in email, set a new password, or do both. Each save requires the acting team member's current password, is rate-limited, and signs the client out of every session. The client's identity, consoles and payment details are retained. Existing passwords are never returned. This action applies to client accounts only and is disabled for demo accounts. Concurrent credential changes and in-progress logins are checked again before committing or issuing a session.
+
 ## Optional explicit demo
 
 From the repository root, choose a separate empty database:
@@ -118,6 +121,7 @@ Requests and responses use JSON with camelCase fields. Errors use `{ "error": { 
 | DELETE | `/api/auth/sessions/:id` | Revokes an own session other than the current one |
 | POST | `/api/auth/sessions/revoke-others` | Revokes all own sessions except the current one |
 | POST | `/api/auth/password` | `{ currentPassword, newPassword }`; rotates session and revokes other sessions |
+| PATCH | `/api/clients/:id/access` | Team only; own `currentPassword` plus changed `email` and/or `newPassword`; `{ client, sessionsRevoked: true }` |
 | GET | `/api/dashboard` | `{ user, consoles, applications, payments, activity, demo }`; team also receives `clients` |
 | POST | `/api/consoles` | Client submits own console; team must supply an existing `clientId`; returns `{ console }` |
 | GET | `/api/consoles/:id` | Own client or team; `{ console, client, applications, payments, notes, activity }` |

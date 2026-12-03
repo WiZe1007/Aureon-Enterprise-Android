@@ -9,6 +9,7 @@ import { createCrmServer } from '../server/index.mjs';
 import { openStore, businessDate } from '../server/store.mjs';
 import { createTeam, seedDemo, demoCredentials, demoTronAddress } from '../server/cli.mjs';
 import { tronAddress, canExposeDemo, isLoopback } from '../server/security.mjs';
+import { clientAccessCases } from './client-access-scenarios.mjs';
 
 const password = 'ClientTestPassword!2026';
 
@@ -65,6 +66,15 @@ async function submitConsole(client, body = {}) {
   assert.equal(response.status, 201, JSON.stringify(response.body));
   return response.body.console;
 }
+
+clientAccessCases(test, 'Node API', async t => {
+  const f = await setup(t);
+  return {...f, submitConsole,
+    readUser: id => f.db.prepare('SELECT * FROM users WHERE id=?').get(id),
+    sessionCount: id => f.db.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(id).count,
+    audit: id => f.db.prepare("SELECT * FROM activity WHERE client_id=? AND kind='client_access_updated'").all(id),
+    markDemo: id => f.db.prepare('UPDATE users SET is_demo=1 WHERE id=?').run(id)};
+}, {teamPassword: 'TeamTestPassword!2026', clientPassword: password});
 
 test('authentication persists secure sessions, hashes passwords, rejects escalation and revokes logout', async t => {
   const { db, client } = await setup(t);

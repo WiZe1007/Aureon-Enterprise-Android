@@ -10,6 +10,7 @@ import { createWorkerApi } from '../server/worker-api.mjs';
 import { D1StoreAdapter } from '../server/worker-db.mjs';
 import { businessDate } from '../server/worker-store.mjs';
 import { createTeamSetup } from '../server/worker-setup.mjs';
+import { clientAccessCases } from './client-access-scenarios.mjs';
 
 // The Worker API runs against real SQLite statements, with D1's asynchronous
 // result shapes and atomic batch behavior. No HTTP server or network is used.
@@ -257,6 +258,56 @@ function assertStatus(result, expected) {
   assert.equal(result.status, expected, message);
   return result.body;
 }
+
+clientAccessCases(test, 'D1 Worker', async t => {
+  const f = await fixture(t);
+  return {...f, submitConsole,
+    readUser: id => f.d1.prepare('SELECT * FROM users WHERE id=?').bind(id).first(),
+    sessionCount: async id => (await f.d1.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').bind(id).first()).count,
+    audit: async id => (await f.d1.prepare("SELECT * FROM activity WHERE client_id=? AND kind='client_access_updated'").bind(id).all()).results,
+    markDemo: id => f.d1.prepare('UPDATE users SET is_demo=1 WHERE id=?').bind(id).run()};
+}, {teamPassword, clientPassword});
+
+test('Worker access changes reject an administrator session revoked during reauthentication', async t => {
+  const {d1, client} = await fixture(t);
+  const owner = client(), team = client(); await owner.register(); await team.login();
+  const original = await d1.prepare('SELECT * FROM users WHERE id=?').bind(owner.user.id).first();
+  let revoked = false;
+  d1.beforeQuery = async ({method, sql}) => {
+    if (!revoked && method === 'first' && sql === 'SELECT user_id,expires_at FROM sessions WHERE cookie_hash=?') {
+      revoked = true; d1.beforeQuery = null;
+      await d1.prepare('DELETE FROM sessions WHERE user_id=?').bind(team.user.id).run();
+    }
+  };
+  assertStatus(await team.request(`/api/clients/${owner.user.id}/access`, {method: 'PATCH', body: {
+    email: 'changed@example.com', newPassword: 'UpdatedClientPassword!2026', currentPassword: teamPassword
+  }}), 401);
+  assert.equal(revoked, true);
+  assert.deepEqual(await d1.prepare('SELECT * FROM users WHERE id=?').bind(owner.user.id).first(), original);
+  assert.equal((await d1.prepare("SELECT COUNT(*) AS count FROM activity WHERE kind='client_access_updated'").first()).count, 0);
+  assertStatus(await owner.request('/api/dashboard'), 200);
+});
+
+test('Worker old-email login cannot recreate a session after an administrator access change', async t => {
+  const {d1, client} = await fixture(t);
+  const owner = client(), team = client(); await owner.register(); await team.login();
+  let changed = false;
+  d1.beforeQuery = async ({method, sql, bindings}) => {
+    if (!changed && method === 'first' && sql === 'SELECT password_hash,is_demo,email FROM users WHERE id=?' && bindings[0] === owner.user.id) {
+      changed = true; d1.beforeQuery = null;
+      assertStatus(await team.request(`/api/clients/${owner.user.id}/access`, {method: 'PATCH', body: {
+        email: 'changed@example.com', currentPassword: teamPassword
+      }}), 200);
+    }
+  };
+  assertStatus(await client().request('/api/auth/login', {method: 'POST', body: {
+    email: 'client@example.com', password: clientPassword
+  }}), 409);
+  assert.equal(changed, true);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').bind(owner.user.id).first()).count, 0);
+  assertStatus(await owner.request('/api/dashboard'), 401);
+  await client().login('changed@example.com', clientPassword);
+});
 
 test('Worker authentication rotates secure cookies, hashes credentials, rejects escalation and revokes logout', async t => {
   const { d1, client } = await fixture(t);

@@ -80,6 +80,15 @@ export default function App() {
     } catch (error) { if (requestId.current === id) setLoadError(error.message); }
     finally { if (requestId.current === id) setRefreshing(false); }
   }, []);
+  const clientAccessSaved = useCallback(async result => {
+    if (result?.client) {
+      // Invalidate an older dashboard request before merging the confirmed user.
+      requestId.current++;
+      setData(current => current ? { ...current, clients: (current.clients || []).map(client => client.id === result.client.id ? result.client : client) } : current);
+    }
+    await load();
+  }, [load]);
+
   useEffect(() => {
     if (!user) return;
     load();
@@ -234,7 +243,7 @@ export default function App() {
     {modal?.type === 'payment' && team && <PaymentForm consoles={(data?.consoles || []).filter(item => !item.archivedAt)} clients={data?.clients || []} initialConsoleId={modal.consoleId} onClose={() => setModal(null)} onSaved={load} notify={notify} />}
     {modal === 'profile' && <ProfileForm user={data?.user || user} onClose={() => setModal(null)} onSaved={load} notify={notify} />}
     {record && <ConsoleDetail recordId={record.id} initialTab={record.initialTab} user={data?.user || user} onClose={closeRecord} onSaved={load} onAddPayment={addPayment} notify={notify} />}
-    {currentClient && team && <ClientDetail client={currentClient} data={data} onClose={() => setClientDetailId(null)} onViewConsoles={viewClientConsoles} onOpen={openRecord} />}
+    {currentClient && team && <ClientDetail client={currentClient} data={data} user={data?.user || user} onSaved={clientAccessSaved} notify={notify} onClose={() => setClientDetailId(null)} onViewConsoles={viewClientConsoles} onOpen={openRecord} />}
     {toast && <div className="toast" role="status"><Icon name="check" size={17} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label={t('Dismiss')}><Icon name="close" size={14} /></button></div>}
   </div>;
 }
