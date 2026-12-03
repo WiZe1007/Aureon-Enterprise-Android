@@ -5,6 +5,31 @@ import {useI18n} from './i18n.jsx';
 import './team-setup.css';
 
 const translations = {
+  es: {
+    title: 'Configura tu cuenta de equipo.',
+    intro: 'Crea la primera cuenta de equipo para gestionar tu espacio de trabajo Aureon.',
+    note: 'Este enlace solo se puede utilizar una vez. Mantén esta página abierta hasta terminar.',
+    name: 'Tu nombre', namePlaceholder: 'Nombre completo', email: 'Email del equipo', emailPlaceholder: 'Introduce el email de tu equipo',
+    password: 'Contraseña', confirmation: 'Confirma la contraseña',
+    passwordHint: 'Usa entre 10 y 128 caracteres. Elige una contraseña única.',
+    passwordPlaceholder: 'Crea tu contraseña', confirmationPlaceholder: 'Vuelve a introducir tu contraseña',
+    show: 'Mostrar contraseña', hide: 'Ocultar contraseña',
+    showConfirmation: 'Mostrar confirmación de contraseña', hideConfirmation: 'Ocultar confirmación de contraseña',
+    submit: 'Crear cuenta de equipo', busy: 'Creando cuenta…', cancel: 'Volver al inicio de sesión',
+    nameError: 'Introduce un nombre de al menos 2 caracteres.',
+    emailError: 'Introduce una dirección de email válida.',
+    passwordError: 'Usa una contraseña de entre 10 y 128 caracteres.',
+    confirmationError: 'Las contraseñas no coinciden.',
+    checkFields: 'Revisa los campos resaltados.',
+    invalidLink: 'Este enlace de configuración no es válido o ha caducado. Solicita uno nuevo.',
+    failed: 'No se ha podido crear la cuenta de equipo. Inténtalo de nuevo.',
+    'Team setup is no longer available.': 'El equipo ya está configurado. Inicia sesión con la cuenta de equipo existente.',
+    'Invalid or expired setup token.': 'Este enlace de configuración no es válido o ha caducado. Solicita uno nuevo.',
+    'Invalid setup token.': 'Este enlace de configuración no es válido o ha caducado. Solicita uno nuevo.',
+    'This setup link is invalid or has expired.': 'Este enlace de configuración no es válido o ha caducado. Solicita uno nuevo.',
+    'The team account is already configured. Please sign in.': 'La cuenta de equipo ya está configurada. Inicia sesión.',
+    'Please check the highlighted fields.': 'Revisa los campos resaltados.',
+  },
   en: {
     title: 'Set up your team account.',
     intro: 'Create the first team account to manage your Aureon workspace.',

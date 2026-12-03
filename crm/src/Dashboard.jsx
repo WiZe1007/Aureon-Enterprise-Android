@@ -39,7 +39,7 @@ export function ConsoleTable({ data, query = '', onOpen, compact = false, client
   const table = useRecordTable(rows, {
     name: record => record.name,
     client: record => clients.get(record.clientId)?.name || record.accountEmail,
-    status: record => statusLabel(record.status),
+    status: record => t(statusLabel(record.status)),
     price: record => record.price,
     updated: record => record.updatedAt
   }, { key: 'updated', direction: 'desc' }, [query, search, status, archive, clientId].join('|'));
@@ -60,14 +60,14 @@ export function ConsoleTable({ data, query = '', onOpen, compact = false, client
         <label className="filter-select"><span className="sr-only">{t('Filter by status')}</span>
           <Select aria-label={t('Filter by status')} value={status} onChange={event => setStatus(event.target.value)}>
             <option value="all">{t('All statuses')}</option>
-            <optgroup label={t('Account status')}>{ACCOUNT_STATUSES.map(value => <option key={value} value={value}>{statusLabel(value)}</option>)}</optgroup>
-            <optgroup label={t('Application status')}>{APP_STATUSES.map(value => <option key={value} value={value}>{statusLabel(value)}</option>)}</optgroup>
+            <optgroup label={t('Account status')}>{ACCOUNT_STATUSES.map(value => <option key={value} value={value}>{t(statusLabel(value))}</option>)}</optgroup>
+            <optgroup label={t('Application status')}>{APP_STATUSES.map(value => <option key={value} value={value}>{t(statusLabel(value))}</option>)}</optgroup>
           </Select>
         </label>
         <ArchiveFilter value={archive} onChange={setArchive} />
         <CsvExport filename="aureon-consoles.csv" columns={['Console', 'Google Play ID', 'Client', 'Account status', 'Application statuses', 'Agreed price (USD)', 'Price period', 'Archived', 'Submitted', 'Updated']}
           rows={table.sorted.map(record => [record.name, record.googlePlayId, clients.get(record.clientId)?.name || record.accountEmail,
-            statusLabel(record.status), (appsByConsole.get(record.id) || []).map(app => statusLabel(app.status)).join('; '),
+            t(statusLabel(record.status)), (appsByConsole.get(record.id) || []).map(app => t(statusLabel(app.status))).join('; '),
             record.price, t(record.pricePeriod === 'once' ? 'One-time' : record.pricePeriod === 'monthly' ? 'Monthly' : 'Weekly'),
             record.archivedAt ? t('Yes') : t('No'), record.submittedAt, record.updatedAt])} />
       </>}

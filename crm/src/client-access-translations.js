@@ -44,5 +44,28 @@ export const clientAccessTranslations = {
     'The passwords do not match.': 'Пароли не совпадают.',
     'Client access updated. All client sessions were signed out.': 'Доступ клиента обновлён. Все его сессии завершены.',
     'Could not update account access. Please try again.': 'Не удалось обновить доступ к аккаунту. Попробуйте ещё раз.'
+  },
+  es: {
+    'Enter a different email address or set a new password.': 'Introduce otra dirección de correo electrónico o establece una nueva contraseña.',
+    'Client access changes are disabled for sample demo accounts.': 'No se puede modificar el acceso de los clientes de demostración.',
+    'Your account changed. Sign in again before changing client access.': 'Tu cuenta ha cambiado. Vuelve a iniciar sesión antes de modificar el acceso del cliente.',
+    'Client sign-in details updated.': 'Datos de acceso del cliente actualizados.',
+    'Account access': 'Acceso a la cuenta',
+    'Manage access': 'Gestionar acceso',
+    'Sign-in email': 'Correo electrónico de acceso',
+    'This email is used to sign in. Payment details stay unchanged.': 'Este correo electrónico se usa para iniciar sesión. Los datos de pago no cambian.',
+    'New client password (optional)': 'Nueva contraseña del cliente (opcional)',
+    'Leave blank to keep the existing password.': 'Deja el campo vacío para conservar la contraseña actual.',
+    'Confirm new password': 'Confirmar nueva contraseña',
+    'Your administrator password': 'Tu contraseña de administrador',
+    'Confirm this change with your own Aureon team password.': 'Confirma este cambio con la contraseña de tu cuenta del equipo de Aureon.',
+    'Save access changes': 'Guardar cambios de acceso',
+    'Update the client’s sign-in email or set a new password. Saving signs the client out of all sessions.': 'Actualiza el correo electrónico de acceso del cliente o establece una nueva contraseña. Al guardar se cierran todas las sesiones del cliente.',
+    'Access changes are unavailable for demo accounts.': 'La gestión del acceso no está disponible para cuentas de demostración.',
+    'Change the email or enter a new password.': 'Cambia el correo electrónico o introduce una nueva contraseña.',
+    'Enter your administrator password.': 'Introduce tu contraseña de administrador.',
+    'The passwords do not match.': 'Las contraseñas no coinciden.',
+    'Client access updated. All client sessions were signed out.': 'Acceso del cliente actualizado. Se han cerrado todas sus sesiones.',
+    'Could not update account access. Please try again.': 'No se ha podido actualizar el acceso a la cuenta. Inténtalo de nuevo.'
   }
 };

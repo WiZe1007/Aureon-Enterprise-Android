@@ -113,7 +113,7 @@ const translations = {
       { q: "Is renting my account safe?", a: "Yes. We operate transparently and keep you informed. Escrow and guarantor options are always available. Many of our rental partners have been working with us for years." },
       { q: "How do I receive payment?", a: "All payments are made in USDT - instant, secure, and borderless. For rentals, you receive monthly payouts starting from the day your account goes live." },
       { q: "Can I sell multiple accounts?", a: "Absolutely. We actively buy accounts in bulk and offer better rates for batches. Get in touch with the details and we'll make you a competitive offer." },
-      { q: "Which languages do you support?", a: "We communicate in English, Russian, Ukrainian, and Portuguese - so you can always deal with us in your native language." },
+      { q: "Which languages do you support?", a: "We communicate in English, Russian, Ukrainian, Portuguese, and Spanish - so you can always deal with us in your native language." },
       { q: "What if I change my mind after agreeing?", a: "No problem. Until the transfer is complete, you're under no obligation. We believe in fair, pressure-free cooperation." }
     ],
     sec_label_contact: "Get In Touch",
@@ -252,7 +252,7 @@ const translations = {
       { q: "Безопасно ли сдавать аккаунт в аренду?", a: "Да. Мы работаем прозрачно и держим вас в курсе. Опции эскроу и гаранта всегда доступны. Многие наши арендные партнёры работают с нами уже несколько лет." },
       { q: "Как я получу оплату?", a: "Все выплаты производятся в USDT - мгновенно, безопасно и без границ. При аренде вы получаете ежемесячные выплаты с первого дня активности аккаунта." },
       { q: "Можно ли продать несколько аккаунтов?", a: "Конечно. Мы активно покупаем аккаунты оптом и предлагаем лучшие условия за партии. Напишите нам с деталями - сделаем конкурентное предложение." },
-      { q: "Какие языки поддерживаются?", a: "Мы общаемся на английском, русском, украинском и португальском языках - так что всегда сможете работать с нами на родном языке." },
+      { q: "Какие языки поддерживаются?", a: "Мы общаемся на английском, русском, украинском, португальском и испанском языках - так что всегда сможете работать с нами на родном языке." },
       { q: "Что если я передумаю?", a: "Без проблем. До завершения передачи аккаунта вы ни к чему не обязаны. Мы за честное сотрудничество без давления." }
     ],
     sec_label_contact: "Написать нам",
@@ -391,7 +391,7 @@ const translations = {
       { q: "Чи безпечно здавати акаунт в оренду?", a: "Так. Ми працюємо прозоро і тримаємо вас у курсі. Опції ескроу та гаранта завжди доступні. Багато наших орендних партнерів працюють з нами вже кілька років." },
       { q: "Як я отримаю оплату?", a: "Всі виплати здійснюються в USDT - миттєво, безпечно і без кордонів. При оренді ви отримуєте щомісячні виплати з першого дня активності акаунту." },
       { q: "Чи можна продати кілька акаунтів?", a: "Звичайно. Ми активно купуємо акаунти оптом і пропонуємо кращі умови за партії. Напишіть нам з деталями - зробимо конкурентну пропозицію." },
-      { q: "Які мови підтримуються?", a: "Ми спілкуємося англійською, російською, українською та португальською мовами - тож завжди зможете працювати з нами рідною мовою." },
+      { q: "Які мови підтримуються?", a: "Ми спілкуємося англійською, російською, українською, португальською та іспанською мовами - тож завжди зможете працювати з нами рідною мовою." },
       { q: "Що якщо я передумаю?", a: "Без проблем. До завершення передачі акаунту ви ні до чого не зобов'язані. Ми за чесну співпрацю без тиску." }
     ],
     sec_label_contact: "Написати нам",
@@ -530,7 +530,7 @@ const translations = {
       { q: "É seguro alugar a minha conta?", a: "Sim. Operamos com total transparência e mantemo-lo informado. Opções de garantia estão sempre disponíveis. Muitos dos nossos parceiros de aluguer trabalham connosco há anos." },
       { q: "Como recebo o pagamento?", a: "Todos os pagamentos são feitos em USDT - imediatos, seguros e sem fronteiras. No aluguer, recebe pagamentos mensais a partir do dia em que a sua conta fica ativa." },
       { q: "Posso vender várias contas?", a: "Absolutamente. Compramos ativamente contas em lote e oferecemos melhores condições para lotes. Entre em contacto com os detalhes e faremos uma oferta competitiva." },
-      { q: "Que idiomas suportam?", a: "Comunicamos em inglês, russo, ucraniano e português - para que possa sempre trabalhar connosco na sua língua nativa." },
+      { q: "Que idiomas suportam?", a: "Comunicamos em inglês, russo, ucraniano, português e espanhol - para que possa sempre trabalhar connosco na sua língua nativa." },
       { q: "E se mudar de ideias após aceitar?", a: "Sem problema. Até a transferência estar concluída, não tem qualquer obrigação. Acreditamos numa cooperação justa e sem pressão." }
     ],
     sec_label_contact: "Contacte-nos",
@@ -554,6 +554,71 @@ const translations = {
     footer_col2_title: "Informação",
     footer_why: "Porquê Nós",
     footer_copy: "© 2026 Aureon Enterprise. Todos os direitos reservados."
+  },
+  es: {
+    flag: "🇪🇸", label: "ES",
+    title: "Aureon Enterprise - Colaboración con cuentas de Google Play Console",
+    description: "Aureon Enterprise compra y alquila cuentas de Google Play Console con pagos rápidos en USDT, comunicación privada y una colaboración transparente a largo plazo.",
+    skip: "Saltar al contenido",
+    nav_company: "Empresa", nav_services: "Qué ofrecemos", nav_how: "Cómo funciona", nav_teams: "Con quién trabajamos", nav_faq: "Preguntas", nav_contact: "Contacto",
+    platform_entry_label: "Abrir Aureon Platform", btn_contact: "Contáctanos",
+    company_badge: "Juegos móviles y aplicaciones Android", company_title: "Aureon Enterprise",
+    company_text: "Somos una empresa de desarrollo de juegos móviles y aplicaciones Android. Combinamos una visión de producto, rigor técnico y una amplia trayectoria en el sector tecnológico. Nuestra historia se ha construido a lo largo de años de desarrollo, publicación de aplicaciones y colaboración privada a nivel internacional.",
+    company_cta_primary: "Explorar colaboración", company_chip_1: "Años de experiencia tecnológica", company_chip_2: "Especialistas en desarrollo Android", company_chip_3: "Colaboraciones privadas",
+    hero_badge: "Compramos y alquilamos cuentas de Google Play Console",
+    hero_h1a: "¿Tienes una cuenta", hero_h1b: "de Google Play Console?", hero_h1c: "Nos interesa.",
+    hero_sub: "Compramos tu cuenta de desarrollador Android o te la alquilamos. Pago rápido en USDT, total confidencialidad y sin complicaciones.",
+    trust1: "Pago inmediato en USDT", trust2: "Seguro y confidencial", trust3: "Respuesta el mismo día",
+    fc_label: "Cuentas adquiridas", vb_title: "Comprador de confianza", vb_sub: "Desde 2022", wallet_instant: "Al instante", notif_label: "Revisión de Play", notif_status: "Lista para revisión",
+    sec_label_services: "Qué ofrecemos", sec_title_services: "Dos formas de trabajar con nosotros",
+    sec_sub_services: "Tanto si quieres vender tu cuenta de desarrollador Android como si prefieres alquilárnosla, te ofrecemos un proceso sencillo, seguro y rentable.",
+    svc1_title: "Compramos cuentas", svc1_text: "Véndenos tu cuenta de desarrollador Android y recibe un pago único e inmediato en USDT. Evaluamos cuentas nuevas o activas, individuales o por lotes, y respondemos el mismo día.",
+    svc2_title: "Alquilamos cuentas", svc2_text: "Te pagamos de forma periódica por publicar aplicaciones con tu cuenta de desarrollador Android. Gana hasta $580 durante el primer mes, sin tener que encargarte del proceso.",
+    svc3_title: "Mantienes el control", svc3_text: "Nos encargamos de todo el proceso de publicación. Tu cuenta, tus condiciones: trabajamos con transparencia y te informamos en cada etapa.",
+    promo_label: "Nuestra oferta", promo_title: "Compramos y alquilamos cuentas de Google Play Console",
+    promo_text: "Compramos tu cuenta de desarrollador Android o te la alquilamos en condiciones flexibles, con pago inmediato en USDT, total confidencialidad y una colaboración transparente.",
+    offer_exclusive: "Colaboración exclusiva para publicar en Android",
+    offer_cash_title: "Tu cuenta de Google Play Console puede generar ingresos",
+    offer_cash_text: "Dos formas de ganar: alquilar tu cuenta o vender una nueva. Te pagamos por publicar aplicaciones Android con un alto potencial de ingresos a través de tu cuenta. Gana hasta $580 durante el primer mes.",
+    payout_review: "Revisión", payout_live: "Publicación", payout_week: "Pago semanal", payout_bonus: "Bono mensual",
+    offer_formula: "$80 por la revisión + $80 por la publicación + 4 × $80 semanales + $100 de bono mensual = hasta $580 el primer mes",
+    buyout_label: "¿Prefieres vender en lugar de alquilar?", buyout_title: "Compramos cuentas de Google Play Console nuevas o activas, individuales o por lotes.",
+    buyout_text: "Compra definitiva y pago inmediato en USDT. Dinos tu precio: evaluamos tu cuenta y respondemos el mismo día.",
+    buyout_safe: "Aceptamos depósito en garantía o un garante: tú eliges cómo proteger la operación.",
+    ref_title: "$25 por cada recomendación que termine en una compra.",
+    ref_text: "Recomiéndanos a un vendedor y recibirás $25 USDT cuando compremos su cuenta. Sin límite de recomendaciones.",
+    offer_step_1: "01 Primer contacto", offer_step_2: "02 Revisión de la app", offer_step_3: "03 Acuerdo de condiciones", offer_step_4: "04 Subida de la aplicación", offer_step_5: "05 Pagos desde el mismo día",
+    lets_label: "Hablemos de cifras", lets_title: "Escríbenos hoy y recibe tu primer pago esta semana.", offer_final_cta: "Escríbenos hoy y reserva tu colaboración",
+    sec_label_why: "Por qué trabajar con nosotros", sec_title_why: "La forma más segura de monetizar tu cuenta", sec_sub_why: "Nuestra reputación se basa en la confianza, las condiciones justas y los pagos constantes. Esto es lo que nos distingue.",
+    why1_title: "Pagos inmediatos en USDT", why1_text: "Sin esperas ni retrasos. En cuanto acordamos las condiciones, enviamos el pago en USDT: seguro y sin fronteras.",
+    why2_title: "Respuesta el mismo día", why2_text: "Escríbenos hoy y recibe una respuesta en unas horas. Evaluamos cada cuenta y presentamos una oferta el mismo día.",
+    why3_title: "Depósito en garantía disponible", why3_text: "Para mayor seguridad, siempre puedes optar por un depósito en garantía o un garante. Trabajamos con total transparencia y priorizamos tu seguridad.",
+    why4_title: "Privacidad y discreción", why4_text: "Toda la comunicación se realiza por canales privados de Telegram. Sin registros públicos ni exposición: garantizamos total discreción.",
+    why5_title: "Ingresos a largo plazo", why5_text: "Alquilar tu cuenta te permite recibir pagos mensuales recurrentes. Muchos de nuestros colaboradores llevan años trabajando con nosotros.",
+    why6_title: "Bonos por recomendaciones", why6_text: "Recomiéndanos a alguien que tenga una cuenta y gana $25 USDT por cada operación completada, sin límite de recomendaciones.",
+    sec_label_how: "Proceso", sec_title_how: "Cómo funciona", sec_sub_how: "Un proceso sencillo y rápido: del primer mensaje al primer pago en tan solo un día.",
+    step1_title: "Contáctanos", step1_text: "Escríbenos por Telegram, WhatsApp o correo electrónico. Cuéntanos el tipo, la antigüedad y el estado de tu cuenta.",
+    step2_title: "Te hacemos una oferta", step2_text: "Evaluamos tu cuenta y te enviamos una oferta justa de compra o alquiler el mismo día y sin compromiso.",
+    step3_title: "Acordamos las condiciones", step3_text: "Si aceptas, confirmamos los detalles y organizamos una transferencia segura. Puedes utilizar un depósito en garantía si lo necesitas.",
+    step4_title: "Recibes el pago", step4_text: "Pago inmediato en USDT si vendes tu cuenta y pagos mensuales si la alquilas. Los pagos comienzan el mismo día.",
+    sec_label_teams: "Con quién trabajamos", sec_title_teams: "Propietarios particulares y vendedores por lotes",
+    sec_text_teams: "Trabajamos con propietarios de cuentas de desarrollador Android, revendedores y personas que quieren monetizar cuentas activas o sin uso. Gestionamos tanto cuentas individuales como lotes completos.",
+    tag1: "Propietarios de cuentas", tag2: "Revendedores", tag3: "Desarrolladores", tag4: "Agencias", tag5: "Vendedores por lotes",
+    tsc1_label: "Cuentas compradas", tsc2_label: "Países", tsc3_label: "Idiomas",
+    sec_label_faq: "Preguntas frecuentes", sec_title_faq: "Resolvemos tus dudas", sec_sub_faq: "Todo lo que necesitas saber sobre vendernos o alquilarnos tu cuenta.",
+    faq: [
+      { q: "¿Cuánto recibiré por mi cuenta?", a: "Depende del tipo de cuenta, su antigüedad y su historial. Evaluamos cada cuenta de forma individual y hacemos una oferta justa de mercado el mismo día. Contáctanos para recibir una valoración gratuita." },
+      { q: "¿Es seguro alquilar mi cuenta?", a: "Sí. Trabajamos con transparencia y te mantenemos informado. Siempre puedes utilizar un depósito en garantía o un garante. Muchos de nuestros colaboradores llevan años alquilándonos sus cuentas." },
+      { q: "¿Cómo recibo el pago?", a: "Todos los pagos se realizan en USDT: de forma inmediata, segura y sin fronteras. Si alquilas tu cuenta, recibirás pagos mensuales a partir del día en que comience a utilizarse para publicar." },
+      { q: "¿Puedo vender varias cuentas?", a: "Por supuesto. Compramos cuentas por lotes y ofrecemos mejores condiciones para operaciones de mayor volumen. Envíanos los detalles y te haremos una oferta competitiva." },
+      { q: "¿En qué idiomas podéis atenderme?", a: "Nos comunicamos en inglés, ruso, ucraniano, portugués y español para que puedas trabajar con nosotros en tu propio idioma." },
+      { q: "¿Qué pasa si cambio de opinión después de aceptar?", a: "No hay problema. Hasta que se complete la transferencia, no tienes ninguna obligación. Creemos en una colaboración justa y sin presiones." }
+    ],
+    sec_label_contact: "Hablemos", sec_title_contact: "¿Quieres recibir ingresos por tu cuenta?", sec_sub_contact: "Escríbenos hoy: respondemos en unas horas y te hacemos una oferta el mismo día.",
+    form_name: "Tu nombre", form_name_ph: "Tu nombre completo", form_contact: "Telegram o correo electrónico", form_contact_ph: "@usuario o correo electrónico",
+    form_service: "Quiero", form_service_ph: "Elige una opción…", form_service_buy: "Vender mi cuenta", form_service_rent: "Alquilar mi cuenta", form_service_consult: "Obtener una valoración gratuita", form_service_sell: "Recomendar a alguien",
+    form_msg: "Mensaje", form_msg_ph: "Cuéntanos el tipo, la antigüedad y el estado de tu cuenta…", form_submit: "Enviar mensaje",
+    footer_brand_text: "Compramos y alquilamos cuentas de desarrollador Android. Pagos rápidos en USDT y total confidencialidad.", footer_col1_title: "Qué hacemos", footer_col2_title: "Información", footer_why: "Por qué elegirnos", footer_copy: "© 2026 Aureon Enterprise. Todos los derechos reservados."
   }
 };
 
@@ -561,9 +626,18 @@ const interactionTranslations = {
   en: { faq_search_label: "Find an answer", faq_search_ph: "Search questions or keywords…", faq_clear: "Clear search", faq_no_results: "No answers found. Try another keyword or contact our team.", faq_result_count: "{count} of {total} questions", language_label: "Change language", menu_open: "Open menu", menu_close: "Close menu", primary_navigation: "Primary navigation" },
   ru: { faq_search_label: "Найти ответ", faq_search_ph: "Поиск по вопросам и ключевым словам…", faq_clear: "Очистить поиск", faq_no_results: "Ответов не найдено. Попробуйте другое слово или свяжитесь с нами.", faq_result_count: "Вопросов: {count} из {total}", language_label: "Выбрать язык", menu_open: "Открыть меню", menu_close: "Закрыть меню", primary_navigation: "Основная навигация" },
   uk: { faq_search_label: "Знайти відповідь", faq_search_ph: "Пошук за питаннями та ключовими словами…", faq_clear: "Очистити пошук", faq_no_results: "Відповідей не знайдено. Спробуйте інше слово або зв’яжіться з нами.", faq_result_count: "Питань: {count} із {total}", language_label: "Вибрати мову", menu_open: "Відкрити меню", menu_close: "Закрити меню", primary_navigation: "Основна навігація" },
-  pt: { faq_search_label: "Encontre uma resposta", faq_search_ph: "Pesquise perguntas ou palavras-chave…", faq_clear: "Limpar pesquisa", faq_no_results: "Nenhuma resposta encontrada. Tente outra palavra ou contacte a nossa equipa.", faq_result_count: "{count} de {total} perguntas", language_label: "Alterar idioma", menu_open: "Abrir menu", menu_close: "Fechar menu", primary_navigation: "Navegação principal" }
+  pt: { faq_search_label: "Encontre uma resposta", faq_search_ph: "Pesquise perguntas ou palavras-chave…", faq_clear: "Limpar pesquisa", faq_no_results: "Nenhuma resposta encontrada. Tente outra palavra ou contacte a nossa equipa.", faq_result_count: "{count} de {total} perguntas", language_label: "Alterar idioma", menu_open: "Abrir menu", menu_close: "Fechar menu", primary_navigation: "Navegação principal" },
+  es: { faq_search_label: "Encuentra una respuesta", faq_search_ph: "Busca preguntas o palabras clave…", faq_clear: "Borrar búsqueda", faq_no_results: "No encontramos respuestas. Prueba otra palabra o contacta con nuestro equipo.", faq_result_count: "{count} de {total} preguntas", language_label: "Cambiar idioma", menu_open: "Abrir menú", menu_close: "Cerrar menú", primary_navigation: "Navegación principal" }
 };
 Object.entries(interactionTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
+const siteLabelTranslations = {
+  en: { email_label: "Email", offer_seal_label: "Android and USDT partnership", offer_process_label: "Offer process", office_map_label: "View office on Google Maps", android_edition: "Android Edition", android_attribution: "Android is a trademark of Google LLC. The Android robot is reproduced or modified from work created and shared by Google and used according to the Creative Commons 3.0 Attribution License." },
+  ru: { email_label: "Электронная почта", offer_seal_label: "Партнёрство Android и USDT", offer_process_label: "Этапы сотрудничества", office_map_label: "Посмотреть офис на Google Maps", android_edition: "Версия Android", android_attribution: "Android — товарный знак Google LLC. Робот Android воспроизведён или изменён на основе работы, созданной и опубликованной Google, и используется в соответствии с лицензией Creative Commons Attribution 3.0." },
+  uk: { email_label: "Електронна пошта", offer_seal_label: "Партнерство Android і USDT", offer_process_label: "Етапи співпраці", office_map_label: "Переглянути офіс на Google Maps", android_edition: "Версія Android", android_attribution: "Android — торговельна марка Google LLC. Робота Android відтворено або змінено на основі роботи, створеної та опублікованої Google, і використано відповідно до ліцензії Creative Commons Attribution 3.0." },
+  pt: { email_label: "Email", offer_seal_label: "Parceria Android e USDT", offer_process_label: "Etapas da parceria", office_map_label: "Ver escritório no Google Maps", android_edition: "Edição Android", android_attribution: "Android é uma marca comercial da Google LLC. O robô Android é reproduzido ou modificado a partir de uma obra criada e partilhada pela Google e utilizado de acordo com a licença Creative Commons Attribution 3.0." },
+  es: { email_label: "Correo electrónico", offer_seal_label: "Colaboración Android y USDT", offer_process_label: "Etapas de la colaboración", office_map_label: "Ver oficina en Google Maps", android_edition: "Edición Android", android_attribution: "Android es una marca de Google LLC. El robot de Android se reproduce o modifica a partir de una obra creada y compartida por Google y se utiliza conforme a la licencia Creative Commons Atribución 3.0." }
+};
+Object.entries(siteLabelTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -586,6 +660,10 @@ function applyLanguage(nextLang) {
   document.title = tr("title");
   const description = $('meta[name="description"]');
   if (description) description.setAttribute("content", tr("description"));
+  $$('meta[property="og:title"], meta[name="twitter:title"]').forEach(node => node.setAttribute('content', tr('title')));
+  $$('meta[property="og:description"], meta[name="twitter:description"]').forEach(node => node.setAttribute('content', tr('description')));
+  $('meta[property="og:image:alt"]')?.setAttribute('content', `${tr('company_title')} — ${tr('company_badge')}`);
+  $('meta[name="keywords"]')?.setAttribute('content', `Aureon Enterprise, Google Play Console, Android, USDT, ${tr('svc1_title')}, ${tr('svc2_title')}`);
 
   $$("[data-i18n]").forEach((node) => {
     if (translations[lang][node.dataset.i18n] !== undefined) node.textContent = tr(node.dataset.i18n);
@@ -1002,6 +1080,16 @@ function setupContactForm() {
       name: "Indique o seu nome (pelo menos 2 caracteres).", contact: "Indique um email válido ou um nome de utilizador do Telegram, como @username.",
       service: "Escolha o assunto do seu pedido.", consent: "Aceite a Política de Privacidade para enviar o seu pedido.",
       long: "Reduza este campo para o comprimento permitido."
+    },
+    es: {
+      sending: "Enviando tu mensaje…", success: "Mensaje recibido. Gracias. Nuestro equipo te responderá a través del contacto que has indicado.",
+      error: "No hemos podido confirmar la entrega. Tus datos siguen en el formulario. Inténtalo de nuevo o escríbenos por Telegram, WhatsApp o correo electrónico.",
+      timeout: "La solicitud ha tardado demasiado. No hemos podido confirmar la entrega. Contacta con nosotros directamente o inténtalo de nuevo en unos instantes.",
+      offline: "No tienes conexión a Internet. Tus datos siguen en el formulario. Vuelve a conectarte e inténtalo de nuevo o contacta con nosotros directamente.",
+      invalid: "Revisa los campos señalados antes de enviar el mensaje.",
+      name: "Introduce tu nombre (al menos 2 caracteres).", contact: "Introduce un correo electrónico válido o un usuario de Telegram, como @usuario.",
+      service: "Elige el motivo de tu consulta.", consent: "Acepta la Política de privacidad para enviar tu consulta.",
+      long: "Acorta el texto hasta la longitud permitida."
     }
   };
   const message = (key) => (copy[lang] || copy.en)[key];

@@ -107,15 +107,15 @@ export function ApplicationsView({ data, query, onOpen }) {
       && matchesSearch([app.name, app.packageName, app.version, app.storeUrl, record.name, record.googlePlayId, record.accountEmail, client?.name, client?.email], query);
   });
   const table = useRecordTable(rows, { name: app => app.name, console: app => maps.consoles.get(app.consoleId)?.name,
-    status: app => statusLabel(app.status), reviewDate: app => app.reviewDate, liveDate: app => app.liveDate,
+    status: app => t(statusLabel(app.status)), reviewDate: app => app.reviewDate, liveDate: app => app.liveDate,
     updateDate: app => app.updateDate, bannedDate: app => app.bannedDate }, { key: 'name', direction: 'asc' }, `${query}|${status}|${archive}`);
   return <section className="panel applications-panel">
     <div className="panel-toolbar"><h2>{t('Applications')}<span className="count-label">{rows.length}</span></h2>
       <div className="segment-control view-toggle" aria-label={t('Application view')}><button aria-pressed={mode === 'list'} className={mode === 'list' ? 'active' : ''} onClick={() => setMode('list')}><Icon name="file" size={15} />{t('List')}</button><button aria-pressed={mode === 'board'} className={mode === 'board' ? 'active' : ''} onClick={() => setMode('board')}><Icon name="grid" size={15} />{t('Board')}</button></div>
-      <label className="filter-select"><span className="sr-only">{t('Filter by status')}</span><Select aria-label={t('Filter by status')} value={status} onChange={event => setStatus(event.target.value)}><option value="all">{t('All statuses')}</option>{APP_STATUSES.map(value => <option key={value} value={value}>{statusLabel(value)}</option>)}</Select></label>
+      <label className="filter-select"><span className="sr-only">{t('Filter by status')}</span><Select aria-label={t('Filter by status')} value={status} onChange={event => setStatus(event.target.value)}><option value="all">{t('All statuses')}</option>{APP_STATUSES.map(value => <option key={value} value={value}>{t(statusLabel(value))}</option>)}</Select></label>
       <ArchiveFilter value={archive} onChange={setArchive} />
       <CsvExport filename="aureon-applications.csv" columns={['Application', 'Package name', 'Console', 'Status', 'Version', 'Review date', 'Live date', 'Last update', 'Ban date']}
-        rows={table.sorted.map(app => [app.name, app.packageName, maps.consoles.get(app.consoleId)?.name, statusLabel(app.status), app.version, app.reviewDate, app.liveDate, app.updateDate, app.bannedDate])} />
+        rows={table.sorted.map(app => [app.name, app.packageName, maps.consoles.get(app.consoleId)?.name, t(statusLabel(app.status)), app.version, app.reviewDate, app.liveDate, app.updateDate, app.bannedDate])} />
     </div>
     {mode === 'list' ? <>
       <div className="table-scroll" role="region" aria-label={t('Applications')} tabIndex={0}><table className="records-table apps-table"><thead><tr>
@@ -127,7 +127,7 @@ export function ApplicationsView({ data, query, onOpen }) {
       </tr>)}</tbody></table></div><Pagination table={table} />
     </> : <div className="application-board">{APP_STATUSES.filter(value => status === 'all' || status === value).map(value => {
       const grouped = table.sorted.filter(app => app.status === value);
-      return <section key={value} className="board-column" aria-label={statusLabel(value)}><header><StatusBadge status={value} /><span className="count-label">{grouped.length}</span></header>
+      return <section key={value} className="board-column" aria-label={t(statusLabel(value))}><header><StatusBadge status={value} /><span className="count-label">{grouped.length}</span></header>
         <div>{grouped.map(app => <button className="board-record" key={app.id} onClick={() => onOpen(app.consoleId, 'applications')}><strong>{app.name}</strong><small>{maps.consoles.get(app.consoleId)?.name}</small><span>{app.packageName || t('Package not assigned')}</span><span className="board-record-footer">{app.version || '—'}<Icon name="arrow-up-right" size={15} /></span></button>)}{!grouped.length && <p className="board-empty">{t('No applications in this stage.')}</p>}</div>
       </section>;
     })}</div>}

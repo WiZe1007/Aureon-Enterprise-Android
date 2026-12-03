@@ -66,6 +66,14 @@
       trust: {
         caption: 'Desde 2022'
       }
+    },
+    es: {
+      initialCaption: 'Activar órbita',
+      coreLabel: 'Mostrar el siguiente detalle de la colaboración',
+      accounts: { caption: 'Más de 1000 cuentas' },
+      review: { caption: 'Revisión de la cuenta' },
+      payment: { caption: 'Pagos en USDT' },
+      trust: { caption: 'Desde 2022' }
     }
   };
   const order = ['accounts', 'review', 'payment', 'trust'];

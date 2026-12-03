@@ -32,7 +32,7 @@ Current hosting terms: Sites hosting is free through January 31, 2027. From Febr
 
 ## Working features
 
-- Separate client and Aureon team workspaces, with English, Ukrainian and Russian interfaces.
+- Separate client and Aureon team workspaces, with English, Ukrainian, Russian and Spanish interfaces, including localized dates, forms, validation and status labels.
 - Persistent dark and light themes, with matching custom dropdowns, calendars, filters and keyboard-accessible controls throughout the workspace and sign-in pages.
 - Console submission, account review, commercial terms, correction and resubmission, duplicate detection, and a recoverable archive.
 - Independent application lifecycles: preparing, moderation, live, rejected and banned, with review, release, update and ban dates.

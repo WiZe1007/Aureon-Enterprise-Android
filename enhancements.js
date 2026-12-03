@@ -31,14 +31,25 @@
       form_title: 'Vamos falar sobre a sua conta', form_intro: 'Cerca de um minuto. Sem compromisso.',
       consent: 'Concordo com o tratamento dos meus dados para responder a este pedido.', privacy: 'Política de Privacidade',
       back_top: 'Voltar ao início', calculate: 'Calcular rendimento', get_offer: 'Pedir proposta ↗', quick_actions: 'Ações rápidas'
+    },
+    es: {
+      sell_cta: 'Recibir una oferta de compra', rent_cta: 'Calcular ingresos por alquiler', valuation_cta: 'Solicitar una valoración gratuita',
+      partnership_title: 'La colaboración de un vistazo', payment_label: 'Método de pago', response_label: 'Tiempo de respuesta', response_value: 'En un plazo de 24 horas', private_short: 'Privado',
+      ask_team: 'Consultar al equipo ↗', copy_email: 'Copiar correo electrónico', copied: 'Correo electrónico copiado', copy_failed: 'Selecciona la dirección de correo que aparece arriba para copiarla.',
+      form_title: 'Cuéntanos sobre tu cuenta', form_intro: 'Solo un minuto. Sin compromiso.',
+      consent: 'Acepto el tratamiento de mis datos para responder a esta consulta.', privacy: 'Política de privacidad',
+      back_top: 'Volver arriba', calculate: 'Calcular ingresos', get_offer: 'Recibir una oferta ↗', quick_actions: 'Acciones rápidas'
     }
   };
+  let toastKey = null;
   const currentCopy = () => copy[document.documentElement.lang] || copy.en;
   const localize = () => {
     document.querySelectorAll('[data-ui-text]').forEach(node => {
       node.textContent = currentCopy()[node.dataset.uiText] || copy.en[node.dataset.uiText];
     });
     document.querySelector('[data-contact-bar]')?.setAttribute('aria-label', currentCopy().quick_actions);
+    const activeToast = document.querySelector('[data-site-toast]');
+    if (toastKey && activeToast && !activeToast.hidden) activeToast.textContent = currentCopy()[toastKey];
   };
   localize();
   document.addEventListener('aureon:languagechange', localize);
@@ -63,6 +74,7 @@
     }
     if (!toast) return;
     clearTimeout(toastTimer);
+    toastKey = key;
     toast.textContent = currentCopy()[key];
     toast.hidden = false;
     toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);

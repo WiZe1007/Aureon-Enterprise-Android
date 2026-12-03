@@ -922,6 +922,7 @@ svg {
   .legal-main { padding-top: 92px; }
   .legal-hero { padding-top: 48px; padding-bottom: 52px; }
   .legal-hero h1 { font-size: clamp(76px, 26vw, 112px); line-height: .98; }
+  html[lang="es"] .legal-hero h1 { font-size: clamp(56px, 22vw, 108px); }
   .legal-hero-meta { margin-top: 42px; padding-left: 20px; }
   .legal-hero-meta p { margin-bottom: 24px; font-size: 14px; }
   .legal-layout { padding-top: 52px; padding-bottom: 80px; }

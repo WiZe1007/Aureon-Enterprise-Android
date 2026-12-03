@@ -5,6 +5,7 @@ const copy = {
   en: ['Your workspace needs to reload.', 'Your saved records are safe. Reload to continue.', 'Reload workspace'],
   uk: ['Потрібно перезавантажити робочий простір.', 'Збережені записи в безпеці. Перезавантажте сторінку, щоб продовжити.', 'Перезавантажити'],
   ru: ['Нужно перезагрузить рабочее пространство.', 'Сохранённые записи в безопасности. Перезагрузите страницу, чтобы продолжить.', 'Перезагрузить'],
+  es: ['Es necesario recargar tu espacio de trabajo.', 'Tus datos guardados están a salvo. Recarga la página para continuar.', 'Recargar espacio de trabajo'],
 };
 
 export default class ErrorBoundary extends React.Component {

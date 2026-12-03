@@ -40,7 +40,7 @@ export function DatePicker({ value, defaultValue = '', onChange, name, id: suppl
   const [activeDate, setActiveDate] = useState(() => isoDate(initial));
   const [mode, setMode] = useState('days');
   const { open, setOpen, triggerRef, popoverRef, popoverStyle, close } = useControlPopover({ disabled, popoverWidth: 320, maxHeight: 364 });
-  const localeCode = locale === 'uk' ? 'uk-UA' : locale === 'ru' ? 'ru-RU' : 'en-GB';
+  const localeCode = locale === 'uk' ? 'uk-UA' : locale === 'ru' ? 'ru-RU' : locale === 'es' ? 'es-ES' : 'en-GB';
   const formats = useMemo(() => ({
     date: new Intl.DateTimeFormat(localeCode, { day: 'numeric', month: 'short', year: 'numeric' }),
     full: new Intl.DateTimeFormat(localeCode, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),

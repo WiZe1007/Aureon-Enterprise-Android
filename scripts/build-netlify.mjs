@@ -18,6 +18,7 @@ const deploymentOrigin = deploymentUrl.origin;
 const files = [
   'index.html',
   'privacy-policy.html',
+  'privacy-i18n.js',
   'theme-init.js',
   'theme.js',
   'light-theme.css',

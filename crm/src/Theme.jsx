@@ -38,6 +38,7 @@ const labels = {
   en: ['Switch to light theme', 'Switch to dark theme'],
   uk: ['Увімкнути світлу тему', 'Увімкнути темну тему'],
   ru: ['Включить светлую тему', 'Включить тёмную тему'],
+  es: ['Cambiar al tema claro', 'Cambiar al tema oscuro'],
 };
 export function ThemeToggle() {
   const {locale} = useI18n();

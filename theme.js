@@ -6,7 +6,8 @@
     en: { light: 'Switch to light theme', dark: 'Switch to dark theme' },
     ru: { light: 'Включить светлую тему', dark: 'Включить тёмную тему' },
     uk: { light: 'Увімкнути світлу тему', dark: 'Увімкнути темну тему' },
-    pt: { light: 'Ativar tema claro', dark: 'Ativar tema escuro' }
+    pt: { light: 'Ativar tema claro', dark: 'Ativar tema escuro' },
+    es: { light: 'Activar tema claro', dark: 'Activar tema oscuro' }
   };
   const valid = theme => theme === 'light' || theme === 'dark';
   let current = null;

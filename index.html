@@ -47,7 +47,7 @@
         "@type": "ContactPoint",
         "email": "aur.ent.global@gmail.com",
         "contactType": "customer service",
-        "availableLanguage": ["English", "Russian", "Ukrainian", "Portuguese"]
+        "availableLanguage": ["English", "Russian", "Ukrainian", "Portuguese", "Spanish"]
       },
       "sameAs": []
     }
@@ -60,7 +60,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180x180.png?v=20260712-brand-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261201-motion-restored">
+    <link rel="stylesheet" href="styles.css?v=20261203-es">
     <link rel="stylesheet" href="motion.css?v=20261201-no-cursor-glow">
     <link rel="stylesheet" href="orbital-experience.css?v=20261201-clean-orbit">
     <link rel="stylesheet" href="offer-calculator.css?v=20261201-motion-restored">
@@ -113,6 +113,7 @@
               <button type="button" data-lang="ru"><span>🇷🇺</span> Русский</button>
               <button type="button" data-lang="uk"><span>🇺🇦</span> Українська</button>
               <button type="button" data-lang="pt"><span>🇵🇹</span> Português</button>
+              <button type="button" data-lang="es"><span>🇪🇸</span> Español</button>
             </div>
           </div>
           <a class="button button-small" href="#contact">
@@ -290,7 +291,7 @@
               <p class="offer-overline" data-i18n="offer_exclusive">Exclusive Android Publisher Partnership</p>
               <h3 data-i18n="offer_cash_title">Your Google Play Console Account Can Become Cash Flow</h3>
               <p data-i18n="offer_cash_text">Two ways to earn - rent your account OR sell a new one. We pay you to publish high-revenue Android apps under your account. Earn up to $580 in your first month.</p>
-              <div class="offer-seal" aria-label="Android and USDT partnership">
+              <div class="offer-seal" data-i18n-aria="offer_seal_label" aria-label="Android and USDT partnership">
                 <span class="offer-seal-glow" aria-hidden="true"></span>
                 <span class="offer-seal-android" aria-hidden="true">
                   <img src="android-offer-logo.png" alt="">
@@ -335,7 +336,7 @@
               <p><strong data-i18n="ref_title">$25 for every successful referral.</strong> <span data-i18n="ref_text">Recommend a seller - you get $25 USDT after we successfully purchase the account from them. No cap on referrals.</span></p>
             </div>
 
-            <div class="offer-steps" aria-label="Offer process">
+            <div class="offer-steps" data-i18n-aria="offer_process_label" aria-label="Offer process">
               <span data-i18n="offer_step_1">01 Intro chat</span>
               <span data-i18n="offer_step_2">02 App audit</span>
               <span data-i18n="offer_step_3">03 Terms agreed</span>
@@ -419,7 +420,7 @@
           <div class="stats-panel reveal">
             <div><div class="stats-text"><strong>1000+</strong><span data-i18n="tsc1_label">Accounts Purchased</span></div></div>
             <div><div class="stats-text"><strong>30+</strong><span data-i18n="tsc2_label">Countries</span></div></div>
-            <div><div class="stats-text"><strong>4</strong><span data-i18n="tsc3_label">Languages</span></div></div>
+            <div><div class="stats-text"><strong>5</strong><span data-i18n="tsc3_label">Languages</span></div></div>
           </div>
         </div>
       </section>
@@ -457,7 +458,7 @@
             <div class="direct-links">
               <a href="https://t.me/AureonEnterprise" target="_blank" rel="noreferrer"><span>Telegram</span>@AureonEnterprise</a>
               <a href="https://wa.me/351960412012" target="_blank" rel="noreferrer"><span>WhatsApp</span>+351 960 412 012</a>
-              <a href="mailto:aur.ent.global@gmail.com"><span>Email</span>aur.ent.global@gmail.com</a>
+              <a href="mailto:aur.ent.global@gmail.com"><span data-i18n="email_label">Email</span>aur.ent.global@gmail.com</a>
             </div>
             <button class="copy-contact" type="button" data-copy-email><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"></path></svg><span data-ui-text="copy_email">Copy email address</span></button>
           </div>
@@ -546,6 +547,7 @@
           <button type="button" data-lang="ru">🇷🇺 RU</button>
           <button type="button" data-lang="uk">🇺🇦 UA</button>
           <button type="button" data-lang="pt">🇵🇹 PT</button>
+          <button type="button" data-lang="es">🇪🇸 ES</button>
         </div>
       </div>
       <div class="shell footer-location-wrap">
@@ -554,7 +556,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="footer-location-link"
-          aria-label="View office on Google Maps"
+          data-i18n-aria="office_map_label" aria-label="View office on Google Maps"
         >
           <span class="footer-location-pin" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -572,9 +574,9 @@
       </div>
       <div class="shell footer-bottom">
         <span data-i18n="footer_copy">© 2026 Aureon Enterprise. All rights reserved.</span>
-        <span>Android Edition</span>
+        <span data-i18n="android_edition">Android Edition</span>
       </div>
-      <p class="shell android-attribution">Android is a trademark of Google LLC. The Android robot is reproduced or modified from work created and shared by Google and used according to the Creative Commons 3.0 Attribution License.</p>
+      <p class="shell android-attribution" data-i18n="android_attribution">Android is a trademark of Google LLC. The Android robot is reproduced or modified from work created and shared by Google and used according to the Creative Commons 3.0 Attribution License.</p>
     </footer>
 
     <a class="back-to-top" href="#company" data-back-top hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"></path></svg><span class="sr-only" data-ui-text="back_top">Back to top</span></a>
@@ -584,12 +586,12 @@
     </nav>
     <div class="site-toast" data-site-toast role="status" aria-live="polite" hidden></div>
     <noscript><style>.reveal { opacity: 1; transform: none; } .contact-form, .faq-tools { display: none; }</style></noscript>
-    <script src="app.js?v=20261201-ui-polish" defer></script>
-    <script src="enhancements.js?v=20261201-orbital-scene" defer></script>
-    <script src="offer-calculator.js?v=20261201-motion-restored" defer></script>
+    <script src="app.js?v=20261203-es" defer></script>
+    <script src="enhancements.js?v=20261203-es" defer></script>
+    <script src="offer-calculator.js?v=20261203-es" defer></script>
     <script src="motion.js?v=20261201-theme-aware" defer></script>
     <script src="orbital-field.js?v=20261201-theme-aware" defer></script>
-    <script src="orbital-interaction.js?v=20261201-clean-orbit" defer></script>
-    <script src="theme.js?v=20261201-light-adaptive" defer></script>
+    <script src="orbital-interaction.js?v=20261203-es" defer></script>
+    <script src="theme.js?v=20261203-es" defer></script>
   </body>
 </html>

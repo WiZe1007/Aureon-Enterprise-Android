@@ -7,6 +7,7 @@ const deploymentOrigin = process.env.AUREON_SITE_ORIGIN || "https://aureon-andro
 const files = [
   "index.html",
   "privacy-policy.html",
+  "privacy-i18n.js",
   "theme-init.js",
   "theme.js",
   "light-theme.css",

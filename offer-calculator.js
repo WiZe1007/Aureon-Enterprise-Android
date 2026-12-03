@@ -54,6 +54,19 @@
       cta: 'Pedir uma proposta individual',
       summary: 'Pedido de aluguer: {accounts} conta(s), {weeks} etapas semanais, bónus mensal {bonus}. O calculador ilustra até {total} USDT no primeiro mês. Confirmem a elegibilidade e os termos individuais, por favor.',
       yes: 'incluído', no: 'não incluído', announcement: 'Total ilustrativo: até {total} USDT.'
+    },
+    es: {
+      eyebrow: 'Planifica tu colaboración', title: 'Descubre cómo se suman los pagos.',
+      intro: 'Calcula los pagos del primer mes según las etapas de alquiler publicadas.',
+      accounts: 'Número de cuentas', decrease: 'Quitar una cuenta', increase: 'Añadir una cuenta',
+      weeks: 'Etapas semanales', weekValue: '{weeks} de 4 semanas',
+      bonus: 'Incluir el bono mensual', bonusNote: 'Disponible al completar las cuatro etapas semanales.',
+      review: 'Etapa de revisión', live: 'Publicación de la app', weekly: 'Etapas semanales', monthly: 'Bono mensual',
+      estimate: 'Estimación del primer mes', upto: 'Hasta',
+      note: 'El cálculo presupone que cada cuenta completa las etapas de revisión y publicación. Los pagos semanales y el bono opcional dependen de las etapas acordadas. Es un ejemplo, no un pago garantizado; las condiciones finales se confirman de forma individual.',
+      cta: 'Recibir una oferta personalizada',
+      summary: 'Consulta sobre alquiler: {accounts} cuenta(s), {weeks} etapas semanales, bono mensual {bonus}. El cálculo estima hasta {total} USDT para el primer mes. Por favor, confirmad los requisitos y las condiciones individuales.',
+      yes: 'incluido', no: 'no incluido', announcement: 'Total estimado: hasta {total} USDT.'
     }
   };
   const state = { accounts: 1, weeks: 4, bonus: true };
