@@ -14,6 +14,8 @@ export default function WorkspaceSettings({user, onEditProfile, notify}) {
   const [revoking, setRevoking] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const alive = useRef(true);
+  const passwordButton = useRef(null);
+  const closePassword = () => { setPasswordOpen(false); requestAnimationFrame(() => passwordButton.current?.focus()); };
 
   const loadSessions = async signal => {
     setLoading(true);
@@ -52,7 +54,7 @@ export default function WorkspaceSettings({user, onEditProfile, notify}) {
     <section className="panel security-panel">
       <div className="section-toolbar"><h2>{t('Security')}</h2><Icon name="shield" size={21}/></div>
       <div className="security-content"><h3>{t('Password')}</h3><p>{t('Use a unique password to keep your workspace private.')}</p>
-        {user.isDemo ? <p className="settings-callout">{t('Demo account passwords cannot be changed.')}</p> : passwordOpen ? <ChangePassword onCancel={() => setPasswordOpen(false)} onSaved={() => { setPasswordOpen(false); loadSessions(); notify(t('Password updated. Other sessions were signed out.')); }}/> : <button className="btn btn-secondary" onClick={() => setPasswordOpen(true)}>{t('Change password')}</button>}
+        {user.isDemo ? <p className="settings-callout">{t('Demo account passwords cannot be changed.')}</p> : passwordOpen ? <ChangePassword onCancel={closePassword} onSaved={() => { closePassword(); loadSessions(); notify(t('Password updated. Other sessions were signed out.')); }}/> : <button ref={passwordButton} className="btn btn-secondary" onClick={() => setPasswordOpen(true)}>{t('Change password')}</button>}
       </div>
     </section>
     <section className="panel sessions-panel">
@@ -73,6 +75,10 @@ function ChangePassword({onCancel, onSaved}) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const form = useRef(null);
+  useEffect(() => {
+    const focus = requestAnimationFrame(() => form.current?.querySelector('input:not([disabled])')?.focus());
+    return () => cancelAnimationFrame(focus);
+  }, []);
   const change = (key, value) => { setValues(previous => ({...previous, [key]: value})); setErrors(previous => ({...previous, [key]: ''})); setError(''); };
   async function submit(event) {
     event.preventDefault();
@@ -86,7 +92,7 @@ function ChangePassword({onCancel, onSaved}) {
     if (Object.keys(invalid).length) { requestAnimationFrame(() => form.current?.querySelector('[aria-invalid="true"]')?.focus()); return; }
     setBusy(true);
     try { await api('/auth/password', {method: 'POST', body: {currentPassword: values.currentPassword, newPassword: values.newPassword}}); onSaved(); }
-    catch (failure) { setErrors(failure.fields || {}); setError(failure.message); }
+    catch (failure) { setErrors(failure.fields || {}); setError(failure.message); requestAnimationFrame(() => form.current?.querySelector('[aria-invalid="true"]')?.focus()); }
     finally { setBusy(false); }
   }
   return <form className="password-change-form" ref={form} onSubmit={submit} noValidate>

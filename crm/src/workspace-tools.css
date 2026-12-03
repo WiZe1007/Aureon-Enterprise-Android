@@ -62,10 +62,34 @@
 .table-row-actions .text-link { min-height: 40px; }
 .client-record-link { min-height: 44px; text-align: left; }
 .client-record-link:hover > strong { color: var(--lime); }
+.records-table { font-variant-numeric: tabular-nums; }
+.records-table :is(.record-name-cell, .record-client-cell, .record-email-cell, .record-console-cell) { min-width: 0; }
+.records-table .record-link-copy { min-width: 0; }
+.records-table :is(.record-name, .record-client-name, .record-email, .record-console-name, .record-identifier) {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.records-table .record-client-name { max-width: 180px; }
+.records-table .record-identifier { max-width: 200px; }
+.records-table .client-record-link { min-width: 0; }
+.records-table .client-record-link .avatar { flex-shrink: 0; }
+.main-nav > a { text-decoration: none; }
+.main-nav > a:focus-visible { outline: 2px solid var(--lime); outline-offset: -3px; }
+.page-heading h1 { text-wrap: balance; }
+.modal-discard-backdrop { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px; background: #030704a6; backdrop-filter: blur(3px); }
+.modal-discard-confirm { width: min(100%, 440px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; padding: 26px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 70px #0005; }
+.modal-discard-confirm h3 { font-size: 27px; line-height: 1.2; text-wrap: balance; }
+.modal-discard-confirm p { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.modal-discard-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.modal-discard-actions .btn { min-height: 44px; }
 .client-summary { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; min-width: 0; }
 .client-summary > div { min-width: 0; }
 .client-summary p { overflow-wrap: anywhere; }
 .client-summary small { display: block; margin-top: 7px; color: #9eb48a; font-size: 12px; }
+.client-navigation-hint { color: var(--muted); font-size: 12px; line-height: 1.7; margin-block: 12px; }
 .client-payment-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 0 0 28px; }
 .client-payment-summary > div { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 7px; background: #21301a44; }
 .client-payment-summary span { display: block; color: #afc49c; font-size: 12px; }
@@ -120,7 +144,7 @@ html[lang="es"] .calendar-month-toolbar h3 { text-transform: none; }
   .sidebar .brand { padding-right: 30px; }
   .sidebar .brand > span { font-size: 27px; }
   .main-nav { gap: 3px; }
-  .main-nav > button { min-height: 44px; padding-block: 10px; }
+  .main-nav > :is(button, a) { min-height: 44px; padding-block: 10px; }
   .sidebar-bottom { padding-top: 22px; }
   .topbar { gap: 7px; padding-inline: 10px; }
   .topbar .language-select { margin-left: 4px; }

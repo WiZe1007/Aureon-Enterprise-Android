@@ -25,6 +25,7 @@ const views = {
 };
 const nav = [['overview', 'home'], ['consoles', 'layers'], ['applications', 'grid'], ['payments', 'wallet'], ['clients', 'users'], ['calendar', 'calendar'], ['activity', 'activity']];
 const detailTabs = ['overview', 'applications', 'payments', 'history', 'attachments'];
+const plainNavigation = event => !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 function readRoute() {
   const [route, parameters = ''] = location.hash.slice(1).split('?');
   const params = new URLSearchParams(parameters);
@@ -157,6 +158,8 @@ export default function App() {
     };
   }, [mobile]);
 
+  const clearQuery = useCallback(() => setQuery(''), []);
+
   function navigate(next, status = 'all') {
     if (!Object.hasOwn(views, next)) return;
     setListPreset({ view: next, status });
@@ -203,15 +206,15 @@ export default function App() {
     <a className="skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }}>{t('Skip to content')}</a>
     {mobile && <button tabIndex={-1} className="sidebar-scrim" onClick={() => setMobile(false)} aria-label={t('Close menu')} />}
     <aside className="sidebar" ref={sidebar} role={mobile ? 'dialog' : undefined} aria-modal={mobile || undefined} aria-label={mobile ? t('Main navigation') : undefined}>
-      <a className="brand" href="#overview" onClick={() => navigate('overview')} aria-label="Aureon Platform"><BrandMark /><span>AUREON<small>PLATFORM</small></span></a>
+      <a className="brand" href="#overview" onClick={event => { if (!plainNavigation(event)) return; event.preventDefault(); navigate('overview'); }} aria-label="Aureon Platform"><BrandMark /><span>AUREON<small>PLATFORM</small></span></a>
       {mobile && <button className="icon-button sidebar-close" onClick={() => setMobile(false)} aria-label={t('Close menu')}><Icon name="close" /></button>}
       <nav className="main-nav" aria-label={t('Main navigation')}>{nav.filter(([key]) => team || key !== 'clients').map(([key, icon]) =>
-        <button key={key} className={activeView === key ? 'active' : ''} onClick={() => { setQuery(''); setClientId(''); navigate(key); }} aria-current={activeView === key ? 'page' : undefined}>
+        <a key={key} href={`#${key}`} className={activeView === key ? 'active' : ''} onClick={event => { if (!plainNavigation(event)) return; event.preventDefault(); setQuery(''); setClientId(''); navigate(key); }} aria-current={activeView === key ? 'page' : undefined}>
           <Icon name={icon} size={21} /><span>{t(views[key][0])}</span>
           {key === 'consoles' && data?.consoles.some(item => !item.archivedAt && item.status === 'account_review') && <small>{data.consoles.filter(item => !item.archivedAt && item.status === 'account_review').length}</small>}
-        </button>)}</nav>
+        </a>)}</nav>
       <div className="sidebar-bottom">
-        <button onClick={() => navigate('settings')} className={activeView === 'settings' ? 'active' : ''}><Icon name="settings" />{t('Settings')}</button>
+        <a href="#settings" onClick={event => { if (!plainNavigation(event)) return; event.preventDefault(); navigate('settings'); }} className={activeView === 'settings' ? 'active' : ''} aria-current={activeView === 'settings' ? 'page' : undefined}><Icon name="settings" />{t('Settings')}</a>
         <a href="https://t.me/AureonEnterprise" target="_blank" rel="noreferrer"><Icon name="help" />{t('Support')}<Icon name="arrow-up-right" size={14} /></a>
         <button className="profile-control" onClick={() => { setMobile(false); setModal('profile'); }}><span className="avatar">{initials(data?.user.name || user.name)}</span><span><strong>{data?.user.name || user.name}</strong><small>{t(team ? 'Aureon team' : 'Partner account')}</small></span><Icon name="chevron-down" size={15} /></button>
         <button className="logout-control" onClick={signOut}><Icon name="logout" size={16} />{t('Sign out')}</button>
@@ -243,12 +246,12 @@ export default function App() {
         </div></div>
         {loadError && <div className="inline-error" role="alert">{t(loadError)} <button onClick={load}>{t('Try again')}</button></div>}
         {!data ? <div className="loading-panel" role="status">{t('Loading your workspace…')}</div> : <>
-          {activeView === 'overview' && <Dashboard data={data} query={query} onOpen={openRecord} onNavigate={navigate} />}
-          {activeView === 'consoles' && <ConsoleTable data={data} query={query} clientId={clientId} initialStatus={listPreset.view === 'consoles' ? listPreset.status : 'all'} onClearClient={() => setClientId('')} onOpen={openRecord} />}
-          {activeView === 'applications' && <ApplicationsView data={data} query={query} onOpen={openRecord} />}
-          {activeView === 'payments' && <PaymentsView data={data} query={query} onOpen={openRecord} initialStatus={listPreset.view === 'payments' ? listPreset.status : 'all'} />}
-          {activeView === 'clients' && team && <ClientsView data={data} query={query} onOpenClient={setClientDetailId} onViewConsoles={viewClientConsoles} />}
-          {activeView === 'calendar' && <CalendarView data={data} query={query} onOpen={openRecord} />}
+          {activeView === 'overview' && <Dashboard data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} onNavigate={navigate} />}
+          {activeView === 'consoles' && <ConsoleTable data={data} query={query} onClearQuery={clearQuery} clientId={clientId} initialStatus={listPreset.view === 'consoles' ? listPreset.status : 'all'} onClearClient={() => setClientId('')} onOpen={openRecord} />}
+          {activeView === 'applications' && <ApplicationsView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
+          {activeView === 'payments' && <PaymentsView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} initialStatus={listPreset.view === 'payments' ? listPreset.status : 'all'} />}
+          {activeView === 'clients' && team && <ClientsView data={data} query={query} onClearQuery={clearQuery} onOpenClient={setClientDetailId} onViewConsoles={viewClientConsoles} />}
+          {activeView === 'calendar' && <CalendarView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
           {activeView === 'notifications' && <NotificationsView data={data} onOpen={openRecord} onSaved={load} />}
           {activeView === 'activity' && <section className="panel full-activity"><div className="section-toolbar"><h2>{t('Activity history')}</h2><span className="count-label">{data.activity.length}</span></div><ActivityList activity={data.activity} consoles={data.consoles} onOpen={openRecord} limit={data.activity.length} /></section>}
           {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} notify={notify} />}

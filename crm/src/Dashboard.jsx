@@ -11,7 +11,7 @@ import {
 
 export { StatusBadge };
 
-export function ConsoleTable({ data, query = '', onOpen, compact = false, clientId = '', onClearClient, onViewAll, initialStatus = 'all' }) {
+export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact = false, clientId = '', onClearClient, onViewAll, initialStatus = 'all' }) {
   const { t } = useI18n();
   const [status, setStatus] = useState(initialStatus);
   useEffect(() => { setStatus(initialStatus); }, [initialStatus]);
@@ -45,6 +45,10 @@ export function ConsoleTable({ data, query = '', onOpen, compact = false, client
   }, { key: 'updated', direction: 'desc' }, [query, search, status, archive, clientId].join('|'));
   const displayed = compact ? table.sorted.slice(0, 5) : table.visible;
   const selectedClient = clients.get(clientId);
+  const resetFilters = () => {
+    setSearch(''); setStatus('all'); setArchive('all');
+    onClearClient?.(); onClearQuery?.();
+  };
 
   return <section className="panel console-panel">
     <div className="panel-toolbar">
@@ -87,11 +91,11 @@ export function ConsoleTable({ data, query = '', onOpen, compact = false, client
         const client = clients.get(record.clientId);
         const appStatuses = [...new Set((appsByConsole.get(record.id) || []).map(app => app.status))];
         return <tr key={record.id}>
-          <td><button className="record-link" onClick={() => onOpen(record.id)}>
-            <span className="console-icon"><BrandMark /></span><span><strong>{record.name}</strong>
-              <small>ID: {record.googlePlayId || record.id.slice(0, 8)}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span>
+          <td className="record-name-cell"><button className="record-link" title={record.name} onClick={() => onOpen(record.id)}>
+            <span className="console-icon"><BrandMark /></span><span className="record-link-copy"><strong className="record-name" title={record.name}>{record.name}</strong>
+              <small className="record-identifier" title={record.googlePlayId || record.id}>ID: {record.googlePlayId || record.id.slice(0, 8)}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span>
           </button></td>
-          {team && <td><span className="person"><span className="avatar small">{initials(client?.name)}</span><span>{client?.name || record.accountEmail}</span></span></td>}
+          {team && <td className="record-client-cell"><span className="person"><span className="avatar small">{initials(client?.name)}</span><span className="record-client-name" title={client?.name || record.accountEmail}>{client?.name || record.accountEmail}</span></span></td>}
           <td><StatusBadge status={record.status} /></td>
           {!compact && <td><div className="status-stack">{appStatuses.length ? appStatuses.map(value => <StatusBadge key={value} status={value} />) : <span className="muted">—</span>}</div></td>}
           <td><span className="terms">{record.price == null ? t('Not agreed yet') : money(record.price)}
@@ -103,7 +107,7 @@ export function ConsoleTable({ data, query = '', onOpen, compact = false, client
     </div>
     {!rows.length && <EmptyState icon="layers" title={data.consoles.length ? 'No matching consoles' : 'Your next partnership starts here.'}
       description={data.consoles.length ? 'Try a different search or filter.' : 'Submit a Google Play console to start the review.'}>
-      {(status !== 'all' || search || archive !== 'active' || clientId) && <button className="text-link" onClick={() => { setSearch(''); setStatus('all'); setArchive('active'); onClearClient?.(); }}>{t('Clear filters')}</button>}
+      {(data.consoles.length > 0 || query.trim() || search || status !== 'all' || clientId) && <button type="button" className="text-link empty-state-reset" onClick={resetFilters}>{t('Clear filters')}</button>}
     </EmptyState>}
     {!compact && <Pagination table={table} />}
     {compact && rows.length > 5 && <div className="table-foot workspace-table-foot"><span>{t('Showing {count} of {total} consoles', { count: 5, total: rows.length })}</span>
@@ -122,7 +126,7 @@ export function ActivityList({ activity, consoles, onOpen, limit = 5 }) {
     </button>)}{!activity.length && <p className="empty-inline">{t('New activity will appear here.')}</p>}</div>;
 }
 
-export default function Dashboard({ data, query, onOpen, onNavigate }) {
+export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigate }) {
   const { t, locale } = useI18n();
   const consoles = data.consoles.filter(record => !record.archivedAt);
   const activeIds = new Set(consoles.map(record => record.id));
@@ -145,7 +149,7 @@ export default function Dashboard({ data, query, onOpen, onNavigate }) {
       {reviewCount > 0 && <button onClick={() => onNavigate('consoles', 'account_review')}>{t('{count} accounts in review', { count: reviewCount })}<Icon name="arrow-right" size={14} /></button>}
       {overdue.length > 0 && <button onClick={() => onNavigate('payments', 'overdue')}>{t('{count} overdue payments', { count: overdue.length })}<Icon name="arrow-right" size={14} /></button>}
     </div>}
-    <ConsoleTable data={data} query={query} onOpen={onOpen} compact onViewAll={() => onNavigate('consoles')} />
+    <ConsoleTable data={data} query={query} onClearQuery={onClearQuery} onOpen={onOpen} compact onViewAll={() => onNavigate('consoles')} />
     <div className="overview-bottom">
       <section className="panel"><div className="section-toolbar"><h2>{t('Recent activity')}</h2><button className="text-link" onClick={() => onNavigate('activity')}>{t('View all')}<Icon name="arrow-right" size={16} /></button></div>
         <ActivityList activity={data.activity} consoles={data.consoles} onOpen={onOpen} limit={3} /></section>

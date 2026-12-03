@@ -17,7 +17,7 @@ function PasswordControl({ value, onChange, disabled, ...inputProps }) {
   </span>;
 }
 
-function AccessForm({ client, onSaved, notify, onDone, onBusyChange, descriptionId, formId }) {
+function AccessForm({ client, onSaved, notify, onDone, onBusyChange, onDirtyChange, descriptionId, formId }) {
   const { t } = useI18n();
   const [values, setValues] = useState(() => ({ email: client.email, ...emptyPasswords }));
   const [errors, setErrors] = useState({});
@@ -27,6 +27,11 @@ function AccessForm({ client, onSaved, notify, onDone, onBusyChange, description
   const alive = useRef(true);
   const request = useRef(null);
   const originalEmail = useRef(client.email.toLowerCase());
+  const dirtyListener = useRef(onDirtyChange);
+  dirtyListener.current = onDirtyChange;
+  const dirty = values.email.trim().toLowerCase() !== originalEmail.current || Boolean(values.newPassword || values.confirmation || values.currentPassword);
+  useEffect(() => { dirtyListener.current?.(dirty); }, [dirty]);
+  useEffect(() => () => dirtyListener.current?.(false), []);
 
   useEffect(() => {
     alive.current = true;
@@ -70,7 +75,9 @@ function AccessForm({ client, onSaved, notify, onDone, onBusyChange, description
       if (!alive.current) return;
       // Clear credentials as soon as the server confirms the change, before a
       // dashboard refresh. Closing the form then removes its state entirely.
+      originalEmail.current = result.client.email.toLowerCase();
       setValues({ email: result.client.email, ...emptyPasswords });
+      dirtyListener.current?.(false);
       await onSaved?.(result);
       if (!alive.current) return;
       notify?.(t('Client access updated. All client sessions were signed out.'));
@@ -111,7 +118,7 @@ function AccessForm({ client, onSaved, notify, onDone, onBusyChange, description
   </form>;
 }
 
-export default function ClientAccess({ client, user, onSaved, notify, onBusyChange }) {
+export default function ClientAccess({ client, user, onSaved, notify, onBusyChange, onDirtyChange }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -128,6 +135,6 @@ export default function ClientAccess({ client, user, onSaved, notify, onBusyChan
     <div className="detail-section-heading"><h3>{t('Account access')}</h3><button ref={button} type="button" className="btn btn-secondary" disabled={busy || demo} aria-expanded={open} aria-controls={open ? `${id}-form` : undefined} onClick={() => open ? close() : setOpen(true)}><Icon name="shield" size={17} />{t('Manage access')}</button></div>
     <p id={`${id}-description`} className="client-access-description">{t('Update the client’s sign-in email or set a new password. Saving signs the client out of all sessions.')}</p>
     {demo ? <p className="client-access-demo">{t('Access changes are unavailable for demo accounts.')}</p> : null}
-    {open && !demo ? <AccessForm key={client.id} client={client} onSaved={onSaved} notify={notify} onDone={close} onBusyChange={changeBusy} formId={`${id}-form`} descriptionId={`${id}-description`} /> : null}
+    {open && !demo ? <AccessForm key={client.id} client={client} onSaved={onSaved} notify={notify} onDone={close} onBusyChange={changeBusy} onDirtyChange={onDirtyChange} formId={`${id}-form`} descriptionId={`${id}-description`} /> : null}
   </section>;
 }

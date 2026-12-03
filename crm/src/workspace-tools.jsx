@@ -95,12 +95,13 @@ function useWorkspaceMaps(data) {
   return useMemo(() => ({ consoles: new Map(data.consoles.map(record => [record.id, record])), clients: new Map((data.clients || []).map(client => [client.id, client])) }), [data.consoles, data.clients]);
 }
 
-export function ApplicationsView({ data, query, onOpen }) {
+export function ApplicationsView({ data, query = '', onClearQuery, onOpen }) {
   const { t } = useI18n();
   const maps = useWorkspaceMaps(data);
   const [status, setStatus] = useState('all');
   const [archive, setArchive] = useState('active');
   const [mode, setMode] = useState('list');
+  const resetFilters = () => { setStatus('all'); setArchive('all'); onClearQuery?.(); };
   const rows = data.applications.filter(app => {
     const record = maps.consoles.get(app.consoleId), client = maps.clients.get(record?.clientId);
     return record && archiveMatches(record, archive) && (status === 'all' || app.status === status)
@@ -122,8 +123,8 @@ export function ApplicationsView({ data, query, onOpen }) {
         <SortHeader label="Application" field="name" table={table} /><SortHeader label="Console" field="console" table={table} /><SortHeader label="Status" field="status" table={table} />
         <SortHeader label="Review date" field="reviewDate" table={table} /><SortHeader label="Live date" field="liveDate" table={table} /><SortHeader label="Last update" field="updateDate" table={table} /><SortHeader label="Ban date" field="bannedDate" table={table} />
       </tr></thead><tbody>{table.visible.map(app => <tr key={app.id}>
-        <td><button className="record-link" onClick={() => onOpen(app.consoleId, 'applications')}><span className="app-icon"><Icon name="grid" size={20} /></span><span><strong>{app.name}</strong><small>{app.packageName || t('Package not assigned')} · {app.version || '—'}</small></span></button></td>
-        <td>{maps.consoles.get(app.consoleId)?.name}</td><td><StatusBadge status={app.status} /></td><td>{formatDate(app.reviewDate)}</td><td>{formatDate(app.liveDate)}</td><td>{formatDate(app.updateDate)}</td><td>{formatDate(app.bannedDate)}</td>
+        <td className="record-name-cell"><button className="record-link" title={app.name} onClick={() => onOpen(app.consoleId, 'applications')}><span className="app-icon"><Icon name="grid" size={20} /></span><span className="record-link-copy"><strong className="record-name" title={app.name}>{app.name}</strong><small className="record-identifier" title={`${app.packageName || t('Package not assigned')} · ${app.version || '—'}`}>{app.packageName || t('Package not assigned')} · {app.version || '—'}</small></span></button></td>
+        <td className="record-console-cell"><span className="record-console-name" title={maps.consoles.get(app.consoleId)?.name}>{maps.consoles.get(app.consoleId)?.name}</span></td><td><StatusBadge status={app.status} /></td><td>{formatDate(app.reviewDate)}</td><td>{formatDate(app.liveDate)}</td><td>{formatDate(app.updateDate)}</td><td>{formatDate(app.bannedDate)}</td>
       </tr>)}</tbody></table></div><Pagination table={table} />
     </> : <div className="application-board">{APP_STATUSES.filter(value => status === 'all' || status === value).map(value => {
       const grouped = table.sorted.filter(app => app.status === value);
@@ -131,16 +132,20 @@ export function ApplicationsView({ data, query, onOpen }) {
         <div>{grouped.map(app => <button className="board-record" key={app.id} onClick={() => onOpen(app.consoleId, 'applications')}><strong>{app.name}</strong><small>{maps.consoles.get(app.consoleId)?.name}</small><span>{app.packageName || t('Package not assigned')}</span><span className="board-record-footer">{app.version || '—'}<Icon name="arrow-up-right" size={15} /></span></button>)}{!grouped.length && <p className="board-empty">{t('No applications in this stage.')}</p>}</div>
       </section>;
     })}</div>}
-    {!rows.length && <EmptyState icon="grid" title="No applications yet." description="Change the filters or open an approved console to add an application." />}
+    {!rows.length && <EmptyState icon="grid" title={data.applications.length ? 'No matching applications' : 'No applications yet.'}
+      description={data.applications.length ? 'Try a different search or clear your filters.' : 'Applications appear after a console is approved.'}>
+      {(data.applications.length > 0 || query.trim() || status !== 'all') && <button type="button" className="text-link empty-state-reset" onClick={resetFilters}>{t('Clear filters')}</button>}
+    </EmptyState>}
   </section>;
 }
 
-export function PaymentsView({ data, query, onOpen, initialStatus = 'all' }) {
+export function PaymentsView({ data, query = '', onClearQuery, onOpen, initialStatus = 'all' }) {
   const { t, locale } = useI18n();
   const maps = useWorkspaceMaps(data);
   const [status, setStatus] = useState(initialStatus);
   useEffect(() => { setStatus(initialStatus); }, [initialStatus]);
   const [archive, setArchive] = useState('active');
+  const resetFilters = () => { setStatus('all'); setArchive('all'); onClearQuery?.(); };
   const rows = data.payments.filter(payment => {
     const record = maps.consoles.get(payment.consoleId), client = maps.clients.get(payment.clientId);
     const statusMatches = status === 'overdue' ? payment.status === 'pending' && payment.dueDate && payment.dueDate < dateToday() : status === 'all' || payment.status === status;
@@ -158,17 +163,20 @@ export function PaymentsView({ data, query, onOpen, initialStatus = 'all' }) {
     </div><div className="table-scroll" role="region" aria-label={t('Payments')} tabIndex={0}><table className="records-table"><thead><tr>
       <SortHeader label="Console" field="console" table={table} /><SortHeader label="Amount" field="amount" table={table} /><SortHeader label="Method" field="method" table={table} /><SortHeader label="Status" field="status" table={table} /><SortHeader label="Due date" field="dueDate" table={table} /><SortHeader label="Paid date" field="paidDate" table={table} /><th scope="col">{t('Reference')}</th><th scope="col">{t('Action')}</th>
     </tr></thead><tbody>{table.visible.map(payment => <tr key={payment.id}>
-      <td><button className="text-button" onClick={() => onOpen(payment.consoleId, 'payments')}>{maps.consoles.get(payment.consoleId)?.name}</button></td>
+      <td className="record-console-cell"><button className="text-button record-console-name" title={maps.consoles.get(payment.consoleId)?.name} onClick={() => onOpen(payment.consoleId, 'payments')}>{maps.consoles.get(payment.consoleId)?.name}</button></td>
       <td className="amount-cell">{formatPayment(payment.amount, payment.currency, locale)}</td><td>{payment.method === 'paypal' ? 'PayPal' : 'USDT TRC20'}</td><td><StatusBadge status={payment.status} />{payment.status === 'pending' && payment.dueDate && payment.dueDate < dateToday() && <small className="overdue-label">{t('Overdue')}</small>}</td>
       <td>{formatDate(payment.dueDate)}</td><td>{formatDate(payment.paidDate)}</td><td className="reference-cell" title={payment.reference}>{payment.reference || '—'}</td>
       <td><button className="btn btn-secondary small-btn" onClick={() => onOpen(payment.consoleId, 'payments')}>{t(data.user.role === 'team' ? 'Edit payment' : 'View details')}<Icon name="arrow-up-right" size={14} /></button></td>
     </tr>)}</tbody></table></div>
-    {!rows.length && <EmptyState icon="wallet" title="No matching payments" description="Change the search or filters to see payment records." />}
+    {!rows.length && <EmptyState icon="wallet" title={data.payments.length ? 'No matching payments' : 'No payments yet'}
+      description={data.payments.length ? 'Try a different search or clear your filters.' : 'Agreed and completed payments will appear here.'}>
+      {(data.payments.length > 0 || query.trim() || status !== 'all') && <button type="button" className="text-link empty-state-reset" onClick={resetFilters}>{t('Clear filters')}</button>}
+    </EmptyState>}
     <Pagination table={table} /><p className="ledger-note"><Icon name="file" size={15} />{t('Payment records track your agreements. Transfers are completed separately.')}</p>
   </section>;
 }
 
-export function ClientsView({ data, query, onOpenClient, onViewConsoles }) {
+export function ClientsView({ data, query = '', onClearQuery, onOpenClient, onViewConsoles }) {
   const { t } = useI18n();
   const rows = (data.clients || []).filter(client => matchesSearch([client.name, client.email, client.paypalEmail, client.usdtAddress,
     ...data.consoles.filter(record => record.clientId === client.id).map(record => record.name)], query));
@@ -181,31 +189,36 @@ export function ClientsView({ data, query, onOpenClient, onViewConsoles }) {
     </div><div className="table-scroll" role="region" aria-label={t('Clients')} tabIndex={0}><table className="records-table"><thead><tr>
       <SortHeader label="Client" field="name" table={table} /><SortHeader label="Email" field="email" table={table} /><SortHeader label="Active consoles" field="consoles" table={table} /><th scope="col">{t('Payment method')}</th><SortHeader label="Joined" field="joined" table={table} /><th scope="col">{t('Actions')}</th>
     </tr></thead><tbody>{table.visible.map(client => <tr key={client.id}>
-      <td><button className="person client-record-link" onClick={() => onOpenClient(client.id)}><span className="avatar">{initials(client.name)}</span><strong>{client.name}</strong></button></td><td>{client.email}</td><td>{data.consoles.filter(record => record.clientId === client.id && !record.archivedAt).length}</td>
+      <td className="record-client-cell"><button className="person client-record-link" title={client.name} onClick={() => onOpenClient(client.id)}><span className="avatar">{initials(client.name)}</span><strong className="record-client-name" title={client.name}>{client.name}</strong></button></td><td className="record-email-cell"><span className="record-email" title={client.email}>{client.email}</span></td><td>{data.consoles.filter(record => record.clientId === client.id && !record.archivedAt).length}</td>
       <td>{client.paymentMethod === 'paypal' ? 'PayPal' : client.paymentMethod === 'usdt_trc20' ? 'USDT TRC20' : t('Not set')}</td><td>{formatDate(client.createdAt)}</td>
       <td><div className="table-row-actions"><button className="text-link" onClick={() => onOpenClient(client.id)}>{t('Client details')}</button><button className="text-link" onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div></td>
-    </tr>)}</tbody></table></div>{!rows.length && <EmptyState icon="users" title="No clients found." description="Clients appear here after registration." />}<Pagination table={table} />
+    </tr>)}</tbody></table></div>{!rows.length && <EmptyState icon="users" title={data.clients?.length ? 'No clients found.' : 'No clients yet'}
+      description={data.clients?.length ? 'Try a different search or clear your filters.' : 'Clients appear here after registration.'}>
+      {query.trim() && <button type="button" className="text-link empty-state-reset" onClick={() => onClearQuery?.()}>{t('Clear search')}</button>}
+    </EmptyState>}<Pagination table={table} />
   </section>;
 }
 
 export function ClientDetail({ client, data, user, onClose, onViewConsoles, onOpen, onSaved, notify }) {
   const [accessBusy, setAccessBusy] = useState(false);
+  const [accessDirty, setAccessDirty] = useState(false);
   const { t, locale } = useI18n();
   const records = data.consoles.filter(record => record.clientId === client.id);
   const payments = data.payments.filter(payment => payment.clientId === client.id);
   const totals = (status, currency) => payments.filter(payment => payment.status === status && payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
-  return <ModalFrame title={client.name} onClose={onClose} drawer busy={accessBusy}>
+  return <ModalFrame title={client.name} onClose={onClose} drawer busy={accessBusy} dirty={accessDirty}>
     <div className="client-summary"><span className="avatar large">{initials(client.name)}</span><div><p>{client.email}</p><small>{t('Joined')}: {formatDate(client.createdAt)}</small></div></div>
-    <ClientAccess key={client.id} client={client} user={user} onSaved={onSaved} notify={notify} onBusyChange={setAccessBusy} />
+    <ClientAccess key={client.id} client={client} user={user} onSaved={onSaved} notify={notify} onBusyChange={setAccessBusy} onDirtyChange={setAccessDirty} />
     <section className="detail-section"><h3>{t('Payment details')}</h3><dl className="detail-grid"><div><dt>{t('Preferred payout method')}</dt><dd>{client.paymentMethod === 'paypal' ? 'PayPal' : client.paymentMethod ? 'USDT TRC20' : t('Not set')}</dd></div><div><dt>{t('PayPal email')}</dt><dd>{client.paypalEmail || '—'}</dd></div><div><dt>{t('USDT TRC20 address')}</dt><dd>{client.usdtAddress || '—'}</dd></div></dl></section>
     <section className="client-payment-summary"><div><span>{t('Total paid')}</span><strong>{formatPayment(totals('paid', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('paid', 'USD'), 'USD', locale)} PayPal</small></div><div><span>{t('Scheduled payouts')}</span><strong>{formatPayment(totals('pending', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('pending', 'USD'), 'USD', locale)} PayPal</small></div></section>
-    <section className="detail-section"><div className="detail-section-heading"><h3>{t('Consoles')} <span className="count-label">{records.length}</span></h3><button className="text-link" disabled={accessBusy} onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div>
-      <div className="client-console-list">{records.map(record => <button key={record.id} disabled={accessBusy} onClick={() => onOpen(record.id)}><span><strong>{record.name}</strong><small>{record.googlePlayId || record.accountEmail}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span><StatusBadge status={record.status} /><Icon name="chevron-right" size={17} /></button>)}{!records.length && <p className="muted">{t('No consoles yet')}</p>}</div>
+    <section className="detail-section"><div className="detail-section-heading"><h3>{t('Consoles')} <span className="count-label">{records.length}</span></h3><button className="text-link" disabled={accessBusy || accessDirty} title={accessDirty ? t('Save or cancel access changes before leaving this client.') : undefined} onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div>
+      {accessDirty && <p className="muted client-navigation-hint" role="status">{t('Save or cancel access changes before leaving this client.')}</p>}
+      <div className="client-console-list">{records.map(record => <button key={record.id} disabled={accessBusy || accessDirty} title={accessDirty ? t('Save or cancel access changes before leaving this client.') : undefined} onClick={() => onOpen(record.id)}><span><strong>{record.name}</strong><small>{record.googlePlayId || record.accountEmail}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span><StatusBadge status={record.status} /><Icon name="chevron-right" size={17} /></button>)}{!records.length && <p className="muted">{t('No consoles yet')}</p>}</div>
     </section>
   </ModalFrame>;
 }
 
-export function CalendarView({ data, query, onOpen }) {
+export function CalendarView({ data, query = '', onClearQuery, onOpen }) {
   const { t, locale } = useI18n();
   const maps = useWorkspaceMaps(data);
   const [month, setMonth] = useState(() => dateToday().slice(0, 7));
@@ -217,20 +230,25 @@ export function CalendarView({ data, query, onOpen }) {
   const days = new Date(year, monthNumber, 0).getDate();
   const slots = Math.ceil((offset + days) / 7) * 7;
   const events = [];
-  if (kind !== 'payments') for (const app of data.applications) {
+  for (const app of data.applications) {
     const record = maps.consoles.get(app.consoleId);
-    if (!record || !archiveMatches(record, archive) || !matchesSearch([app.name, app.packageName, record.name, record.accountEmail, maps.clients.get(record.clientId)?.name], query)) continue;
+    if (!record) continue;
+    const search = [app.name, app.packageName, record.name, record.accountEmail, maps.clients.get(record.clientId)?.name];
     for (const [field, label] of [['reviewDate', 'Application review'], ['liveDate', 'App publication'], ['updateDate', 'App update'], ['bannedDate', 'App ban']]) {
-      if (app[field]) events.push({ id: `${app.id}-${field}`, date: app[field], name: app.name, consoleId: app.consoleId, label, type: 'applications', consoleName: record.name });
+      if (app[field]) events.push({ id: `${app.id}-${field}`, date: app[field], name: app.name, consoleId: app.consoleId, label, type: 'applications', consoleName: record.name, record, search });
     }
   }
-  if (kind !== 'applications') for (const payment of data.payments) {
+  for (const payment of data.payments) {
     const record = maps.consoles.get(payment.consoleId);
-    if (payment.status === 'cancelled' || !payment.dueDate || !record || !archiveMatches(record, archive)
-      || !matchesSearch([record.name, record.accountEmail, payment.reference, payment.recipient, maps.clients.get(record.clientId)?.name], query)) continue;
-    events.push({ id: payment.id, date: payment.dueDate, name: formatPayment(payment.amount, payment.currency, locale), consoleId: payment.consoleId, label: 'Payment due', type: 'payments', consoleName: record.name, status: payment.status });
+    if (payment.status === 'cancelled' || !payment.dueDate || !record) continue;
+    const search = [record.name, record.accountEmail, payment.reference, payment.recipient, maps.clients.get(record.clientId)?.name];
+    events.push({ id: payment.id, date: payment.dueDate, name: formatPayment(payment.amount, payment.currency, locale), consoleId: payment.consoleId, label: 'Payment due', type: 'payments', consoleName: record.name, status: payment.status, record, search });
   }
-  const monthEvents = events.filter(event => event.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  const recordedMonthEvents = events.filter(event => event.date.startsWith(month));
+  const monthEvents = recordedMonthEvents.filter(event => (kind === 'all' || kind === event.type)
+    && archiveMatches(event.record, archive) && matchesSearch(event.search, query))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  const resetFilters = () => { setKind('all'); setArchive('all'); onClearQuery?.(); };
   const eventsByDate = new Map();
   for (const event of monthEvents) eventsByDate.set(event.date, [...(eventsByDate.get(event.date) || []), event]);
   const changeMonth = difference => {
@@ -249,7 +267,10 @@ export function CalendarView({ data, query, onOpen }) {
       })}</div>)}
     </div>
     <div className="calendar-agenda">{Array.from(eventsByDate, ([date, items]) => <section key={date}><h4>{formatDate(date)}</h4>{items.map(eventButton)}</section>)}</div>
-    {!monthEvents.length && <p className="calendar-empty">{t('No recorded milestones or payment due dates this month.')}</p>}
+    {!monthEvents.length && <EmptyState icon="calendar" title={recordedMonthEvents.length ? 'No matching calendar events' : 'No recorded milestones or payment due dates this month.'}
+      description={recordedMonthEvents.length ? 'Try a different search or clear your filters.' : undefined}>
+      {(recordedMonthEvents.length > 0 || query.trim() || kind !== 'all') && <button type="button" className="text-link empty-state-reset" onClick={resetFilters}>{t('Clear filters')}</button>}
+    </EmptyState>}
     <p className="ledger-note"><Icon name="calendar" size={16} />{t('Only recorded application dates and payment due dates are shown.')}</p>
   </section>;
 }
@@ -278,7 +299,7 @@ export function NotificationsView({ data, onOpen, onSaved }) {
     {error && <p className="form-error" role="alert">{t(error)}</p>}
     <div className="notification-list">{table.visible.map(item => <article key={item.id} className={`notification-row${!item.readAt ? ' is-unread' : ''}`}>
       <span className="activity-marker"><Icon name={item.kind?.includes('payment') ? 'wallet' : 'activity'} size={16} /></span>
-      <button className="notification-open" disabled={!item.consoleId || busy} onClick={async () => { if (!item.readAt) await markRead([item.id]); onOpen(item.consoleId, 'history'); }}><strong>{data.consoles.find(record => record.id === item.consoleId)?.name || t('Workspace update')}</strong><span>{t(activityLabel(item))}</span><small>{formatDate(item.createdAt, true)} · {item.actorName}</small></button>
+      <button className="notification-open" disabled={!item.consoleId || busy} onClick={async () => { if (!item.readAt && !await markRead([item.id])) return; onOpen(item.consoleId, 'history'); }}><strong>{data.consoles.find(record => record.id === item.consoleId)?.name || t('Workspace update')}</strong><span>{t(activityLabel(item))}</span><small>{formatDate(item.createdAt, true)} · {item.actorName}</small></button>
       {!item.readAt && <button className="icon-button" disabled={busy} onClick={() => markRead([item.id])} aria-label={t('Mark as read')}><Icon name="check" size={18} /></button>}
     </article>)}</div>{!rows.length && <EmptyState icon="bell" title={olderUnread ? 'Earlier updates are still unread.' : onlyUnread ? 'You’re all caught up.' : 'No notifications yet.'}
       description={olderUnread ? 'Unread updates are outside the recent list. Use Mark all as read to clear them.' : 'New partnership updates will appear here.'} />}<Pagination table={table} />

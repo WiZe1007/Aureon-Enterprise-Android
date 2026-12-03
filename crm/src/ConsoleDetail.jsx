@@ -13,6 +13,13 @@ const appStatuses = ['app_preparing', 'app_moderation', 'app_live', 'app_rejecte
 const tabs = [['overview', 'Overview'], ['applications', 'Applications'], ['payments', 'Payments'], ['attachments', 'Files'], ['history', 'History & notes']];
 const today = dateToday;
 const focusFirstInvalid = element => requestAnimationFrame(() => { if (element?.isConnected) element.querySelector('[aria-invalid="true"]')?.focus(); });
+const focusVisible = element => { if (element?.isConnected && !element.closest('[hidden], [inert]') && element.getClientRects().length) element.focus({ preventScroll: true }); };
+function useEditorFocus(ref) {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => focusVisible(ref.current?.querySelector('input:not([type="hidden"]):not([disabled]):not([readOnly]), textarea:not([disabled]), [role="combobox"]:not([disabled])')));
+    return () => cancelAnimationFrame(frame);
+  }, [ref]);
+}
 const safeUrl = value => { try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; } catch { return null; } };
 
 function Badge({ status }) { const { t } = useI18n(); return <span className={`status-badge ${statusTone(status)}`}>{t(statusLabel(status))}</span>; }
@@ -24,6 +31,8 @@ function ReviewForm({ record, busy, save, onDraftChange }) {
   const initialValues = () => ({ status: record.status, price: record.price ?? '', pricePeriod: record.pricePeriod || 'once', reviewNote: record.reviewNote || '' });
   const [values, setValues] = useState(initialValues);
   const [dirty, setDirty] = useState(false);
+  const baseline = useRef(record);
+  useEffect(() => { if (!dirty) { baseline.current = record; setValues(initialValues()); } }, [record.updatedAt, dirty]);
   useEffect(() => () => onDraftChange(`review:${record.id}`, false), [record.id, onDraftChange]);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
@@ -37,7 +46,7 @@ function ReviewForm({ record, busy, save, onDraftChange }) {
     if (values.status === 'account_rejected' && !values.reviewNote.trim()) nextErrors.reviewNote = 'Add a reason for the decision.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) { setError('Please check the highlighted fields.'); focusFirstInvalid(formElement); return; }
-    const result = await save(`/consoles/${record.id}`, { status: values.status, price: values.price === '' ? null : Number(values.price), pricePeriod: values.pricePeriod, reviewNote: values.reviewNote.trim(), updatedAt: record.updatedAt }, 'Console review updated.');
+    const result = await save(`/consoles/${record.id}`, { status: values.status, price: values.price === '' ? null : Number(values.price), pricePeriod: values.pricePeriod, reviewNote: values.reviewNote.trim(), updatedAt: baseline.current.updatedAt }, 'Console review updated.');
     if (result.ok) { setDirty(false); onDraftChange(`review:${record.id}`, false); }
     else { setError(result.message); setErrors(result.fields); focusFirstInvalid(formElement); }
   };
@@ -55,6 +64,8 @@ function ApplicationForm({ application, consoleId, busy, save, onDone }) {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
   const updateDateTouched = useRef(false);
+  const form = useRef(null);
+  useEditorFocus(form);
   const change = (name, value) => {
     if (name === 'updateDate') updateDateTouched.current = true;
     setValues(current => {
@@ -90,7 +101,7 @@ function ApplicationForm({ application, consoleId, busy, save, onDone }) {
     const result = await save(application ? `/applications/${application.id}` : `/consoles/${consoleId}/applications`, payload, application ? 'Application updated.' : 'Application added.', application ? 'PATCH' : 'POST');
     if (result.ok) onDone(); else { setError(result.message); setErrors(result.fields); focusFirstInvalid(formElement); }
   };
-  return <form className="detail-section" onSubmit={submit} noValidate><h3>{t(application ? 'Edit application' : 'Add application')}</h3><Feedback message={error} /><div className="form-grid">
+  return <form ref={form} className="detail-section" onSubmit={submit} noValidate><h3>{t(application ? 'Edit application' : 'Add application')}</h3><Feedback message={error} /><div className="form-grid">
     <Field label={t('Application name')} error={errors.name} wide><input className="input" value={values.name} onChange={event => change('name', event.target.value)} disabled={busy} maxLength={120} required /></Field>
     <Field label={t('Package name')} error={errors.packageName}><input className="input" value={values.packageName} onChange={event => change('packageName', event.target.value)} disabled={busy} maxLength={200} placeholder="com.company.app" /></Field>
     <Field label={t('Version')} error={errors.version}><input className="input" value={values.version} onChange={event => change('version', event.target.value)} disabled={busy} maxLength={40} placeholder="1.0.0" /></Field>
@@ -106,15 +117,16 @@ function ApplicationForm({ application, consoleId, busy, save, onDone }) {
 
 function ApplicationCard({ application, isTeam, consoleId, busy, save, onDraftChange }) {
   const { t } = useI18n();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const editButton = useRef(null);
   useEffect(() => () => onDraftChange(`application:${application.id}`, false), [application.id, onDraftChange]);
-  const changeEditing = value => { setEditing(value); onDraftChange(`application:${application.id}`, value); };
-  if (editing) return <ApplicationForm application={application} consoleId={consoleId} busy={busy} save={save} onDone={() => changeEditing(false)} />;
+  const changeEditing = value => { setEditing(value ? application : null); onDraftChange(`application:${application.id}`, value); if (!value) requestAnimationFrame(() => focusVisible(editButton.current)); };
+  if (editing) return <ApplicationForm application={editing} consoleId={consoleId} busy={busy} save={save} onDone={() => changeEditing(false)} />;
   const storeUrl = safeUrl(application.storeUrl);
   return <article className="detail-section application-card"><div className="detail-section-heading"><h3>{application.name}</h3><Badge status={application.status} /></div>
     <dl className="detail-grid"><Datum label={t('Package name')}>{application.packageName}</Datum><Datum label={t('Version')}>{application.version}</Datum><Datum label={t('Review date')}>{formatDate(application.reviewDate)}</Datum><Datum label={t('Live date')}>{formatDate(application.liveDate)}</Datum><Datum label={t('Last update date')}>{formatDate(application.updateDate)}</Datum><Datum label={t('Ban date')}>{formatDate(application.bannedDate)}</Datum></dl>
     {application.reviewNote ? <p className="detail-note">{application.reviewNote}</p> : null}
-    <div className="detail-actions">{storeUrl ? <a className="btn btn-secondary" href={storeUrl} target="_blank" rel="noopener noreferrer">{t('View in Google Play')}<Icon name="arrow-right" /></a> : null}{isTeam ? <button type="button" className="btn btn-secondary" onClick={() => changeEditing(true)} disabled={busy}>{t('Edit application')}</button> : null}</div>
+    <div className="detail-actions">{storeUrl ? <a className="btn btn-secondary" href={storeUrl} target="_blank" rel="noopener noreferrer">{t('View in Google Play')}<Icon name="arrow-right" /></a> : null}{isTeam ? <button ref={editButton} type="button" className="btn btn-secondary" onClick={() => changeEditing(true)} disabled={busy}>{t('Edit application')}</button> : null}</div>
   </article>;
 }
 
@@ -128,6 +140,8 @@ function PaymentStatusForm({ payment, busy, save, onDone }) {
   const [note, setNote] = useState(payment.note || '');
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
+  const form = useRef(null);
+  useEditorFocus(form);
   const submit = async event => {
     event.preventDefault(); if (busy) return;
     const formElement = event.currentTarget;
@@ -140,7 +154,7 @@ function PaymentStatusForm({ payment, busy, save, onDone }) {
     const result = await save(`/payments/${payment.id}`, { status, amount: Number(amount), dueDate: dueDate || null, paidDate: status === 'paid' ? paidDate : null, reference: reference.trim(), note: note.trim(), updatedAt: payment.updatedAt }, 'Payment record updated.');
     if (result.ok) onDone(); else { setError(result.message); setErrors(result.fields); focusFirstInvalid(formElement); }
   };
-  return <form onSubmit={submit} noValidate><Feedback message={error} /><div className="form-grid">
+  return <form ref={form} onSubmit={submit} noValidate><Feedback message={error} /><div className="form-grid">
     <Field label={t('Amount')} error={errors.amount}><input className="input" type="number" min="0.000001" step={payment.currency === 'USD' ? '.01' : '.000001'} value={amount} onChange={event => setAmount(event.target.value)} disabled={busy} required /></Field>
     <Field label={t('Currency')}><input className="input" value={payment.currency} readOnly /></Field>
     <Field label={t('Due date')} error={errors.dueDate} wide><DatePicker className="input" value={dueDate} onChange={event => setDueDate(event.target.value)} disabled={busy} /></Field>
@@ -153,13 +167,14 @@ function PaymentStatusForm({ payment, busy, save, onDone }) {
 
 function PaymentCard({ payment, isTeam, busy, save, onDraftChange }) {
   const { t, locale } = useI18n();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const editButton = useRef(null);
   useEffect(() => () => onDraftChange(`payment:${payment.id}`, false), [payment.id, onDraftChange]);
-  const changeEditing = value => { setEditing(value); onDraftChange(`payment:${payment.id}`, value); };
+  const changeEditing = value => { setEditing(value ? payment : null); onDraftChange(`payment:${payment.id}`, value); if (!value) requestAnimationFrame(() => focusVisible(editButton.current)); };
   return <article className="detail-section"><div className="detail-section-heading"><h3>{payment.currency === 'USDT' ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(payment.amount)} USDT` : money(payment.amount, payment.currency)}</h3><Badge status={payment.status} /></div>
     <dl className="detail-grid"><Datum label={t('Method')}>{payment.method === 'paypal' ? 'PayPal' : 'USDT · TRC20'}</Datum><Datum label={t('Due date')}>{formatDate(payment.dueDate)}</Datum><Datum label={t('Payment date')}>{formatDate(payment.paidDate)}</Datum><Datum label={t('Transaction reference')}>{payment.reference}</Datum><Datum label={t('Recipient')}>{payment.recipient}</Datum></dl>
     {payment.note ? <p className="detail-note">{payment.note}</p> : null}
-    {isTeam ? editing ? <PaymentStatusForm payment={payment} busy={busy} save={save} onDone={() => changeEditing(false)} /> : <button type="button" className="btn btn-secondary" onClick={() => changeEditing(true)} disabled={busy}>{t('Update payment record')}</button> : null}
+    {isTeam ? editing ? <PaymentStatusForm payment={editing} busy={busy} save={save} onDone={() => changeEditing(false)} /> : <button ref={editButton} type="button" className="btn btn-secondary" onClick={() => changeEditing(true)} disabled={busy}>{t('Update payment record')}</button> : null}
   </article>;
 }
 
@@ -239,6 +254,7 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
   const [syncError, setSyncError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState(() => detailTab(initialTab));
+  const [visitedTabs, setVisitedTabs] = useState(() => new Set([detailTab(initialTab)]));
   const [busy, setBusy] = useState(false);
   const [addingApp, setAddingApp] = useState(false);
   const [editingSubmission, setEditingSubmission] = useState(null);
@@ -251,6 +267,7 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
   const refreshRequest = useRef(0);
   const drafts = useRef(new Set());
   const pollingLocked = useRef(true);
+  const addAppButton = useRef(null);
   currentId.current = recordId;
   const isTeam = user.role === 'team';
   const onDraftChange = useCallback((key, active) => {
@@ -265,7 +282,7 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
     const controller = new AbortController();
     refreshRequest.current += 1; setRefreshing(false);
     drafts.current.clear(); setDraftCount(0);
-    setLoading(true); setData(null); setError(''); setSyncError(false); setTab(detailTab(initialTab)); setAddingApp(false); setEditingSubmission(null); setNote(''); setNoteError('');
+    setLoading(true); setData(null); setError(''); setSyncError(false); setTab(detailTab(initialTab)); setVisitedTabs(new Set([detailTab(initialTab)])); setAddingApp(false); setEditingSubmission(null); setNote(''); setNoteError('');
     api(`/consoles/${encodeURIComponent(recordId)}`, { signal: controller.signal }).then(result => {
       if (!controller.signal.aborted) setData(normalizeDetail(result));
     }).catch(failure => {
@@ -334,19 +351,21 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
     onSaved?.(result);
     refresh();
   };
+  const selectTab = next => { setVisitedTabs(current => new Set([...current, next])); setTab(next); };
+  const finishAddingApp = () => { setAddingApp(false); requestAnimationFrame(() => focusVisible(addAppButton.current)); };
   const handleTabKeys = event => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const current = tabs.findIndex(([name]) => name === tab);
     const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-    const next = tabs[index][0]; setTab(next);
+    const next = tabs[index][0]; selectTab(next);
     event.currentTarget.parentElement.querySelector(`[data-detail-tab="${next}"]`)?.focus();
   };
   const record = data?.console;
   const archived = Boolean(record?.archivedAt);
   const canEditSubmission = record && !archived && (isTeam || (['account_review', 'account_rejected'].includes(record.status) && !data.applications.length && !data.payments.length));
   return <>
-    <ModalFrame title={record?.name || t('Console details')} drawer onClose={onClose} busy={busy}>
+    <ModalFrame title={record?.name || t('Console details')} drawer onClose={onClose} busy={busy} dirty={draftCount > 0 || addingApp || Boolean(note.trim())}>
       {loading ? <div className="empty-state" role="status"><Icon name="clock" /><p>{t('Loading console…')}</p></div> : null}
       {error ? <div className="form-error" role="alert"><p>{t(error)}</p><button type="button" className="btn btn-secondary" onClick={refresh} disabled={!canRefresh || refreshing}>{t('Try again')}</button></div> : null}
       {record ? <>
@@ -357,29 +376,29 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
         </div>
         {syncError ? <p className="detail-sync-error" role="status">{t('Could not refresh this console. Your open changes are safe.')}</p> : null}
         {archived ? <p className="detail-archive-notice"><Icon name="layers" />{t('This console is archived. Existing records and files remain available. Existing payment records can still be updated.')}</p> : null}
-        <div className="tab-list" role="tablist" aria-label={t('Console detail sections')}>{tabs.map(([name, label]) => <button type="button" className={`tab${tab === name ? ' active' : ''}`} key={name} id={`${tabId}-${name}`} role="tab" aria-selected={tab === name} aria-controls={`${tabId}-panel`} tabIndex={tab === name ? 0 : -1} data-detail-tab={name} disabled={busy} onClick={() => setTab(name)} onKeyDown={handleTabKeys}>{t(label)}{name === 'applications' ? ` (${data.applications.length})` : name === 'payments' ? ` (${data.payments.length})` : name === 'attachments' ? ` (${data.attachments.length})` : ''}</button>)}</div>
-        <div id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${tab}`} tabIndex={0}>
-          {tab === 'overview' ? <>
+        <div className="tab-list" role="tablist" aria-label={t('Console detail sections')}>{tabs.map(([name, label]) => <button type="button" className={`tab${tab === name ? ' active' : ''}`} key={name} id={`${tabId}-${name}`} role="tab" aria-selected={tab === name} aria-controls={`${tabId}-${name}-panel`} tabIndex={tab === name ? 0 : -1} data-detail-tab={name} disabled={busy} onClick={() => selectTab(name)} onKeyDown={handleTabKeys}>{t(label)}{name === 'applications' ? ` (${data.applications.length})` : name === 'payments' ? ` (${data.payments.length})` : name === 'attachments' ? ` (${data.attachments.length})` : ''}</button>)}</div>
+        {tabs.filter(([name]) => visitedTabs.has(name)).map(([panel]) => <div key={panel} id={`${tabId}-${panel}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${panel}`} tabIndex={0} hidden={tab !== panel} inert={tab !== panel || undefined}>
+          {panel === 'overview' ? <>
             <section className="detail-section"><h3>{t('Account information')}</h3><dl className="detail-grid"><Datum label={t('Client')}>{data.client?.name}</Datum><Datum label={t('Account email')}>{record.accountEmail}</Datum><Datum label={t('Google Play developer ID')}>{record.googlePlayId}</Datum><Datum label={t('Country')}>{record.country}</Datum><Datum label={t('Account type')}>{t(record.accountType === 'organization' ? 'Organization' : 'Personal')}</Datum><Datum label={t('Creation date')}>{formatDate(record.createdDate)}</Datum><Datum label={t('Cooperation model')}>{t(record.dealType === 'purchase' ? 'Purchase' : 'Rental')}</Datum><Datum label={t('Submitted')}>{formatDate(record.submittedAt)}</Datum><Datum label={t('Reviewed')}>{formatDate(record.reviewedAt)}</Datum></dl>{safeUrl(record.consoleUrl) ? <a className="btn btn-secondary" href={safeUrl(record.consoleUrl)} target="_blank" rel="noopener noreferrer">{t('Open Google Play Console')}<Icon name="arrow-right" /></a> : null}</section>
-            {isTeam && !archived ? <ReviewForm key={`${record.id}-${record.updatedAt}`} record={record} busy={busy} save={save} onDraftChange={onDraftChange} /> : <section className="detail-section"><h3>{t('Review & commercial terms')}</h3><dl className="detail-grid"><Datum label={t('Agreed price (USD)')}>{record.price == null ? t('Not agreed yet') : money(record.price)}</Datum><Datum label={t('Price period')}>{t(record.pricePeriod === 'weekly' ? 'Weekly' : record.pricePeriod === 'monthly' ? 'Monthly' : 'One-time')}</Datum></dl>{record.reviewNote ? <p className="detail-note">{record.reviewNote}</p> : <p className="muted">{t('Our team will add review notes here.')}</p>}</section>}
+            {isTeam && !archived ? <ReviewForm key={record.id} record={record} busy={busy} save={save} onDraftChange={onDraftChange} /> : <section className="detail-section"><h3>{t('Review & commercial terms')}</h3><dl className="detail-grid"><Datum label={t('Agreed price (USD)')}>{record.price == null ? t('Not agreed yet') : money(record.price)}</Datum><Datum label={t('Price period')}>{t(record.pricePeriod === 'weekly' ? 'Weekly' : record.pricePeriod === 'monthly' ? 'Monthly' : 'One-time')}</Datum></dl>{record.reviewNote ? <p className="detail-note">{record.reviewNote}</p> : <p className="muted">{t('Our team will add review notes here.')}</p>}</section>}
           </> : null}
-          {tab === 'applications' ? <>
-            <section className="detail-section"><div className="detail-section-heading"><h3>{t('Applications')}</h3>{isTeam && !archived && record.status === 'account_approved' && !addingApp ? <button type="button" className="btn btn-primary" onClick={() => setAddingApp(true)} disabled={busy}><Icon name="plus" />{t('Add application')}</button> : null}</div>{isTeam && !archived && record.status !== 'account_approved' ? <p className="muted">{t('Approve this console before adding applications.')}</p> : null}</section>
-            {addingApp ? <ApplicationForm consoleId={record.id} busy={busy} save={save} onDone={() => setAddingApp(false)} /> : null}
-            {data.applications.length ? data.applications.map(application => <ApplicationCard key={`${application.id}-${application.updatedAt}`} application={application} consoleId={record.id} isTeam={isTeam && !archived} busy={busy} save={save} onDraftChange={onDraftChange} />) : !addingApp ? <div className="empty-state"><p>{t('No applications yet.')}</p><span>{t('Application preparation, review and publication will appear here.')}</span></div> : null}
+          {panel === 'applications' ? <>
+            <section className="detail-section"><div className="detail-section-heading"><h3>{t('Applications')}</h3>{isTeam && !archived && record.status === 'account_approved' && !addingApp ? <button ref={addAppButton} type="button" className="btn btn-primary" onClick={() => setAddingApp(true)} disabled={busy}><Icon name="plus" />{t('Add application')}</button> : null}</div>{isTeam && !archived && record.status !== 'account_approved' ? <p className="muted">{t('Approve this console before adding applications.')}</p> : null}</section>
+            {addingApp ? <ApplicationForm consoleId={record.id} busy={busy} save={save} onDone={finishAddingApp} /> : null}
+            {data.applications.length ? data.applications.map(application => <ApplicationCard key={application.id} application={application} consoleId={record.id} isTeam={isTeam && !archived} busy={busy} save={save} onDraftChange={onDraftChange} />) : !addingApp ? <div className="empty-state"><p>{t('No applications yet.')}</p><span>{t('Application preparation, review and publication will appear here.')}</span></div> : null}
           </> : null}
-          {tab === 'payments' ? <>
+          {panel === 'payments' ? <>
             <section className="detail-section"><div className="detail-section-heading"><h3>{t('Payments')}</h3>{isTeam && !archived && onAddPayment ? <button type="button" className="btn btn-primary" disabled={!canRefresh} onClick={() => onAddPayment(record)}><Icon name="plus" />{t('Add payment')}</button> : null}</div><p className="muted">{t('Payment records track your agreements. Transfers are completed separately.')}</p></section>
-            {data.payments.length ? data.payments.map(payment => <PaymentCard key={`${payment.id}-${payment.updatedAt}`} payment={payment} isTeam={isTeam} busy={busy} save={save} onDraftChange={onDraftChange} />) : <div className="empty-state"><Icon name="wallet" /><p>{t('No payment records yet.')}</p><span>{t('Agreed and completed payments will appear here.')}</span></div>}
+            {data.payments.length ? data.payments.map(payment => <PaymentCard key={payment.id} payment={payment} isTeam={isTeam} busy={busy} save={save} onDraftChange={onDraftChange} />) : <div className="empty-state"><Icon name="wallet" /><p>{t('No payment records yet.')}</p><span>{t('Agreed and completed payments will appear here.')}</span></div>}
           </> : null}
-          {tab === 'attachments' ? <Attachments files={data.attachments} recordId={record.id} user={user} archived={archived} busy={busy} save={save} onDraftChange={onDraftChange} /> : null}
-          {tab === 'history' ? <>
+          {panel === 'attachments' ? <Attachments files={data.attachments} recordId={record.id} user={user} archived={archived} busy={busy} save={save} onDraftChange={onDraftChange} /> : null}
+          {panel === 'history' ? <>
             <section className="detail-section"><h3>{t('Shared notes')}</h3><p className="muted">{t('Notes are visible to the client and the Aureon team.')}</p>{data.notes.length ? <ol className="timeline">{data.notes.map(item => <li className="timeline-item" key={item.id}><div className="timeline-meta"><strong>{item.authorName}</strong><time dateTime={item.createdAt}>{formatDate(item.createdAt, true)}</time></div><p>{item.body}</p></li>)}</ol> : <p className="muted">{t('No notes yet. Start the conversation below.')}</p>}
               {!archived ? <form onSubmit={submitNote} noValidate><Field label={t('Add a note')} error={noteError} wide><textarea className="textarea" rows={3} value={note} onChange={event => { setNote(event.target.value); setNoteError(''); }} maxLength={4000} disabled={busy} placeholder={t('Share an update or ask a question…')} required /></Field><div className="detail-actions"><button type="submit" className="btn btn-primary" disabled={busy}><Icon name={busy ? 'clock' : 'plus'} />{t(busy ? 'Posting…' : 'Post note')}</button>{note ? <button className="btn btn-secondary" type="button" disabled={busy} onClick={() => { setNote(''); setNoteError(''); }}>{t('Clear draft')}</button> : null}</div></form> : null}
             </section>
             <section className="detail-section"><h3>{t('Activity history')}</h3>{data.activity.length ? <ol className="timeline">{data.activity.map(item => <li className="timeline-item" key={item.id}><p>{t(activityLabel(item))}</p><div className="timeline-meta"><span>{item.actorName}</span><time dateTime={item.createdAt}>{formatDate(item.createdAt, true)}</time></div></li>)}</ol> : <p className="muted">{t('No activity recorded yet.')}</p>}</section>
           </> : null}
-        </div>
+        </div>)}
       </> : null}
     </ModalFrame>
     {editingSubmission ? <EditSubmissionForm record={editingSubmission} user={user} onClose={() => setEditingSubmission(null)} onSaved={submissionSaved} notify={notify} /> : null}
