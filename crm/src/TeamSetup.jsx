@@ -183,14 +183,14 @@ export default function TeamSetup({token, onAuth, onCancel}) {
         </div>
         <div className="field"><label htmlFor="team-setup-password">{text('password')}</label>
           <span className="password-input"><input id="team-setup-password" name="password" className="input" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={values.password} onChange={event => change('password', event.target.value)} required minLength={10} maxLength={128} placeholder={text('passwordPlaceholder')} disabled={busy} aria-invalid={Boolean(fields.password) || undefined} aria-describedby={`team-setup-password-hint${fields.password ? ' team-setup-password-error' : ''}`}/>
-            <button type="button" className="icon-button" disabled={busy} onClick={() => setShowPassword(previous => !previous)} aria-label={text(showPassword ? 'hide' : 'show')} aria-pressed={showPassword}><Icon name="eye"/></button>
+            <button type="button" className="icon-button" disabled={busy} onClick={() => setShowPassword(previous => !previous)} aria-label={text(showPassword ? 'hide' : 'show')}><Icon name="eye"/></button>
           </span>
           <small id="team-setup-password-hint">{text('passwordHint')}</small>
           {fields.password && <span id="team-setup-password-error" className="field-error">{text(fields.password)}</span>}
         </div>
         <div className="field"><label htmlFor="team-setup-confirmation">{text('confirmation')}</label>
           <span className="password-input"><input id="team-setup-confirmation" name="confirmation" className="input" type={showConfirmation ? 'text' : 'password'} autoComplete="new-password" value={values.confirmation} onChange={event => change('confirmation', event.target.value)} required minLength={10} maxLength={128} placeholder={text('confirmationPlaceholder')} disabled={busy} aria-invalid={Boolean(fields.confirmation) || undefined} aria-describedby={fields.confirmation ? 'team-setup-confirmation-error' : undefined}/>
-            <button type="button" className="icon-button" disabled={busy} onClick={() => setShowConfirmation(previous => !previous)} aria-label={text(showConfirmation ? 'hideConfirmation' : 'showConfirmation')} aria-pressed={showConfirmation}><Icon name="eye"/></button>
+            <button type="button" className="icon-button" disabled={busy} onClick={() => setShowConfirmation(previous => !previous)} aria-label={text(showConfirmation ? 'hideConfirmation' : 'showConfirmation')}><Icon name="eye"/></button>
           </span>
           {fields.confirmation && <span id="team-setup-confirmation-error" className="field-error">{text(fields.confirmation)}</span>}
         </div>
