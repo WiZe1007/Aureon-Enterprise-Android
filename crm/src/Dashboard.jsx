@@ -117,13 +117,15 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
 
 export function ActivityList({ activity, consoles, onOpen, limit = 5 }) {
   const { t } = useI18n();
-  return <div className="activity-list">{activity.slice(0, limit).map((event, index) =>
-    <button key={event.id} className="activity-row" disabled={!event.consoleId} onClick={() => onOpen(event.consoleId, 'history')}>
+  return <div className="activity-list">{activity.slice(0, limit).map((event, index) => {
+    const Row = event.consoleId ? 'button' : 'div';
+    return <Row key={event.id} className={`activity-row${event.consoleId ? '' : ' activity-row-static'}`} type={event.consoleId ? 'button' : undefined} onClick={event.consoleId ? () => onOpen(event.consoleId, 'history') : undefined}>
       <span className={`activity-marker ${index === 0 ? 'lime' : ''}`}><Icon name={event.kind?.includes('payment') ? 'wallet' : event.kind?.includes('app') ? 'grid' : 'check'} size={14} /></span>
       <span className="activity-content"><strong>{consoles.find(record => record.id === event.consoleId)?.name || t('Workspace update')}</strong>
         <span>{t(activityLabel(event))}</span><small>{formatDate(event.createdAt, true)} · {event.actorName}</small></span>
       {event.consoleId && <Icon name="chevron-right" size={16} />}
-    </button>)}{!activity.length && <p className="empty-inline">{t('New activity will appear here.')}</p>}</div>;
+    </Row>;
+  })}{!activity.length && <p className="empty-inline">{t('New activity will appear here.')}</p>}</div>;
 }
 
 export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigate }) {

@@ -28,6 +28,7 @@
 :root[data-theme='light'] :is(.main-nav>:is(button,a), .sidebar-bottom>button, .sidebar-bottom>a) { color: #536247; }
 :root[data-theme='light'] :is(.main-nav>:is(button,a), .sidebar-bottom>button, .sidebar-bottom>a):hover { color: #25371c; background: #e4edd6; }
 :root[data-theme='light'] .main-nav>:is(button,a).active { color: #2e451b; background: linear-gradient(110deg, #e2eccf, #edf3e5); box-shadow: inset 0 1px #fff; }
+:root[data-theme='light'] .sidebar-bottom > .sidebar-link.active { color: #2e451b; background: linear-gradient(110deg, #e2eccf, #edf3e5); box-shadow: inset 0 1px #fff; }
 :root[data-theme='light'] .main-nav small { color: #526343; border-color: var(--line); background: #f8fbf2; }
 :root[data-theme='light'] .profile-control strong { color: var(--text); }
 :root[data-theme='light'] .topbar { background: #fafcf6ed; }

@@ -129,7 +129,7 @@ export function ApplicationsView({ data, query = '', onClearQuery, onOpen }) {
     </> : <div className="application-board">{APP_STATUSES.filter(value => status === 'all' || status === value).map(value => {
       const grouped = table.sorted.filter(app => app.status === value);
       return <section key={value} className="board-column" aria-label={t(statusLabel(value))}><header><StatusBadge status={value} /><span className="count-label">{grouped.length}</span></header>
-        <div>{grouped.map(app => <button className="board-record" key={app.id} onClick={() => onOpen(app.consoleId, 'applications')}><strong>{app.name}</strong><small>{maps.consoles.get(app.consoleId)?.name}</small><span>{app.packageName || t('Package not assigned')}</span><span className="board-record-footer">{app.version || '—'}<Icon name="arrow-up-right" size={15} /></span></button>)}{!grouped.length && <p className="board-empty">{t('No applications in this stage.')}</p>}</div>
+        <div>{grouped.map(app => <button className="board-record" key={app.id} onClick={() => onOpen(app.consoleId, 'applications')}><strong>{app.name}</strong><small title={maps.consoles.get(app.consoleId)?.name}>{maps.consoles.get(app.consoleId)?.name}</small><span>{app.packageName || t('Package not assigned')}</span><span className="board-record-footer">{app.version || '—'}<Icon name="arrow-up-right" size={15} /></span></button>)}{!grouped.length && <p className="board-empty">{t('No applications in this stage.')}</p>}</div>
       </section>;
     })}</div>}
     {!rows.length && <EmptyState icon="grid" title={data.applications.length ? 'No matching applications' : 'No applications yet.'}
@@ -166,7 +166,7 @@ export function PaymentsView({ data, query = '', onClearQuery, onOpen, initialSt
       <td className="record-console-cell"><button className="text-button record-console-name" title={maps.consoles.get(payment.consoleId)?.name} onClick={() => onOpen(payment.consoleId, 'payments')}>{maps.consoles.get(payment.consoleId)?.name}</button></td>
       <td className="amount-cell">{formatPayment(payment.amount, payment.currency, locale)}</td><td>{payment.method === 'paypal' ? 'PayPal' : 'USDT TRC20'}</td><td><StatusBadge status={payment.status} />{payment.status === 'pending' && payment.dueDate && payment.dueDate < dateToday() && <small className="overdue-label">{t('Overdue')}</small>}</td>
       <td>{formatDate(payment.dueDate)}</td><td>{formatDate(payment.paidDate)}</td><td className="reference-cell" title={payment.reference}>{payment.reference || '—'}</td>
-      <td><button className="btn btn-secondary small-btn" onClick={() => onOpen(payment.consoleId, 'payments')}>{t(data.user.role === 'team' ? 'Edit payment' : 'View details')}<Icon name="arrow-up-right" size={14} /></button></td>
+      <td><button className="btn btn-secondary small-btn" onClick={() => onOpen(payment.consoleId, 'payments')}>{t(data.user.role === 'team' ? 'View payments' : 'View details')}<Icon name="chevron-right" size={14} /></button></td>
     </tr>)}</tbody></table></div>
     {!rows.length && <EmptyState icon="wallet" title={data.payments.length ? 'No matching payments' : 'No payments yet'}
       description={data.payments.length ? 'Try a different search or clear your filters.' : 'Agreed and completed payments will appear here.'}>
@@ -297,11 +297,14 @@ export function NotificationsView({ data, onOpen, onSaved }) {
     <div className="segment-control"><button className={!onlyUnread ? 'active' : ''} aria-pressed={!onlyUnread} onClick={() => setOnlyUnread(false)}>{t('All')}</button><button className={onlyUnread ? 'active' : ''} aria-pressed={onlyUnread} onClick={() => setOnlyUnread(true)}>{t('Unread')}</button></div>
     <button className="btn btn-secondary small-btn" disabled={busy || unreadCount === 0} onClick={() => markRead([], true)}><Icon name="check" size={16} />{t('Mark all as read')}</button></div>
     {error && <p className="form-error" role="alert">{t(error)}</p>}
-    <div className="notification-list">{table.visible.map(item => <article key={item.id} className={`notification-row${!item.readAt ? ' is-unread' : ''}`}>
+    <div className="notification-list">{table.visible.map(item => {
+      const Content = item.consoleId ? 'button' : 'div';
+      return <article key={item.id} className={`notification-row${!item.readAt ? ' is-unread' : ''}`}>
       <span className="activity-marker"><Icon name={item.kind?.includes('payment') ? 'wallet' : 'activity'} size={16} /></span>
-      <button className="notification-open" disabled={!item.consoleId || busy} onClick={async () => { if (!item.readAt && !await markRead([item.id])) return; onOpen(item.consoleId, 'history'); }}><strong>{data.consoles.find(record => record.id === item.consoleId)?.name || t('Workspace update')}</strong><span>{t(activityLabel(item))}</span><small>{formatDate(item.createdAt, true)} · {item.actorName}</small></button>
+      <Content className={`notification-open${item.consoleId ? '' : ' notification-static'}`} type={item.consoleId ? 'button' : undefined} disabled={item.consoleId ? busy : undefined} onClick={item.consoleId ? async () => { if (!item.readAt && !await markRead([item.id])) return; onOpen(item.consoleId, 'history'); } : undefined}><strong>{data.consoles.find(record => record.id === item.consoleId)?.name || t('Workspace update')}</strong><span>{t(activityLabel(item))}</span><small>{formatDate(item.createdAt, true)} · {item.actorName}</small></Content>
       {!item.readAt && <button className="icon-button" disabled={busy} onClick={() => markRead([item.id])} aria-label={t('Mark as read')}><Icon name="check" size={18} /></button>}
-    </article>)}</div>{!rows.length && <EmptyState icon="bell" title={olderUnread ? 'Earlier updates are still unread.' : onlyUnread ? 'You’re all caught up.' : 'No notifications yet.'}
+    </article>;
+    })}</div>{!rows.length && <EmptyState icon="bell" title={olderUnread ? 'Earlier updates are still unread.' : onlyUnread ? 'You’re all caught up.' : 'No notifications yet.'}
       description={olderUnread ? 'Unread updates are outside the recent list. Use Mark all as read to clear them.' : 'New partnership updates will appear here.'} />}<Pagination table={table} />
   </section>;
 }

@@ -2,6 +2,15 @@
 .sidebar { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3b4d30 transparent; }
 .sidebar .brand { padding-bottom: 26px; }
 .sidebar-bottom { padding-top: 26px; }
+.sidebar-bottom > .sidebar-link { position: relative; justify-content: flex-start; gap: 14px; min-height: 47px; padding: 12px 16px; font-size: 14px; font-weight: 500; line-height: 1.5; text-decoration: none; transition: background-color .2s, color .2s; }
+.sidebar-link > svg { flex-shrink: 0; }
+.sidebar-link > span { min-width: 0; overflow-wrap: anywhere; }
+.sidebar-bottom > .sidebar-link.active { color: #f4f8ef; background: linear-gradient(110deg, #242d1c, #182019); box-shadow: inset 0 1px #e8ffd50a; }
+.sidebar-link.active::before { content: ''; position: absolute; left: -1px; inset-block: 9px; width: 3px; border-radius: 2px; background: var(--lime); }
+.sidebar-link.active > svg:first-child { color: var(--lime); }
+.sidebar-bottom > .sidebar-link:focus-visible { outline: 2px solid var(--lime); outline-offset: -3px; }
+.sidebar .sidebar-bottom > .logout-control { min-height: 44px; padding: 10px 16px; gap: 14px; font-size: 12px; }
+.sidebar .sidebar-bottom > .logout-control > svg { flex-shrink: 0; }
 .sidebar-close { position: absolute; top: 16px; right: 12px; }
 .topbar .icon-button, .rows-per-page select, .filter-select select, .language-select select { min-height: 44px; }
 .topbar .icon-button { width: 44px; flex: 0 0 44px; }
@@ -54,7 +63,7 @@
 .board-record { display: flex; flex-direction: column; gap: 9px; width: 100%; padding: 15px; min-height: 120px; color: #e1ecd6; background: linear-gradient(140deg, #1c281a, #141c13); border: 1px solid #b2d18728; border-radius: 6px; text-align: left; transition: border-color .18s ease; }
 .board-record:hover { border-color: #a5c57880; }
 .board-record > strong { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.board-record > small { color: #afc39b; font-size: 12px; }
+.board-record > small { min-width: 0; color: #afc39b; font-size: 12px; overflow-wrap: anywhere; }
 .board-record > span { color: #91a582; font-size: 11px; overflow-wrap: anywhere; }
 .board-record-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
 .board-empty { padding: 20px 8px; color: #91a582; text-align: center; font-size: 12px; }

@@ -214,10 +214,10 @@ export default function App() {
           {key === 'consoles' && data?.consoles.some(item => !item.archivedAt && item.status === 'account_review') && <small>{data.consoles.filter(item => !item.archivedAt && item.status === 'account_review').length}</small>}
         </a>)}</nav>
       <div className="sidebar-bottom">
-        <a href="#settings" onClick={event => { if (!plainNavigation(event)) return; event.preventDefault(); navigate('settings'); }} className={activeView === 'settings' ? 'active' : ''} aria-current={activeView === 'settings' ? 'page' : undefined}><Icon name="settings" />{t('Settings')}</a>
-        <a href="https://t.me/AureonEnterprise" target="_blank" rel="noreferrer"><Icon name="help" />{t('Support')}<Icon name="arrow-up-right" size={14} /></a>
+        <a href="#settings" onClick={event => { if (!plainNavigation(event)) return; event.preventDefault(); navigate('settings'); }} className={`sidebar-link${activeView === 'settings' ? ' active' : ''}`} aria-current={activeView === 'settings' ? 'page' : undefined}><Icon name="settings" size={21} /><span>{t('Settings')}</span></a>
+        <a className="sidebar-link" href="https://t.me/AureonEnterprise" target="_blank" rel="noreferrer"><Icon name="help" size={21} /><span>{t('Support')}</span><Icon className="sidebar-link-trailing" name="arrow-up-right" size={14} /></a>
         <button className="profile-control" onClick={() => { setMobile(false); setModal('profile'); }}><span className="avatar">{initials(data?.user.name || user.name)}</span><span><strong>{data?.user.name || user.name}</strong><small>{t(team ? 'Aureon team' : 'Partner account')}</small></span><Icon name="chevron-down" size={15} /></button>
-        <button className="logout-control" onClick={signOut}><Icon name="logout" size={16} />{t('Sign out')}</button>
+        <button className="logout-control" onClick={signOut}><Icon name="logout" size={21} /><span>{t('Sign out')}</span></button>
       </div>
     </aside>
     <div className="workspace-body" inert={mobile || undefined}>
