@@ -90,6 +90,7 @@ const entries = [
   ['Try again', 'Спробувати ще раз', 'Попробовать снова', "Volver a intentar"],
   ['Search', 'Пошук', 'Поиск', "Buscar"],
   ['Search consoles…', 'Пошук консолей…', 'Поиск консолей…', "Buscar consolas…"],
+  ['Search…', 'Пошук…', 'Поиск…', 'Buscar…'],
   ['Search applications…', 'Пошук застосунків…', 'Поиск приложений…', "Buscar aplicaciones…"],
   ['Search clients…', 'Пошук клієнтів…', 'Поиск клиентов…', "Buscar clientes…"],
   ['Search payments…', 'Пошук виплат…', 'Поиск выплат…', "Buscar pagos…"],

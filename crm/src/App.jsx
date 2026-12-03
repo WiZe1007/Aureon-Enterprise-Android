@@ -57,6 +57,7 @@ export default function App() {
   const sidebar = useRef(null);
   const menuButton = useRef(null);
   const searchInput = useRef(null);
+  const searchModifier = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl';
 
   const notify = useCallback(message => {
     setToast(message); clearTimeout(toastTimer.current);
@@ -120,6 +121,19 @@ export default function App() {
     media.addEventListener('change', changed);
     return () => media.removeEventListener('change', changed);
   }, []);
+  useEffect(() => {
+    if (!user || mobile) return;
+    const shortcut = event => {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey
+        || !(event.metaKey || event.ctrlKey) || !(event.key.toLowerCase() === 'k' || event.code === 'KeyK')
+        || document.querySelector('[aria-modal="true"]')) return;
+      event.preventDefault();
+      searchInput.current?.focus({preventScroll: true});
+      searchInput.current?.select();
+    };
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, [user?.id, mobile]);
   useEffect(() => {
     if (!mobile) return;
     const previous = document.activeElement;
@@ -206,17 +220,20 @@ export default function App() {
     <div className="workspace-body" inert={mobile || undefined}>
       <header className="topbar">
         <button ref={menuButton} className="icon-button mobile-menu" onClick={() => setMobile(!mobile)} aria-label={t('Open menu')} aria-expanded={mobile}><Icon name="menu" size={22} /></button>
-        <div className="breadcrumb"><span>{t('Workspace')}</span><span>/</span><strong>{t(title[0])}</strong></div>
-        <div className="global-search" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); closeSearch(); } }}>
-          <button type="button" className="global-search-trigger" onClick={() => searchInput.current?.focus()} aria-label={t('Search workspace')}><Icon name="search" /></button>
-          <input ref={searchInput} aria-label={t('Search workspace')} placeholder={t('Search console or client')} value={query} onChange={event => { setQuery(event.target.value); if (!['overview', 'consoles', 'applications', 'payments', 'clients', 'calendar'].includes(activeView)) navigate('consoles'); }} />
-          {query && <button type="button" className="search-clear" onClick={() => setQuery('')} aria-label={t('Clear search')}><Icon name="close" size={15} /></button>}
+        <div className="breadcrumb"><strong>{t(title[0])}</strong></div>
+        <div className={`global-search${query ? ' has-query' : ''}`} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); closeSearch(); } }}>
+          <button type="button" className="global-search-trigger" onClick={() => searchInput.current?.focus()} aria-label={t('Search workspace')} title={query || t('Search workspace')}><Icon name="search" size={17} /></button>
+          <input ref={searchInput} aria-label={t('Search workspace')} aria-keyshortcuts="Control+K Meta+K" placeholder={t('Search…')} value={query} onChange={event => { setQuery(event.target.value); if (!['overview', 'consoles', 'applications', 'payments', 'clients', 'calendar'].includes(activeView)) navigate('consoles'); }} />
+          {query ? <button type="button" className="search-clear" onClick={() => { setQuery(''); searchInput.current?.focus(); }} aria-label={t('Clear search')}><Icon name="close" size={15} /></button> : <kbd className="search-shortcut" aria-hidden="true">{searchModifier} K</kbd>}
           <button type="button" className="mobile-search-close" onClick={closeSearch} aria-label={t('Close search')}>{t('Close')}</button>
         </div>
-        <ThemeToggle />
-        <LanguageSelect />
-        <button className="icon-button notification-button" onClick={() => navigate('notifications')} aria-label={`${t('Notifications')}${unread ? ` · ${t('{count} unread', { count: unread })}` : ''}`}><Icon name="bell" size={20} />{unread > 0 && <span className="notification-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
-        <button className="avatar profile-avatar" onClick={() => { setMobile(false); setModal('profile'); }} aria-label={t('Open profile')}>{initials(data?.user.name || user.name)}</button>
+        <div className="topbar-actions">
+          <ThemeToggle />
+          <LanguageSelect />
+          <button className="icon-button notification-button" onClick={() => navigate('notifications')} aria-label={`${t('Notifications')}${unread ? ` · ${t('{count} unread', { count: unread })}` : ''}`} title={t('Notifications')}><Icon name="bell" size={19} />{unread > 0 && <span className="notification-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
+          <span className="topbar-divider" aria-hidden="true" />
+          <button className="profile-avatar" onClick={() => { setMobile(false); setModal('profile'); }} aria-label={t('Open profile')} title={data?.user.name || user.name}><span className="avatar">{initials(data?.user.name || user.name)}</span></button>
+        </div>
       </header>
       <main className="main-content" id="workspace-content" tabIndex={-1}>
         <div className="page-heading"><div><h1>{t(title[1])}</h1><p>{t(title[2])}</p></div><div className="page-actions">
