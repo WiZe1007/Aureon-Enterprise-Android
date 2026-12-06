@@ -75,7 +75,8 @@
   const t = (key, values = {}) => Object.entries(values).reduce(
     (result, [name, value]) => result.replaceAll(`{${name}}`, String(value)), copy[language][key]
   );
-  const number = value => new Intl.NumberFormat(language === 'pt' ? 'pt-PT' : language).format(value);
+  const formatters = Object.fromEntries(Object.keys(copy).map(key => [key, new Intl.NumberFormat(key === 'pt' ? 'pt-PT' : key)]));
+  const number = value => formatters[language].format(value);
   const amounts = () => ({ review: 80 * state.accounts, live: 80 * state.accounts,
     weekly: 80 * state.weeks * state.accounts,
     monthly: state.weeks === 4 && state.bonus ? 100 * state.accounts : 0 });
@@ -103,22 +104,27 @@
               <label for="calculator-weeks" data-calc-copy="weeks"></label>
               <output for="calculator-weeks" data-calc-weeks aria-live="off"></output>
             </div>
-            <input id="calculator-weeks" type="range" min="1" max="4" step="1" value="4">
-            <div class="calculator-range-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+            <div class="calculator-range">
+              <div class="calculator-range-rail" aria-hidden="true"><span></span></div>
+              <input id="calculator-weeks" type="range" min="1" max="4" step="1" value="4">
+            </div>
+            <div class="calculator-range-ticks" aria-hidden="true"><span data-calc-week="1">1</span><span data-calc-week="2">2</span><span data-calc-week="3">3</span><span data-calc-week="4">4</span></div>
           </div>
           <label class="calculator-bonus">
             <input type="checkbox" id="calculator-bonus" checked aria-describedby="calculator-bonus-note">
+            <span class="calculator-bonus-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3.5 3.5L15 7"></path></svg></span>
             <span><strong data-calc-copy="bonus"></strong><small id="calculator-bonus-note" data-calc-copy="bonusNote"></small></span>
           </label>
         </div>
         <div class="calculator-result">
           <p class="calculator-result-label" data-calc-copy="estimate"></p>
           <div class="calculator-total"><span data-calc-copy="upto"></span><div class="calculator-amount"><output data-calc-total for="calculator-accounts calculator-weeks calculator-bonus" aria-live="off">580</output><span>USDT</span></div></div>
+          <div class="calculator-composition" aria-hidden="true"><span data-calc-segment="review"></span><span data-calc-segment="live"></span><span data-calc-segment="weekly"></span><span data-calc-segment="monthly"></span></div>
           <dl class="calculator-breakdown">
-            <div><dt data-calc-copy="review"></dt><dd data-calc-amount="review"></dd></div>
-            <div><dt data-calc-copy="live"></dt><dd data-calc-amount="live"></dd></div>
-            <div><dt data-calc-copy="weekly"></dt><dd data-calc-amount="weekly"></dd></div>
-            <div><dt data-calc-copy="monthly"></dt><dd data-calc-amount="monthly"></dd></div>
+            <div data-calc-row="review"><dt data-calc-copy="review"></dt><dd data-calc-amount="review"></dd></div>
+            <div data-calc-row="live"><dt data-calc-copy="live"></dt><dd data-calc-amount="live"></dd></div>
+            <div data-calc-row="weekly"><dt data-calc-copy="weekly"></dt><dd data-calc-amount="weekly"></dd></div>
+            <div data-calc-row="monthly"><dt data-calc-copy="monthly"></dt><dd data-calc-amount="monthly"></dd></div>
           </dl>
           <a href="#contact" class="button calculator-cta"><span data-calc-copy="cta"></span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12m-5-5 5 5-5 5"></path></svg></a>
         </div>
@@ -132,14 +138,40 @@
   const bonusInput = mount.querySelector('#calculator-bonus');
   const totalOutput = mount.querySelector('[data-calc-total]');
   const amountDisplay = mount.querySelector('.calculator-amount');
+  const section = mount.querySelector('.partnership-calculator');
+  const bonusLabel = mount.querySelector('.calculator-bonus');
+  const composition = mount.querySelector('.calculator-composition');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const activeAnimations = new Map();
+  let inView = !('IntersectionObserver' in window);
+  let previousAmounts = null;
+  let previousWeeks = state.weeks;
+  let previousBonus = state.bonus;
   let totalFrame = 0;
   let displayedTotal = total();
   let targetTotal = displayedTotal;
+  const canAnimate = () => !reducedMotion.matches && !document.hidden && inView;
+
+  function animateElement(node, frames, options = {}) {
+    if (!canAnimate() || typeof node?.animate !== 'function') return;
+    activeAnimations.get(node)?.cancel();
+    const animation = node.animate(frames, { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards', ...options });
+    activeAnimations.set(node, animation);
+    const release = () => { if (activeAnimations.get(node) === animation) activeAnimations.delete(node); };
+    animation.finished.then(release, release);
+  }
+
+  function syncMotion() {
+    section.dataset.calcMotion = canAnimate() ? 'active' : 'paused';
+    if (canAnimate()) return;
+    activeAnimations.forEach(animation => animation.cancel());
+    activeAnimations.clear();
+    renderTotal();
+  }
 
   function renderTotal(animate = false) {
     const nextTotal = total();
-    if (!animate || reducedMotion.matches || document.hidden) {
+    if (!animate || !canAnimate()) {
       cancelAnimationFrame(totalFrame);
       totalFrame = 0;
       targetTotal = displayedTotal = nextTotal;
@@ -154,8 +186,12 @@
     const startedAt = performance.now();
     targetTotal = nextTotal;
     amountDisplay.classList.add('is-updating');
+    animateElement(totalOutput, [
+      { transform: `translateY(${nextTotal > startTotal ? 7 : -7}px)`, opacity: .65 },
+      { transform: 'translateY(0)', opacity: 1 }
+    ], { duration: 480 });
     const step = now => {
-      const progress = Math.min((now - startedAt) / 200, 1);
+      const progress = Math.min((now - startedAt) / 520, 1);
       const eased = 1 - (1 - progress) ** 3;
       displayedTotal = Math.round(startTotal + (nextTotal - startTotal) * eased);
       totalOutput.textContent = number(displayedTotal);
@@ -169,9 +205,13 @@
     totalFrame = requestAnimationFrame(step);
   }
 
-  reducedMotion.addEventListener('change', () => renderTotal());
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) renderTotal();
+  reducedMotion.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
+  window.addEventListener('pagehide', () => { inView = false; syncMotion(); });
+  window.addEventListener('pageshow', () => {
+    const bounds = section.getBoundingClientRect();
+    inView = bounds.bottom > 0 && bounds.top < window.innerHeight;
+    syncMotion();
   });
   const announce = () => {
     mount.querySelector('.calculator-announcement').textContent = t('announcement', { total: number(total()) });
@@ -186,12 +226,43 @@
     weeksInput.setAttribute('aria-valuetext', t('weekValue', { weeks: state.weeks }));
     bonusInput.disabled = state.weeks !== 4;
     bonusInput.checked = state.weeks === 4 && state.bonus;
-    mount.querySelector('.calculator-bonus').classList.toggle('is-disabled', bonusInput.disabled);
+    bonusLabel.classList.toggle('is-disabled', bonusInput.disabled);
+    bonusLabel.classList.toggle('is-selected', bonusInput.checked);
+    mount.querySelector('.calculator-weeks').style.setProperty('--week-progress', String((state.weeks - 1) / 3));
+    mount.querySelectorAll('[data-calc-week]').forEach(node => {
+      const week = Number(node.dataset.calcWeek);
+      node.classList.toggle('is-complete', week <= state.weeks);
+      node.classList.toggle('is-current', week === state.weeks);
+      if (animateTotal && week > previousWeeks && week <= state.weeks) {
+        animateElement(node, [{ transform: 'translateY(4px)', opacity: .4 }, { transform: 'translateY(0)', opacity: 1 }], { delay: (week - previousWeeks - 1) * 45 });
+      }
+    });
     renderTotal(animateTotal);
     const breakdown = amounts();
+    let rowDelay = 0;
     mount.querySelectorAll('[data-calc-amount]').forEach(node => {
-      node.textContent = `${number(breakdown[node.dataset.calcAmount])} USDT`;
+      const key = node.dataset.calcAmount;
+      node.textContent = `${number(breakdown[key])} USDT`;
+      if (animateTotal && previousAmounts && breakdown[key] !== previousAmounts[key]) {
+        animateElement(node, [{ transform: 'translateY(6px)', opacity: .35 }, { transform: 'translateY(0)', opacity: 1 }], { delay: rowDelay });
+        rowDelay += 45;
+      }
     });
+    mount.querySelectorAll('[data-calc-segment]').forEach(node => {
+      node.style.flexGrow = String(breakdown[node.dataset.calcSegment]);
+    });
+    mount.querySelectorAll('[data-calc-row]').forEach(node => {
+      node.classList.toggle('is-zero', breakdown[node.dataset.calcRow] === 0);
+    });
+    if (animateTotal && previousAmounts && total() !== Object.values(previousAmounts).reduce((sum, value) => sum + value, 0)) {
+      animateElement(composition, [{ opacity: .55, transform: 'scaleY(.7)' }, { opacity: 1, transform: 'scaleY(1)' }]);
+    }
+    if (animateTotal && bonusInput.checked && !previousBonus) {
+      animateElement(mount.querySelector('.calculator-bonus-check'), [{ transform: 'scale(.8)' }, { transform: 'scale(1.16)', offset: .45 }, { transform: 'scale(1)' }], { duration: 440 });
+    }
+    previousAmounts = breakdown;
+    previousWeeks = state.weeks;
+    previousBonus = bonusInput.checked;
   }
   function readAccounts(commit = false) {
     if (!commit && accountsInput.value === '') return;
@@ -205,6 +276,7 @@
     button.addEventListener('click', () => {
       accountsInput.value = String(state.accounts + Number(button.dataset.calcStep));
       readAccounts();
+      animateElement(accountsInput, [{ transform: `translateY(${Number(button.dataset.calcStep) > 0 ? 5 : -5}px)`, opacity: .5 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 280 });
       announce();
     });
   });
@@ -242,4 +314,29 @@
     mount.querySelector('.calculator-announcement').textContent = '';
   });
   render();
+  syncMotion();
+  if ('IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver(entries => {
+      inView = entries[0].isIntersecting;
+      syncMotion();
+    });
+    visibility.observe(section);
+
+    // Reveal only the pieces actually entering the viewport, including the stacked mobile result.
+    const entrance = new IntersectionObserver(entries => {
+      let delay = 0;
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entrance.unobserve(entry.target);
+        const isComposition = entry.target === composition;
+        animateElement(entry.target, [{ opacity: 0, transform: isComposition ? 'scaleX(0)' : 'translateY(18px)' }, { opacity: 1, transform: isComposition ? 'scaleX(1)' : 'translateY(0)' }], { duration: 650, delay });
+        if (entry.target.classList.contains('calculator-total') && canAnimate()) {
+          displayedTotal = targetTotal = 0;
+          renderTotal(true);
+        }
+        delay += 45;
+      });
+    }, { threshold: .15 });
+    mount.querySelectorAll('.calculator-heading > *, .calculator-field, .calculator-bonus, .calculator-result-label, .calculator-total, .calculator-composition, .calculator-breakdown > div, .calculator-cta > span, .calculator-note').forEach(node => entrance.observe(node));
+  }
 })();
