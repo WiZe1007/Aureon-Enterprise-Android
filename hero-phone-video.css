@@ -1,0 +1,66 @@
+/* The animation shares the original illustration's exact responsive placement. */
+.hero-phone-video {
+  opacity: 0;
+  aspect-ratio: 1407 / 1118;
+  transition: opacity .2s ease;
+  filter: url('#hero-motion-dark-tone');
+  animation: none;
+}
+:root .company-visual .hero-phone-video {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(#000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(#000 0%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+[data-hero-poster] { transition: opacity .2s ease; }
+.hero-video-ready [data-hero-poster] { opacity: 0; animation: none; }
+.hero-video-ready .hero-phone-video { opacity: 1; }
+.hero-video-tones { position: absolute; pointer-events: none; }
+/* Remove the black studio backdrop while keeping the phone's dark body solid.
+   The fixed phone pose makes a conservative interior matte possible. */
+:root[data-theme='light'] .hero-phone-video {
+  mix-blend-mode: normal;
+  filter: url('#hero-motion-light-tone');
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), radial-gradient(ellipse 120% 65% at 50% 35%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), radial-gradient(ellipse 120% 65% at 50% 35%, #000 78%, transparent 100%);
+}
+.hero-motion-toggle {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease;
+}
+.hero-motion-toggle[hidden] { display: none; }
+.hero-motion-toggle:hover { color: var(--lime); border-color: var(--lime); }
+.hero-motion-toggle:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+.hero-motion-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-toggle-pause { display: none; }
+[data-hero-state='playing'] .hero-toggle-play,
+[data-hero-state='loading'] .hero-toggle-play { display: none; }
+[data-hero-state='playing'] .hero-toggle-pause,
+[data-hero-state='loading'] .hero-toggle-pause { display: block; }
+@media (max-width: 900px) {
+  .hero-motion-toggle { right: 6px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-phone-video, [data-hero-poster], .hero-motion-toggle { transition: none; }
+}

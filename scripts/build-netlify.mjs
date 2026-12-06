@@ -14,7 +14,7 @@ if (!['https:', 'http:'].includes(deploymentUrl.protocol) || deploymentUrl.usern
 const deploymentOrigin = deploymentUrl.origin;
 
 // Keep this explicit public-file list aligned with build-sites.mjs, except for
-// the film MP4s: Netlify serves them as public CDN assets for both sites. Never
+// the video MP4s: Netlify serves them as public CDN assets for both sites. Never
 // copy the repository root: it also contains private runtime data and server code.
 const files = [
   'index.html',
@@ -35,9 +35,15 @@ const files = [
   'offer-calculator.css',
   'brand-film.css',
   'brand-film.js',
+  'hero-phone-video.js',
+  'hero-phone-video.css',
+  'hero-android-motion-poster.jpg',
+  'hero-android-motion-poster-light.jpg',
   'aureon-brand-film-poster.jpg',
   'aureon-brand-film.mp4',
   'aureon-brand-film-mobile.mp4',
+  'hero-android-motion.mp4',
+  'hero-android-motion-mobile.mp4',
   'hero-android-render.png',
   'hero-android-render-light.png',
   'android-offer-logo.png',

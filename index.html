@@ -66,6 +66,7 @@
     <link rel="stylesheet" href="offer-calculator.css?v=20261203-site-review">
     <link rel="stylesheet" href="light-theme.css?v=20261203-site-review">
     <link rel="stylesheet" href="brand-film.css?v=20261206-seamless-film">
+    <link rel="stylesheet" href="hero-phone-video.css?v=20261206-hero-motion">
   </head>
   <body>
     <div id="scroll-progress" aria-hidden="true"></div>
@@ -160,18 +161,51 @@
             </div>
           </div>
 
-          <div class="company-visual reveal" aria-hidden="true">
+          <div class="company-visual reveal" data-hero-motion>
             <img
               class="hero-phone-render"
-              src="hero-android-render.png?v=20260712"
-              data-theme-dark-src="hero-android-render.png?v=20260712"
-              data-theme-light-src="hero-android-render-light.png?v=20261201-light"
+              data-hero-poster
+              src="hero-android-motion-poster.jpg"
+              data-theme-dark-src="hero-android-motion-poster.jpg"
+              data-theme-light-src="hero-android-motion-poster-light.jpg"
               width="1407"
               height="1118"
               alt=""
               decoding="async"
               fetchpriority="high"
             >
+            <video
+              class="hero-phone-render hero-phone-video"
+              data-hero-video
+              data-src="hero-android-motion.mp4"
+              data-mobile-src="hero-android-motion-mobile.mp4"
+              width="1407"
+              height="1118"
+              preload="none"
+              muted
+              loop
+              playsinline
+              aria-hidden="true"
+              tabindex="-1"
+            ></video>
+            <svg class="hero-video-tones" width="0" height="0" aria-hidden="true" focusable="false">
+              <defs>
+                <filter id="hero-motion-dark-tone" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  6 6 6 0 -.1"></feColorMatrix>
+                </filter>
+                <filter id="hero-motion-light-tone" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                  <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  6 6 6 0 -.1" result="keyed"></feColorMatrix>
+                  <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Cpath d='M483 50Q500 35 575 48L927 118Q980 132 955 229L645 1030H-8L373 230Q420 100 483 50Z' fill='white'/%3E%3C/svg%3E" preserveAspectRatio="none" result="phone-body"></feImage>
+                  <feComposite in="SourceGraphic" in2="phone-body" operator="in" result="solid-body"></feComposite>
+                  <feComposite in="solid-body" in2="keyed" operator="over"></feComposite>
+                </filter>
+              </defs>
+            </svg>
+            <button class="hero-motion-toggle" type="button" data-hero-toggle aria-label="Pause animation" hidden>
+              <svg class="hero-toggle-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"></path></svg>
+              <svg class="hero-toggle-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>
+              <span class="sr-only" data-hero-toggle-label>Pause animation</span>
+            </button>
           </div>
         </div>
       </section>
@@ -634,5 +668,6 @@
     <script src="orbital-interaction.js?v=20261203-site-review" defer></script>
     <script src="theme.js?v=20261203-site-review" defer></script>
     <script src="brand-film.js?v=20261206-brand-film" defer></script>
+    <script src="hero-phone-video.js?v=20261206-hero-motion" defer></script>
   </body>
 </html>
