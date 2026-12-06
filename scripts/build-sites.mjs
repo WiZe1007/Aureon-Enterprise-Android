@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const deploymentOrigin = process.env.AUREON_SITE_ORIGIN || "https://aureon-android.nemofresh.chatgpt.site";
+// Our Netlify CDN serves the MP4s with byte-range support. Keep video bytes out
+// of the embedded Worker asset map to avoid inflating its base64 bundle.
+const brandFilmCdn = "https://aureon-enterprise-android-wize1007.netlify.app";
 const files = [
   "index.html",
   "privacy-policy.html",
@@ -21,6 +24,9 @@ const files = [
   "enhancements.js",
   "offer-calculator.js",
   "offer-calculator.css",
+  "brand-film.css",
+  "brand-film.js",
+  "aureon-brand-film-poster.jpg",
   "hero-android-render.png",
   "hero-android-render-light.png",
   "android-offer-logo.png",
@@ -44,6 +50,7 @@ const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".svg": "image/svg+xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8"
@@ -56,7 +63,11 @@ for (const file of files) {
   const extension = extname(file);
   const contents = await readFile(new URL(file, root));
   if ([".html", ".xml", ".txt"].includes(extension)) {
-    const adjusted = contents.toString("utf8").replaceAll("https://aureonenterprises.com", deploymentOrigin);
+    let adjusted = contents.toString("utf8").replaceAll("https://aureonenterprises.com", deploymentOrigin);
+    if (file === "index.html") adjusted = adjusted.replace(
+      /(\s(?:src|data-src|data-mobile-src)\s*=\s*)(["'])(aureon-brand-film(?:-mobile)?\.mp4)\2/g,
+      (_, prefix, quote, filename) => `${prefix}${quote}${brandFilmCdn}/${filename}${quote}`
+    );
     routes[`/${file}`] = { body: adjusted, encoding: "text", type: contentTypes[extension] };
     continue;
   }
