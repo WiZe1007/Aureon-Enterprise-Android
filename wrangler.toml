@@ -1,0 +1,7 @@
+name = "aureon-enterprise-wize1007"
+pages_build_output_dir = ".cloudflare-publish"
+compatibility_date = "2026-12-06"
+
+# Pages Free frontend only. The existing Sites backend keeps its database and
+# private attachments. AUREON_PROXY_SECRET is a server-side Pages secret; never
+# put its value here or prefix it with VITE_. No paid services are provisioned.

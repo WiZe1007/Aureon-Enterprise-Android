@@ -1,6 +1,11 @@
 dist/
 .netlify-publish/
 .netlify/
+.cloudflare-publish/
+.cloudflare-build-*/
+.wrangler/
+.dev.vars
+.dev.vars.*
 *.tar.gz
 .qa-*.png
 

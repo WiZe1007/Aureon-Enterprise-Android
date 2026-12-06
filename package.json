@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-sites.mjs",
-    "build:netlify": "node scripts/build-netlify.mjs"
+    "build:netlify": "node scripts/build-netlify.mjs",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs"
   }
 }
