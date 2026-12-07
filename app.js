@@ -1104,6 +1104,22 @@ function setupContactForm() {
   let feedbackKey = "";
   let feedbackState = "";
   const errors = new Map();
+  let draftGuardActive = false;
+  const preventDraftLoss = (event) => {
+    event.preventDefault();
+    event.returnValue = '';
+  };
+  const syncDraftGuard = () => {
+    const hasDraft = ['name', 'contact', 'service', 'message', 'consent'].some(name => {
+      const control = form.elements.namedItem(name);
+      return control?.type === 'checkbox' ? control.checked : Boolean(control?.value?.trim());
+    });
+    if (hasDraft === draftGuardActive) return;
+    draftGuardActive = hasDraft;
+    // Attach only while an enquiry is being composed, so empty forms do not
+    // interrupt navigation or unnecessarily prevent the browser's back cache.
+    window[hasDraft ? 'addEventListener' : 'removeEventListener']('beforeunload', preventDraftLoss);
+  };
 
   let feedback = form.querySelector('[data-form-feedback], .form-feedback');
   if (!feedback) {
@@ -1167,8 +1183,12 @@ function setupContactForm() {
       if (errors.has(name)) validateField(name);
       if (!busy && feedbackKey === 'invalid' && errors.size === 0) setFeedback();
       if (!busy && feedbackKey === 'success') setFeedback();
+      syncDraftGuard();
     });
   });
+  form.addEventListener('reset', () => queueMicrotask(syncDraftGuard));
+  window.addEventListener('pageshow', syncDraftGuard);
+  syncDraftGuard();
 
   document.addEventListener('aureon:languagechange', () => {
     updateSubmitLabel();

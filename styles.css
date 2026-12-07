@@ -692,17 +692,20 @@ svg {
   padding-bottom: 72px;
 }
 
-.legal-hero .kicker { grid-column: 1 / -1; align-self: start; }
+.legal-hero > * { min-width: 0; }
+.legal-hero .kicker { grid-column: 1 / -1; align-self: start; overflow-wrap: anywhere; }
 
 .legal-hero h1 {
   margin: 0;
-  max-width: 900px;
+  max-width: 100%;
   font-family: var(--display);
   font-size: clamp(80px, 10vw, 144px);
   font-weight: 800;
   line-height: .95;
   letter-spacing: -.055em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .legal-hero-meta {
@@ -784,7 +787,9 @@ svg {
 .legal-toc a:hover,
 .legal-toc a:focus-visible { color: var(--text); transform: translateX(4px); }
 
-.legal-content { max-width: 970px; }
+.legal-layout > * { min-width: 0; }
+.legal-content { max-width: 970px; overflow-wrap: anywhere; }
+.legal-section :is(h2, h3) { overflow-wrap: anywhere; hyphens: auto; }
 
 .legal-section {
   position: relative;
@@ -909,9 +914,9 @@ svg {
 .legal-footer-links a:hover { color: var(--lime); }
 
 @media (max-width: 900px) {
-  .legal-hero { grid-template-columns: 1fr; min-height: 0; padding-top: 38px; }
+  .legal-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 38px; }
   .legal-hero-meta { margin-top: 54px; padding-left: 28px; }
-  .legal-layout { grid-template-columns: 1fr; gap: 64px; }
+  .legal-layout { grid-template-columns: minmax(0, 1fr); gap: 64px; }
   .legal-toc { position: static; }
   .legal-toc nav { grid-template-columns: 1fr 1fr; }
 }
@@ -924,6 +929,7 @@ svg {
   .legal-hero { padding-top: 48px; padding-bottom: 52px; }
   .legal-hero h1 { font-size: clamp(76px, 26vw, 112px); line-height: .98; }
   html[lang="es"] .legal-hero h1 { font-size: clamp(56px, 22vw, 108px); }
+  :root:is(:lang(ru), :lang(uk)) .legal-hero h1 { font-size: clamp(40px, 12vw, 76px); line-height: 1.04; letter-spacing: -.025em; }
   .legal-hero-meta { margin-top: 42px; padding-left: 20px; }
   .legal-hero-meta p { margin-bottom: 24px; font-size: 14px; }
   .legal-layout { padding-top: 52px; padding-bottom: 80px; }
@@ -935,6 +941,7 @@ svg {
   .legal-number,
   .legal-section + .legal-section .legal-number { position: static; margin-bottom: 12px; }
   .legal-section h2 { margin-bottom: 26px; font-size: clamp(44px, 15vw, 64px); }
+  :root:is(:lang(ru), :lang(uk)) .legal-section h2 { font-size: clamp(30px, 9.6vw, 44px); }
   .legal-section h3 { font-size: 22px; }
   .legal-section p,
   .legal-section li { font-size: 14px; line-height: 1.75; }

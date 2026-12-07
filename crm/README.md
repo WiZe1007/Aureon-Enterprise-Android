@@ -4,31 +4,42 @@ A separate React workspace served at `/crm/`, with a Node.js HTTP API and persis
 
 ## Hosted deployment
 
-For the GitHub-backed Netlify frontend and its persistent API connection, see
-[`DEPLOYMENT.md`](../DEPLOYMENT.md). The Sites backend below remains the data
-service; the Netlify build is separate from the Worker build.
+Production runs in the owner's Cloudflare account. The website and CRM share one
+origin:
 
-The published website and CRM share one origin:
+- Website: https://aureon-enterprise-wize1007.pages.dev/
+- CRM: https://aureon-enterprise-wize1007.pages.dev/crm/
 
-- Website: https://aureon-android.nemofresh.chatgpt.site/
-- CRM: https://aureon-android.nemofresh.chatgpt.site/crm/
+See [`CLOUDFLARE.md`](../CLOUDFLARE.md) for current resources, deployment, private
+backups and restore instructions. GitHub Actions publishes pushes to `main` after
+the regression suite and public-artifact build pass, then verifies the live
+website, CRM assets, private gateway and video playback.
 
-The hosted backend is `server/worker-entry.mjs` with managed D1 (`DB`) and private R2 (`BUCKET`). It does not use the local SQLite database or demo seed. Source `.openai/hosting.json` retains the existing Sites project. `node scripts/build-sites.mjs` from the repository root builds both products into one Worker; Node 24 and installed `crm/` dependencies are required.
+Cloudflare Pages serves the public allowlist and signs requests to
+`cloudflare/api-worker.mjs`. The owner-controlled API Worker uses D1 (`DB`) and
+private R2 attachments (`BUCKET`). Runtime secrets remain in Cloudflare; GitHub
+Actions receives only a dedicated deployment token and account ID through
+repository Secrets. No local SQLite database, demo seed, private export, uploaded
+file or operator setup credential enters the public artifact.
 
-D1 schema migrations live in the root `drizzle/` directory and are applied by Sites before the Worker is uploaded. Keep applied SQL and migration metadata unchanged; append subsequent migrations. All database writes share an optimistic revision guard and atomic D1 batch; colliding requests retry validation. R2 objects are private. Pending object cleanup is recorded durably and retried after storage failures.
+The initial migration preserved users, password hashes and business records.
+Routine code releases do not import a database or seed demo records. D1 writes
+retain the optimistic revision guard and atomic batches; colliding requests retry
+validation. R2 attachments stay private and pending storage cleanup is retried.
+Future schema changes require an explicit, tested D1 migration; do not assume a
+code deployment runs the historical Sites migration service.
 
-Hosted environment keys, configured through Sites (never committed):
+The previous Netlify and Sites addresses redirect to Cloudflare. Netlify automatic
+builds are stopped; the old Sites API is retired and its source data is frozen.
+Do not republish a legacy full-site build or re-enable the old data writer.
+Production client registration remains available. The migrated team account uses
+its existing credentials; the public first-team bootstrap is not exposed by the
+Cloudflare API.
 
-- `AUREON_PUBLIC_ORIGIN`: exact public HTTPS origin.
-- `AUREON_TEAM_SETUP_EMAIL`: allowed first team account address (secret).
-- `AUREON_TEAM_SETUP_TOKEN`: random, single-use setup credential (secret).
-- `AUREON_TEAM_SETUP_EXPIRES`: ISO invitation expiry (secret).
-
-First team setup uses `/crm/#setup=<credential>`; the browser removes the credential from its URL and keeps it only in memory. The setup endpoint validates origin, token, expiry and email, creates the first team account once, and signs it in. Clients register normally. The local private setup handoff is under ignored `crm/data/`; it is excluded from deployment. No administrator password is preassigned or stored in source.
-
-The CLI backup/reset commands below apply to the local Node/SQLite installation, not the hosted D1 database. Hosted database administration and exports must use the hosting platform; R2 files are independent of a database export. The deployment test suite uses disposable data and never copies local demo data into production.
-
-Current hosting terms: Sites hosting is free through January 31, 2027. From February 1, usage is planned to consume the allowance included in the owner's ChatGPT plan; overages may be billed. This is not a promise of unlimited free hosting. See https://learn.chatgpt.com/docs/sites/usage-and-cost .
+The CLI backup/reset commands below apply to a local Node/SQLite installation.
+They do not administer the hosted D1 database. Hosted database exports and private
+R2 snapshots are separate; see `CLOUDFLARE.md`. Tests use disposable data and never
+copy local sample accounts into production.
 
 ## Working features
 
@@ -42,6 +53,7 @@ Current hosting terms: Sites hosting is free through January 31, 2027. From Febr
 - Shared notes and private review attachments: PDF, PNG, JPEG or WebP; up to 5 MiB each and 20 per console.
 - Payment agreements and ledger entries in USDT TRC20 or USD through PayPal, recipient snapshots, due dates, references and recorded paid dates.
 - Persistent personal notifications and read state, activity history, automatic refresh and conflict detection when editing stale records.
+- Sign-in changes synchronize across browser tabs: account changes clear cached drawers, editors and filters, refresh roles and CSRF, and ignore responses from the previous session.
 - Profile and payout preferences, password changes, active session management, operator account recovery and consistent database backups.
 
 The workspace records account and publication decisions entered by the Aureon team. Google Play synchronization, outgoing email delivery and actual payment execution are external integrations and are not enabled by this repository. It never asks clients for Google passwords or recovery codes.

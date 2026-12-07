@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { api } from './api.js';
 import { Icon } from './icons.jsx';
-import { activityLabel, dateToday, formatDate, money, statusLabel, statusTone } from './utils.js';
+import { activityLabel, dateToday, formatDate, money, statusLabel, statusTone, updateConsoleTabInAddress } from './utils.js';
 import { EditSubmissionForm, Field, ModalFrame } from './RecordForms.jsx';
 import { useI18n } from './i18n.jsx';
 import { Select } from './Select.jsx';
@@ -268,6 +268,7 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
   const drafts = useRef(new Set());
   const pollingLocked = useRef(true);
   const addAppButton = useRef(null);
+  const tabStrip = useRef(null);
   currentId.current = recordId;
   const isTeam = user.role === 'team';
   const onDraftChange = useCallback((key, active) => {
@@ -292,6 +293,24 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
   }, [recordId, initialTab]);
 
   const detailReady = Boolean(data);
+  useEffect(() => {
+    const strip = tabStrip.current;
+    if (!detailReady || !strip) return;
+    const revealSelectedTab = () => {
+      const selected = strip.querySelector('[aria-selected="true"]');
+      if (!selected) return;
+      const container = strip.getBoundingClientRect();
+      const target = selected.getBoundingClientRect();
+      // Move only the horizontal strip. scrollIntoView would also jump away
+      // from a note or form the user is reading farther down the drawer.
+      if (target.left < container.left) strip.scrollLeft -= container.left - target.left;
+      else if (target.right > container.right) strip.scrollLeft += target.right - container.right;
+    };
+    const frame = requestAnimationFrame(revealSelectedTab);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(revealSelectedTab) : null;
+    observer?.observe(strip);
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); };
+  }, [detailReady, tab, t]);
   useEffect(() => {
     if (!detailReady || !canRefresh) return;
     const controller = new AbortController();
@@ -351,7 +370,10 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
     onSaved?.(result);
     refresh();
   };
-  const selectTab = next => { setVisitedTabs(current => new Set([...current, next])); setTab(next); };
+  const selectTab = next => {
+    setVisitedTabs(current => new Set([...current, next])); setTab(next);
+    updateConsoleTabInAddress(recordId, next);
+  };
   const finishAddingApp = () => { setAddingApp(false); requestAnimationFrame(() => focusVisible(addAppButton.current)); };
   const handleTabKeys = event => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
@@ -376,7 +398,7 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
         </div>
         {syncError ? <p className="detail-sync-error" role="status">{t('Could not refresh this console. Your open changes are safe.')}</p> : null}
         {archived ? <p className="detail-archive-notice"><Icon name="layers" />{t('This console is archived. Existing records and files remain available. Existing payment records can still be updated.')}</p> : null}
-        <div className="tab-list" role="tablist" aria-label={t('Console detail sections')}>{tabs.map(([name, label]) => <button type="button" className={`tab${tab === name ? ' active' : ''}`} key={name} id={`${tabId}-${name}`} role="tab" aria-selected={tab === name} aria-controls={`${tabId}-${name}-panel`} tabIndex={tab === name ? 0 : -1} data-detail-tab={name} disabled={busy} onClick={() => selectTab(name)} onKeyDown={handleTabKeys}>{t(label)}{name === 'applications' ? ` (${data.applications.length})` : name === 'payments' ? ` (${data.payments.length})` : name === 'attachments' ? ` (${data.attachments.length})` : ''}</button>)}</div>
+        <div className="tab-list" ref={tabStrip} role="tablist" aria-label={t('Console detail sections')}>{tabs.map(([name, label]) => <button type="button" className={`tab${tab === name ? ' active' : ''}`} key={name} id={`${tabId}-${name}`} role="tab" aria-selected={tab === name} aria-controls={`${tabId}-${name}-panel`} tabIndex={tab === name ? 0 : -1} data-detail-tab={name} disabled={busy} onClick={() => selectTab(name)} onKeyDown={handleTabKeys}>{t(label)}{name === 'applications' ? ` (${data.applications.length})` : name === 'payments' ? ` (${data.payments.length})` : name === 'attachments' ? ` (${data.attachments.length})` : ''}</button>)}</div>
         {tabs.filter(([name]) => visitedTabs.has(name)).map(([panel]) => <div key={panel} id={`${tabId}-${panel}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${panel}`} tabIndex={0} hidden={tab !== panel} inert={tab !== panel || undefined}>
           {panel === 'overview' ? <>
             <section className="detail-section"><h3>{t('Account information')}</h3><dl className="detail-grid"><Datum label={t('Client')}>{data.client?.name}</Datum><Datum label={t('Account email')}>{record.accountEmail}</Datum><Datum label={t('Google Play developer ID')}>{record.googlePlayId}</Datum><Datum label={t('Country')}>{record.country}</Datum><Datum label={t('Account type')}>{t(record.accountType === 'organization' ? 'Organization' : 'Personal')}</Datum><Datum label={t('Creation date')}>{formatDate(record.createdDate)}</Datum><Datum label={t('Cooperation model')}>{t(record.dealType === 'purchase' ? 'Purchase' : 'Rental')}</Datum><Datum label={t('Submitted')}>{formatDate(record.submittedAt)}</Datum><Datum label={t('Reviewed')}>{formatDate(record.reviewedAt)}</Datum></dl>{safeUrl(record.consoleUrl) ? <a className="btn btn-secondary" href={safeUrl(record.consoleUrl)} target="_blank" rel="noopener noreferrer">{t('Open Google Play Console')}<Icon name="arrow-right" /></a> : null}</section>

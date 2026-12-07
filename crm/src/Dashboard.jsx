@@ -148,8 +148,8 @@ export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigat
     </section>
     {(reviewCount > 0 || overdue.length > 0) && <div className="attention-strip" role="status">
       <Icon name="clock" size={19} /><span>{t('Needs attention')}</span>
-      {reviewCount > 0 && <button onClick={() => onNavigate('consoles', 'account_review')}>{t('{count} accounts in review', { count: reviewCount })}<Icon name="arrow-right" size={14} /></button>}
-      {overdue.length > 0 && <button onClick={() => onNavigate('payments', 'overdue')}>{t('{count} overdue payments', { count: overdue.length })}<Icon name="arrow-right" size={14} /></button>}
+      {reviewCount > 0 && <button onClick={() => onNavigate('consoles', 'account_review')}>{t(reviewCount === 1 ? '{count} account in review' : '{count} accounts in review', { count: reviewCount })}<Icon name="arrow-right" size={14} /></button>}
+      {overdue.length > 0 && <button onClick={() => onNavigate('payments', 'overdue')}>{t(overdue.length === 1 ? '{count} overdue payment' : '{count} overdue payments', { count: overdue.length })}<Icon name="arrow-right" size={14} /></button>}
     </div>}
     <ConsoleTable data={data} query={query} onClearQuery={onClearQuery} onOpen={onOpen} compact onViewAll={() => onNavigate('consoles')} />
     <div className="overview-bottom">

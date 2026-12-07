@@ -10,6 +10,18 @@ export const money = (value, currency = 'USD') => {
 export const initials = name => (name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(n=>n[0]).join('').toUpperCase();
 export const dateToday = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Kyiv'});
 export const consoleStatus = (record, applications=[]) => record.status==='account_approved' ? (applications.find(a=>a.consoleId===record.id)?.status || record.status) : record.status;
+export function updateConsoleTabInAddress(recordId, tab, browserWindow = window) {
+  const url = new URL(browserWindow.location.href);
+  const hash = url.hash.slice(1);
+  const queryStart = hash.indexOf('?');
+  if (queryStart < 0) return;
+  const parameters = new URLSearchParams(hash.slice(queryStart + 1));
+  // Ignore an old drawer if navigation has already moved to another record.
+  if (parameters.get('console') !== recordId || parameters.get('tab') === tab) return;
+  parameters.set('tab', tab);
+  url.hash = `${hash.slice(0, queryStart)}?${parameters}`;
+  browserWindow.history.replaceState(browserWindow.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+}
 export function serializeCsv(columns, rows) {
   const cell = value => {
     let text = String(value ?? '');

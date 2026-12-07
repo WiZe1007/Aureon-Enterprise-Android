@@ -159,7 +159,8 @@ export function SubmitConsoleForm({ user, clients = [], record = null, onClose, 
     form.change(name, value);
     if (value.trim()) form.setErrors(current => {
       const next = { ...current };
-      for (const key of ['googlePlayId', 'consoleUrl']) if (next[key] === 'Enter a Google Play developer ID or console URL.') delete next[key];
+      const identifierErrors = ['Enter a Google Play developer ID or console URL.', 'Enter a Google Play developer ID or a console URL for a specific developer account.'];
+      for (const key of ['googlePlayId', 'consoleUrl']) if (identifierErrors.includes(next[key])) delete next[key];
       return next;
     });
   };

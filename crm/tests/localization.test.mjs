@@ -46,6 +46,24 @@ test('every CRM dictionary has complete Spanish copy and preserves interpolation
   }
 });
 
+test('gateway, storage and console-identifier errors are localized in every CRM language', () => {
+  const messages = [
+    'Attachment storage is temporarily unavailable.',
+    'This attachment is temporarily unavailable.',
+    'This field cannot be changed here.',
+    'Storage is not configured. Please contact the Aureon team.',
+    'The request was cancelled.',
+    'The CRM service is temporarily unavailable. Please try again.',
+    'The CRM service took too long to respond. Please try again.',
+    'Could not reach the CRM service. Please try again.',
+    'Enter a Google Play developer ID or a console URL for a specific developer account.'
+  ];
+  for (const language of ['uk', 'ru', 'es']) for (const message of messages) {
+    assert.ok(serverTranslations[language][message]?.trim(), `${language}: ${message}`);
+    assert.notEqual(serverTranslations[language][message], message);
+  }
+});
+
 test('Spanish covers first-team setup, theme controls and recovery messages', async () => {
   const cases = [['TeamSetup.jsx', 'translations'], ['Theme.jsx', 'labels'], ['ErrorBoundary.jsx', 'copy']];
   for (const [file, name] of cases) {

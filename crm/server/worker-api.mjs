@@ -19,8 +19,12 @@ function identityKeys(id, address) {
     const url = new URL(address);
     const path = url.pathname.replace(/\/u\/\d+(?=\/)/, '').replace(/\/+$/, '') || '/';
     const developer = path.match(/\/developers\/([^/]+)/)?.[1];
-    if (developer) keys.add(`id:${decodeDeveloper(developer).toLowerCase()}`);
-    keys.add(`url:${url.hostname.toLowerCase()}${developer ? `/console/developers/${developer.toLowerCase()}` : path}`);
+    if (developer) {
+      keys.add(`id:${decodeDeveloper(developer).toLowerCase()}`);
+      keys.add(`url:${url.hostname.toLowerCase()}/console/developers/${developer.toLowerCase()}`);
+    }
+    // The generic Console landing URL is shared by every Google account. Only
+    // a developer-specific URL can establish duplicate account ownership.
   }
   return keys;
 }
@@ -154,6 +158,7 @@ export function createWorkerApi(options = {}) {
       googlePlayId: 'Enter a Google Play developer ID or console URL.', consoleUrl: 'Enter a Google Play developer ID or console URL.'
     });
     const developer = result.consoleUrl ? new URL(result.consoleUrl).pathname.match(/\/developers\/([^/]+)/)?.[1] : null;
+    if (!result.googlePlayId && !developer) invalid('consoleUrl', 'Enter a Google Play developer ID or a console URL for a specific developer account.');
     if (developer && result.googlePlayId && decodeDeveloper(developer).toLowerCase() !== result.googlePlayId.toLowerCase()) invalid('consoleUrl', 'The console URL and developer ID must identify the same account.');
     return result;
   }

@@ -164,6 +164,24 @@ const teamPassword = 'WorkerTeamPassword!2026';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+lmGQAAAAASUVORK5CYII=', 'base64');
 const imagePayload = { name: 'Evidence.png', mime: 'image/png', dataBase64: png.toString('base64') };
 
+test('Worker generic console URLs do not identify an account or block unrelated developer IDs', async t => {
+  const { client } = await fixture(t);
+  const owner = client(), other = client();
+  await owner.register('generic-owner@example.com');
+  await other.register('generic-other@example.com');
+  const details = { name: 'Developer studio', accountEmail: 'developer@example.com', country: 'Ukraine', consoleUrl: 'https://play.google.com/console/' };
+  const unidentified = await owner.request('/api/consoles', { method: 'POST', body: details });
+  assert.equal(unidentified.status, 422);
+  assert.ok(unidentified.body.error.fields.consoleUrl);
+  const first = await owner.request('/api/consoles', { method: 'POST', body: { ...details, googlePlayId: '710000001' } });
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+  const second = await other.request('/api/consoles', { method: 'POST', body: { ...details, googlePlayId: '710000002' } });
+  assert.equal(second.status, 201, JSON.stringify(second.body));
+  const duplicate = await other.request('/api/consoles', { method: 'POST', body: { ...details, googlePlayId: '', consoleUrl: 'https://play.google.com/console/u/4/developers/710000001/app-list' } });
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.error.code, 'console_identity_exists');
+});
+
 async function fixture(t, { persistent = false, seedTeam = true } = {}) {
   const directory = persistent ? await mkdtemp(join(tmpdir(), 'aureon-worker-test-')) : null;
   const filename = directory ? join(directory, 'worker.sqlite') : ':memory:';

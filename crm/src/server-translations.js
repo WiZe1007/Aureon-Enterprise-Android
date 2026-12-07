@@ -4,6 +4,7 @@ const entries = [
   ['Choose whether to archive or restore the console.', 'Оберіть архівування або відновлення консолі.', 'Выберите архивирование или восстановление консоли.', 'Elige si quieres archivar o restaurar la consola.'],
   ['Each console can have up to 20 attachments.', 'До кожної консолі можна додати до 20 файлів.', 'К каждой консоли можно прикрепить до 20 файлов.', 'Cada consola admite hasta 20 archivos adjuntos.'],
   ['Enter a valid console URL.', 'Вкажіть коректне посилання на консоль.', 'Укажите корректную ссылку на консоль.', 'Introduce una URL de consola válida.'],
+  ['Enter a Google Play developer ID or a console URL for a specific developer account.', 'Вкажіть ID розробника Google Play або посилання на консоль конкретного акаунта розробника.', 'Укажите ID разработчика Google Play или ссылку на консоль конкретного аккаунта разработчика.', 'Introduce un ID de desarrollador de Google Play o la URL de la consola de una cuenta de desarrollador específica.'],
   ['Only the uploader or Aureon team can remove this attachment.', 'Видалити файл може його автор або команда Aureon.', 'Удалить файл может его автор или команда Aureon.', 'Solo quien haya subido el archivo o el equipo de Aureon puede eliminarlo.'],
   ['Password changes are disabled for sample demo accounts.', 'Зміна паролів демонстраційних акаунтів недоступна.', 'Изменение паролей демонстрационных аккаунтов недоступно.', 'No se pueden cambiar las contraseñas de las cuentas de demostración.'],
   ['Resolve active applications before changing this account approval.', 'Спершу завершіть роботу з активними застосунками, щоб змінити рішення щодо акаунта.', 'Сначала завершите работу с активными приложениями, чтобы изменить решение по аккаунту.', 'Resuelve las aplicaciones activas antes de cambiar la aprobación de esta cuenta.'],
@@ -24,19 +25,17 @@ const entries = [
   ['Console restored.', 'Консоль відновлено з архіву.', 'Консоль восстановлена из архива.', 'Consola restaurada.'],
   ['Review material added.', 'Додано матеріал для перевірки.', 'Добавлен материал для проверки.', 'Material de revisión añadido.'],
   ['Review material removed.', 'Матеріал для перевірки видалено.', 'Материал для проверки удалён.', 'Material de revisión eliminado.'],
+  ['Attachment storage is temporarily unavailable.', 'Сховище файлів тимчасово недоступне.', 'Хранилище файлов временно недоступно.', 'El almacenamiento de archivos adjuntos no está disponible temporalmente.'],
+  ['This attachment is temporarily unavailable.', 'Цей файл тимчасово недоступний.', 'Этот файл временно недоступен.', 'Este archivo adjunto no está disponible temporalmente.'],
+  ['This field cannot be changed here.', 'Це поле не можна змінити тут.', 'Это поле нельзя изменить здесь.', 'Este campo no se puede modificar aquí.'],
+  ['Storage is not configured. Please contact the Aureon team.', 'Сховище не налаштовано. Зверніться до команди Aureon.', 'Хранилище не настроено. Обратитесь к команде Aureon.', 'El almacenamiento no está configurado. Contacta con el equipo de Aureon.'],
+  ['The request was cancelled.', 'Запит скасовано.', 'Запрос отменён.', 'La solicitud se ha cancelado.'],
+  ['The CRM service is temporarily unavailable. Please try again.', 'Платформа тимчасово недоступна. Спробуйте ще раз.', 'Платформа временно недоступна. Попробуйте снова.', 'La plataforma no está disponible temporalmente. Inténtalo de nuevo.'],
+  ['The CRM service took too long to respond. Please try again.', 'Час очікування відповіді платформи вичерпано. Спробуйте ще раз.', 'Время ожидания ответа платформы истекло. Попробуйте снова.', 'La plataforma ha tardado demasiado en responder. Inténtalo de nuevo.'],
+  ['Could not reach the CRM service. Please try again.', 'Не вдалося з’єднатися з платформою. Спробуйте ще раз.', 'Не удалось связаться с платформой. Попробуйте снова.', 'No se ha podido conectar con la plataforma. Inténtalo de nuevo.'],
 ];
 export const serverTranslations = {
   uk: Object.fromEntries(entries.map(([key, value]) => [key, value])),
   ru: Object.fromEntries(entries.map(([key, , value]) => [key, value])),
-  es: {
-    ...Object.fromEntries(entries.map(([source, , , es]) => [source, es])),
-    'Attachment storage is temporarily unavailable.': 'El almacenamiento de archivos adjuntos no está disponible temporalmente.',
-    'This attachment is temporarily unavailable.': 'Este archivo adjunto no está disponible temporalmente.',
-    'This field cannot be changed here.': 'Este campo no se puede modificar aquí.',
-    'Storage is not configured. Please contact the Aureon team.': 'El almacenamiento no está configurado. Contacta con el equipo de Aureon.',
-    'The request was cancelled.': 'La solicitud se ha cancelado.',
-    'The CRM service is temporarily unavailable. Please try again.': 'La plataforma no está disponible temporalmente. Inténtalo de nuevo.',
-    'The CRM service took too long to respond. Please try again.': 'La plataforma ha tardado demasiado en responder. Inténtalo de nuevo.',
-    'Could not reach the CRM service. Please try again.': 'No se ha podido conectar con la plataforma. Inténtalo de nuevo.'
-  }
+  es: Object.fromEntries(entries.map(([source, , , es]) => [source, es]))
 };

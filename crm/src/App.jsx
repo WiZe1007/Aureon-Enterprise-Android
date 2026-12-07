@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { api } from './api.js';
+import { api, invalidateSessionRequests } from './api.js';
 import Auth from './Auth.jsx';
 import Dashboard, { ConsoleTable, ActivityList } from './Dashboard.jsx';
 import ConsoleDetail from './ConsoleDetail.jsx';
@@ -8,6 +8,7 @@ import { SubmitConsoleForm, PaymentForm, ProfileForm } from './RecordForms.jsx';
 import { Icon, BrandMark } from './icons.jsx';
 import { useI18n, LanguageSelect } from './i18n.jsx';
 import { ThemeToggle } from './Theme.jsx';
+import { sameSessionIdentity, subscribeSessionChanges } from './session-sync.js';
 import { formatDate, initials, dateToday } from './utils.js';
 import { ApplicationsView, PaymentsView, ClientsView, ClientDetail, CalendarView, NotificationsView } from './workspace-tools.jsx';
 import './workspace-tools.css';
@@ -37,7 +38,9 @@ function readRoute() {
 
 export default function App() {
   const { t } = useI18n();
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
+  const userRef = useRef(null);
+  const setUser = useCallback(next => { userRef.current = next; setUserState(next); }, []);
   const [data, setData] = useState(null);
   const [boot, setBoot] = useState(true);
   const [demo, setDemo] = useState(false);
@@ -53,6 +56,8 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [mobile, setMobile] = useState(false);
   const requestId = useRef(0);
+  const sessionRequestId = useRef(0);
+  const sessionController = useRef(null);
   const lastRefresh = useRef(0);
   const toastTimer = useRef(null);
   const sidebar = useRef(null);
@@ -65,23 +70,54 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(''), 4500);
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
-  useEffect(() => {
-    let alive = true;
-    api('/auth/session').then(session => {
-      if (alive) { setUser(session.user); setDemo(session.demo); }
-    }).catch(error => { if (alive) setLoadError(error.message); }).finally(() => { if (alive) setBoot(false); });
-    return () => { alive = false; };
+  const clearWorkspace = useCallback(() => {
+    invalidateSessionRequests();
+    requestId.current++;
+    setData(null); setRecord(null); setModal(null); setClientDetailId(null);
+    setQuery(''); setClientId(''); setListPreset({view: '', status: 'all'});
+    setMobile(false); setView('overview'); setRefreshing(false); setLoadError('');
+    clearTimeout(toastTimer.current); setToast('');
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#overview`);
   }, []);
+  const checkSession = useCallback(async (resetWorkspace = false) => {
+    const id = ++sessionRequestId.current;
+    sessionController.current?.abort();
+    const controller = new AbortController(); sessionController.current = controller;
+    if (resetWorkspace) { clearWorkspace(); setUser(null); }
+    setBoot(true);
+    try {
+      const session = await api('/auth/session', {signal: controller.signal});
+      if (id === sessionRequestId.current && !controller.signal.aborted) {
+        setUser(session.user || null); setDemo(Boolean(session.demo)); setLoadError('');
+      }
+    } catch (error) {
+      if (id === sessionRequestId.current && !controller.signal.aborted) { setUser(null); setLoadError(error.message); }
+    } finally {
+      if (id === sessionRequestId.current && !controller.signal.aborted) setBoot(false);
+    }
+  }, [clearWorkspace, setUser]);
+  useEffect(() => {
+    checkSession();
+    return () => { sessionRequestId.current++; sessionController.current?.abort(); };
+  }, [checkSession]);
+  useEffect(() => subscribeSessionChanges(() => checkSession(true)), [checkSession]);
 
   const load = useCallback(async () => {
     const id = ++requestId.current;
     lastRefresh.current = Date.now(); setRefreshing(true);
     try {
       const result = await api('/dashboard');
-      if (requestId.current === id) { setData(result); setLoadError(''); }
-    } catch (error) { if (requestId.current === id) setLoadError(error.message); }
+      if (requestId.current === id) {
+        if (!result.user?.id || !result.user?.role) throw new Error('Something went wrong. Please try again.');
+        if (!sameSessionIdentity(userRef.current, result.user)) {
+          await checkSession(true);
+          return;
+        }
+        setUser(result.user); setData(result); setLoadError('');
+      }
+    } catch (error) { if (error.name !== 'AbortError' && requestId.current === id) setLoadError(error.message); }
     finally { if (requestId.current === id) setRefreshing(false); }
-  }, []);
+  }, [checkSession, setUser]);
   const clientAccessSaved = useCallback(async result => {
     if (result?.client) {
       // Invalidate an older dashboard request before merging the confirmed user.
@@ -105,12 +141,13 @@ export default function App() {
   }, [user?.id, load]);
   useEffect(() => {
     const expired = () => {
-      requestId.current++; setUser(null); setData(null); setRecord(null); setModal(null); setClientDetailId(null);
+      sessionRequestId.current++; sessionController.current?.abort();
+      clearWorkspace(); setUser(null); setBoot(false);
       notify(t('Your session expired. Please sign in again.'));
     };
     window.addEventListener('aureon:sessionexpired', expired);
     return () => window.removeEventListener('aureon:sessionexpired', expired);
-  }, [notify, t]);
+  }, [clearWorkspace, setUser, notify, t]);
   useEffect(() => {
     const changed = () => { const route = readRoute(); setView(route.view); setRecord(route.record); setMobile(false); };
     window.addEventListener('hashchange', changed); window.addEventListener('popstate', changed);
@@ -182,9 +219,8 @@ export default function App() {
   }
   async function signOut() {
     try {
-      await api('/auth/logout', { method: 'POST' }); requestId.current++;
-      setUser(null); setData(null); setRecord(null); setModal(null); setClientDetailId(null);
-      setQuery(''); setClientId(''); navigate('overview');
+      await api('/auth/logout', { method: 'POST' });
+      clearWorkspace(); setUser(null);
     } catch (error) { notify(t(error.message)); }
   }
 

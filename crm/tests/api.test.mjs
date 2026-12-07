@@ -13,6 +13,24 @@ import { clientAccessCases } from './client-access-scenarios.mjs';
 
 const password = 'ClientTestPassword!2026';
 
+test('generic console URLs do not identify an account or block unrelated developer IDs', async t => {
+  const { client } = await setup(t);
+  const owner = client(), other = client();
+  await owner.register('generic-owner@example.com');
+  await other.register('generic-other@example.com');
+  const details = { name: 'Developer studio', accountEmail: 'developer@example.com', country: 'Ukraine', consoleUrl: 'https://play.google.com/console/' };
+  const unidentified = await owner.request('/api/consoles', { method: 'POST', body: details });
+  assert.equal(unidentified.status, 422);
+  assert.ok(unidentified.body.error.fields.consoleUrl);
+  const first = await owner.request('/api/consoles', { method: 'POST', body: { ...details, googlePlayId: '710000001' } });
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+  const second = await other.request('/api/consoles', { method: 'POST', body: { ...details, googlePlayId: '710000002' } });
+  assert.equal(second.status, 201, JSON.stringify(second.body));
+  const duplicate = await other.request('/api/consoles', { method: 'POST', body: { ...details, googlePlayId: '', consoleUrl: 'https://play.google.com/console/u/4/developers/710000001/app-list' } });
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.error.code, 'console_identity_exists');
+});
+
 async function setup(t, { seed = false, demo = false, host = '127.0.0.1' } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'aureon-crm-test-'));
   const publicDir = join(directory, 'dist');
