@@ -208,6 +208,41 @@ function seedValues(db) {
   return { columns, expected };
 }
 
+test('the actual Sites migration ledger is excluded while all 14 business tables and source bookkeeping remain intact', async t => {
+  const { env, handle } = setup(t);
+  env.DB.sqlite.exec(`CREATE TABLE "__appgarden_migrations"(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE,
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+  );`);
+  env.DB.sqlite.prepare('INSERT INTO __appgarden_migrations(name) VALUES(?)').run('synthetic_initial_migration');
+  const before = snapshot(env.DB);
+  const ledgerBefore = env.DB.sqlite.prepare('SELECT * FROM __appgarden_migrations ORDER BY id').all();
+  const { body: manifest } = await json(handle, env);
+  assert.equal(manifest.tables.length, 14);
+  assert.deepEqual(manifest.tables.map(table => table.name).sort(), [
+    'activity', 'applications', 'attachment_cleanup', 'attachments', 'consoles',
+    'crm_revision', 'crm_transaction_guard', 'notes', 'notification_reads',
+    'payments', 'rate_limits', 'sessions', 'team_setup', 'users'
+  ].sort());
+  assert.equal(manifest.schema.some(row => row.tbl_name === '__appgarden_migrations'), false);
+  for (const table of manifest.tables) {
+    const { body: page } = await json(handle, env, `tables/${table.name}`, {
+      headers: { 'If-Match': `"${manifest.manifestId}"` }
+    });
+    assert.equal(page.manifestId, manifest.manifestId);
+    assert.equal(page.table, table.name);
+    assert.equal(String(page.rows.length), table.count);
+    assert.equal(page.end, true);
+  }
+  const forbidden = await handle(request('tables/__appgarden_migrations'), env);
+  assert.equal(forbidden.status, 404);
+  assertPrivate(forbidden);
+  assert.deepEqual(env.DB.sqlite.prepare('SELECT * FROM __appgarden_migrations ORDER BY id').all(), ledgerBefore);
+  assert.equal(snapshot(env.DB), before);
+  assert.equal(env.DB.writes, 0);
+});
+
 test('export stays hidden without a short-lived independent key and explicit write freeze', async t => {
   const { env, handle } = setup(t);
   const variants = [

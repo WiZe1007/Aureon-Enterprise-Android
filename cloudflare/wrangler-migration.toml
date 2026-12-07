@@ -1,0 +1,32 @@
+# Temporary owner-controlled R2 migration receiver. Deploy only for a bounded
+# transfer window, then disable and delete it. Both buckets remain private.
+name = "aureon-migration-receiver"
+account_id = "d9ec8eb70087476dbb8a966ac5c5d5b5"
+main = "./migration-import-worker.mjs"
+compatibility_date = "2026-12-07"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[limits]
+cpu_ms = 1000
+
+[vars]
+AUREON_MIGRATION_IMPORT_ENABLE = "0"
+# Set AUREON_MIGRATION_IMPORT_KEY and AUREON_MIGRATION_IMPORT_EXPIRES through
+# runtime secrets. Never put their values in source files or browser code.
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "aureon-platform-private"
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "aureon-platform-backups"
+
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false

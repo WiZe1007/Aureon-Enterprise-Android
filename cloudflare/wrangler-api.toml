@@ -15,7 +15,7 @@ cpu_ms = 1000
 
 [vars]
 AUREON_PUBLIC_ORIGIN = "https://aureon-enterprise-wize1007.pages.dev"
-AUREON_MAINTENANCE = "1"
+AUREON_MAINTENANCE = "0"
 # AUREON_PROXY_SECRET is a runtime secret. Set it with Wrangler secret put;
 # never place its value in this file or browser-facing VITE_ variables.
 

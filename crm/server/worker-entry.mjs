@@ -26,6 +26,27 @@ function decodeBase64(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (env.AUREON_RELOCATED_ORIGIN) {
+      let destination;
+      try {
+        const value = env.AUREON_RELOCATED_ORIGIN;
+        const parsed = new URL(value);
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password
+          || ![parsed.origin, `${parsed.origin}/`].includes(value)) throw new Error();
+        destination = parsed.origin;
+      } catch {
+        return new Response('The platform address is being updated.', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+      if (url.pathname.startsWith('/_aureon_migration/')) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return Response.json({ error: {
+        code: 'platform_moved', message: `Open Aureon Platform at ${destination}/crm/ to continue.`
+      } }, { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
+      if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+      // Concatenate the parsed origin so a path starting // cannot change hosts.
+      return new Response(null, { status: 302, headers: {
+        Location: `${destination}${url.pathname}${url.search}`, 'Cache-Control': 'no-store'
+      } });
+    }
     if (url.pathname === '/_aureon_migration/v1' || url.pathname.startsWith('/_aureon_migration/v1/')) {
       return migrationExport(request, env);
     }

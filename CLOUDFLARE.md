@@ -1,108 +1,106 @@
-# Aureon Cloudflare migration
+# Aureon production on Cloudflare
 
-## Observed state — 7 December 2026
+Migration completed on 7 December 2026. The website and Aureon Platform are served
+from <https://aureon-enterprise-wize1007.pages.dev/> and `/crm/` respectively.
+No custom domain has been purchased or connected.
 
-- Owner Cloudflare account: `d9ec8eb70087476dbb8a966ac5c5d5b5`.
-- Published website: <https://aureon-enterprise-wize1007.pages.dev/>.
-- Published platform: <https://aureon-enterprise-wize1007.pages.dev/crm/>.
-- Pages project: `aureon-enterprise-wize1007`; production deployment:
-  `b31f0110.aureon-enterprise-wize1007.pages.dev`.
-- Website, compiled CRM interface and all four MP4 files are on Cloudflare.
-  Production HTTP checks confirm video byte ranges and matching file checksums.
-- The Pages gateway still uses the existing Sites API, database and private
-  attachments. Its server-side signing secret is configured in production.
-- Sites now allows the exact Pages origin alongside its existing Sites/Netlify
-  origins. Environment revision 3 was activated by an unchanged-source redeploy
-  (`appgdep_6b168ab9e5c0819187fb7970b92a2cdc`). Existing data was not replaced.
-- Own D1 database `aureon-platform`, EEUR,
-  `50825269-f9a6-4431-9a6a-637416c39169`, is empty and not the live database.
-- Workers Paid and R2 are NOT activated. The owner must complete billing setup.
-  No custom domain has been bought or connected. Netlify stays available.
+## Production resources
 
-## Authorization and costs
+- Owner account: `d9ec8eb70087476dbb8a966ac5c5d5b5`.
+- Pages project: `aureon-enterprise-wize1007`.
+- API-only Worker: `aureon-platform-api`;
+  <https://aureon-platform-api.nemofresh8.workers.dev>.
+- D1: `aureon-platform`, `50825269-f9a6-4431-9a6a-637416c39169`, EEUR.
+- Private attachments: `aureon-platform-private` (R2 Standard).
+- Private snapshots: `aureon-platform-backups` (R2 Standard).
+- Both buckets have r2.dev disabled and no public custom domains.
+- Workers Paid and R2 were activated with the owner's approval. Workers base
+  subscription is $5/account/month; overages and domain registration are separate.
 
-The owner approved migrating the full system after reviewing an estimated
-$6–10/month cost including a standard domain. This supersedes the earlier
-frontend-only free migration restriction. No unrelated services, domains or
-higher plans are authorized by this scope. Domain purchase remains separate.
+Pages proxies `/api` and `/api/*` to the fixed `AUREON_API_ORIGIN`, signs the trusted
+edge IP, and keeps sessions host-only and secure. The API requires a valid HMAC
+before database access and also enforces exact Origin, sessions, roles and CSRF.
+No team bootstrap endpoint is exposed on the new API. A new gateway secret was
+created for the own-account API; legacy hosting credentials cannot use it.
 
-The current Pages stage shares the Workers Free allowance: 100,000 dynamic
-requests/day across API routes, the four MP4 paths and reserved-file probes.
-Ordinary static pages/assets do not invoke Functions. The target own API uses
-Workers Paid, base $5/account/month, plus D1/R2 usage. Extra usage can increase
-costs. Storage/operation allowances are account-wide and include backup buckets.
-A Workers spending limit does not cap D1/R2 or the subscription itself.
+All four optimized MP4 files are hosted on Pages with byte-range support. Ordinary
+static requests do not invoke Functions. Video/API requests use the shared Workers
+request/CPU allowances. No Netlify media URL remains in the Pages artifact.
 
-Official pricing:
-- <https://developers.cloudflare.com/workers/platform/pricing/>
-- <https://developers.cloudflare.com/d1/platform/pricing/>
-- <https://developers.cloudflare.com/r2/pricing/>
-- <https://developers.cloudflare.com/pages/functions/pricing/>
-
-## Frontend build and publication
+## Build and deployment
 
 Use Node 24 and the existing frozen CRM dependencies:
 
 ```sh
 AUREON_SITE_ORIGIN=https://aureon-enterprise-wize1007.pages.dev node scripts/build-cloudflare.mjs
 node --test crm/tests/*.test.mjs
+wrangler deploy --config cloudflare/wrangler-api.toml
 wrangler pages deploy .cloudflare-publish --project-name aureon-enterprise-wize1007 --branch main
 ```
 
-The first project creation used `--force` to opt out of Wrangler's delegation
-of new Pages projects to Workers. The project now exists; do not repeat that flag.
-Upload only `.cloudflare-publish`, never the repository root. The public allowlist
-excludes credentials, databases, uploads, source maps and server source, and
-checks the 25 MiB asset limit. Scoped routes preserve static-request billing;
-reserved control files and missing CRM assets return 404. `/crm/` hash navigation
-is preserved. Add exact future custom origins before changing domains, and
-preserve email DNS records. No wildcard preview origins are authorized.
+Only `.cloudflare-publish` is public. Its strict allowlist excludes credentials,
+databases, uploads, server source and source maps and checks the 25 MiB asset limit.
+Reserved deployment files return 404, missing assets stay 404, and `/crm/` uses hash
+navigation. Production runtime secrets live in Cloudflare, never VITE/source files.
 
-## Full backend transfer — pending billing
+Pages needs server-side `AUREON_API_ORIGIN` and `AUREON_PROXY_SECRET`. Missing or
+invalid upstream configuration fails closed; browser input never chooses a host.
+Keep the API origin allowlist exact, including any future purchased custom domain.
+A Workers spending limit does not cover D1/R2 charges or the subscription itself.
 
-Prepared code includes an API-only Worker and deployment configuration under
-`cloudflare/`. The API requires gateway HMAC, exact HTTPS origins and existing
-session/role/CSRF checks; no team bootstrap route is exposed. The private bucket
-`aureon-platform-private` is only an intended name and does not exist yet.
-Target maintenance stays enabled until data and files are verified.
+## Data transfer and verification
 
-The temporary source export bridge under `crm/server/migration-export.mjs` is
-read-only and disabled by default. An independent secret, short UTC expiry and
-source freeze are all required. Signatures expire within 60 seconds. The source
-entry can freeze ALL API calls, including GETs that may write session/rate-limit
-or cleanup state. These source changes have not been deployed to Sites yet.
+The previous Sites source was frozen before exporting. All 14 CRM tables and 13
+original rows were restored and compared using SHA256 of exact typed values,
+including user roles, scrypt hashes, sessions, IDs and rowids. FK and SQLite
+integrity checks passed. Existing credentials were preserved. The source had zero
+client attachment objects; the new private bucket is ready for new uploads.
 
-Pages `AUREON_API_ORIGIN` selects a fixed operator-configured HTTPS upstream.
-Missing configuration preserves the transitional Sites upstream; invalid supplied
-configuration fails closed. Browser input never selects the destination.
+The confirmed Sites-owned `__appgarden_migrations` deployment ledger remains on
+its original provider. Its AUTOINCREMENT/TIMESTAMP schema is excluded explicitly
+from the 14 business-table export; unknown tables are never silently skipped.
+Remote D1 imports require parent-before-child ordering even when local SQL tests
+pass with deferred FKs. The importer derives that order from trusted local FK
+metadata, rejects cycles, and validates 100000-byte SQL statement limits.
 
-Remaining order:
-1. Owner completes Workers Paid checkout and R2 subscription activation.
-2. Create private attachment and backup buckets; leave public access disabled.
-3. Validate export/import tooling, publish source changes through the native Sites
-   workflow, then enable bounded export configuration and source freeze at cutover.
-4. Drain in-flight old requests. Check stable manifests/revision and repeated R2
-   listings before accepting a consistent snapshot.
-5. Export all fourteen tables, exact IDs/rowids/password hashes/roles/history and
-   object keys. Copy all R2 objects and metadata with continuation completeness.
-6. Validate private local backup against trusted repository schema, row counts,
-   typed values, foreign keys and integrity. Never execute remote-supplied SQL.
-   Import into the empty target once; verify object sizes/checksums and listings.
-7. Configure and test backups. Deploy own API initially in maintenance, verify
-   imported data, then enable it and switch Pages `AUREON_API_ORIGIN`.
-8. Verify login, authorization, CSRF, roles, downloads, media and mobile/themes.
-   Disable/remove temporary export access. Keep the old source read-only.
-   There must be one writer; rollback after new writes requires reverse sync.
+Source exports and complete SQLite/SQL snapshots are in ignored `crm/data/`
+directories with 0700/0600 permissions. The final directory is
+`crm/data/cloudflare-migration-2026-12-07-final`. Verified snapshot files are also
+in the private backup bucket; corrected restore files use a distinct content-hash
+prefix and do not overwrite earlier snapshots. D1 Time Travel is active and its
+bookmark was checked. Daily external SQL-export/file-versioning automation is not
+yet configured and must not be represented as completed.
 
-Do not claim backend/files/backups migrated because Pages or an empty D1 database
-exists. Existing credentials must be preserved; users sign in again at the new
-hostname. `scripts/build-sites.mjs` has a prepared Cloudflare media origin change
-which is also not yet deployed to the old Sites website.
+Fifteen production checks passed: registration, scrypt login, logout, client
+workspace, CSRF denial, console submission, private PDF upload, exact download,
+HEAD metadata, anonymous file denial and cleanup. Disposable test records and
+objects were removed. Existing team password hashes match the source snapshot.
+
+## Legacy hosting and temporary access
+
+Legacy Netlify automatic builds are stopped to preserve the redirect and avoid
+further build credits. Legacy addresses redirect temporarily to Cloudflare so a future custom domain can
+replace the Pages address without a permanent redirect chain. The old source
+remains frozen with its database intact; there is only one active writer. After
+new target writes, rollback requires reverse synchronization.
+
+The temporary `aureon-migration-receiver` Worker has been deleted. Its source and
+strict default-disabled configuration are retained only as migration tooling.
+Source export secrets and setup credentials are removed during legacy cutover;
+legacy API calls stay closed and export routes return 404. Do not re-enable old
+writes. Do not republish a legacy full-site build over the redirect.
+
+For another transfer, `scripts/cloudflare-migration-export.mjs` reads a short-lived
+key through hidden stdin and exports typed pages plus complete R2 inventory.
+`cloudflare-migration-upload.mjs` verifies SHA256/metadata, is create-only, and
+stores content-addressed immutable snapshots. `cloudflare-migration-verify.mjs`
+compares the target through read-only CLI queries without printing private values.
+Never upload the source repository or `crm/data` as a static deployment directory.
 
 ## Search on the owner's Mac
 
-The agreed boundary is Cloudflare for website/CRM, with a separate search runner
-on the owner's Mac. The runner connection is not implemented in this CRM yet.
-The Mac must be awake and online. Use an authenticated outbound job/result
+Cloudflare hosts the website/CRM. Search is intended to run separately on the
+owner's Mac, which must be awake and online. The local search-runner integration
+is not implemented in this CRM yet. Use an authenticated outbound job/result
 connection; never expose an unauthenticated local port or browser-side runner key.
-Search concurrency, caching and deduplication remain subject to source limits.
+Concurrency, caching and deduplication remain subject to source limits.

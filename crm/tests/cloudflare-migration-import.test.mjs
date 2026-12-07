@@ -190,6 +190,14 @@ test('oversized SQL literal statements fail explicitly instead of producing an u
   await assertNoPartial(root);
 });
 
+test('cyclic foreign keys fail clearly rather than depending on cross-chunk deferral', async t => {
+  const root = await setup(t);
+  const cyclicSchema = 'CREATE TABLE a(id INTEGER PRIMARY KEY,b_id INTEGER REFERENCES b(id)) STRICT;CREATE TABLE b(id INTEGER PRIMARY KEY,a_id INTEGER REFERENCES a(id)) STRICT;';
+  const data = fixture(() => {}, cyclicSchema);
+  await assert.rejects(createCloudflareMigrationBackup({ ...options(root, data), schemaSql: cyclicSchema }), /cyclic foreign key dependencies/);
+  await assertNoPartial(root);
+});
+
 test('default repository schema retains imported CRM credentials, revision and setup completion', async t => {
   const root = await setup(t);
   const trustedSchema = await readFile(new URL('../../drizzle/0000_aureon.sql', import.meta.url), 'utf8');
@@ -199,12 +207,31 @@ test('default repository schema retains imported CRM credentials, revision and s
       .run('team-retained', 'team', 'Команда', 'migration-test@example.com', hash, '2026-12-07T00:00:00.000Z');
     db.prepare('INSERT INTO team_setup(id,user_id,completed_at) VALUES(1,?,?)').run('team-retained', '2026-12-07T00:00:00.000Z');
     db.prepare('INSERT INTO crm_revision(id,version) VALUES(1,19)').run();
+    db.prepare('INSERT INTO crm_transaction_guard VALUES(1,1)').run();
+    for (let n = 0; n < 5; n++) db.prepare('INSERT INTO sessions VALUES(?,?,?,?,?)')
+      .run(`test-cookie-hash-${n}`, `test-csrf-${n}`, 'team-retained', 1796634000000, 1796630400000);
+    for (let n = 0; n < 4; n++) db.prepare('INSERT INTO rate_limits VALUES(?,?,?)').run(`test-rate-${n}`, n + 1, 1796634000000);
   }, trustedSchema);
   data.manifest.revision = '19'; data.manifest.manifestId = digest(data.manifest);
   data.foreignKeyCheck.manifestId = data.manifest.manifestId;
   for (const pages of data.pages.values()) for (const page of pages) page.manifestId = data.manifest.manifestId;
   const configuration = options(root, data); delete configuration.schemaSql;
   const backup = await createCloudflareMigrationBackup(configuration);
+  // Simulate remote D1 splitting the import into individual transactions:
+  // foreign-key deferral cannot carry over from one statement to the next.
+  const chunked = new DatabaseSync(':memory:');
+  try {
+    chunked.exec(`PRAGMA foreign_keys=ON; ${trustedSchema}`);
+    const statements = (await readFile(backup.dataPath, 'utf8')).replace(/^--.*$/gm, '').split(';').map(sql => sql.trim()).filter(Boolean);
+    for (const statement of statements) {
+      chunked.exec('BEGIN IMMEDIATE;'); chunked.exec(statement); chunked.exec('COMMIT;');
+    }
+    assert.equal(chunked.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
+    assert.equal(chunked.prepare('SELECT COUNT(*) AS n FROM team_setup').get().n, 1);
+    assert.equal(chunked.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 5);
+    assert.equal(chunked.prepare('SELECT COUNT(*) AS n FROM rate_limits').get().n, 4);
+    assert.deepEqual(chunked.prepare('PRAGMA foreign_key_check').all(), []);
+  } finally { chunked.close(); }
   const db = new DatabaseSync(backup.databasePath);
   try {
     assert.equal(db.prepare('SELECT password_hash FROM users').get().password_hash, hash);

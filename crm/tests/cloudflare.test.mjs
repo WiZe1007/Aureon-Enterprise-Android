@@ -36,7 +36,8 @@ test('Cloudflare adapter signs the trusted edge IP while preserving the browser 
       'X-CSRF-Token': 'csrf-test', 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json',
       'X-Aureon-Proxy-IP': '198.51.100.99', 'X-Aureon-Proxy-Signature': 'forged', 'X-Forwarded-For': 'forged' },
     body: '{"name":"Partner"}' });
-  const response = await instance.fetch(request, { AUREON_PROXY_SECRET: secret });
+  const response = await instance.fetch(request, { AUREON_PROXY_SECRET: secret,
+    AUREON_API_ORIGIN: 'https://aureon-android.nemofresh.chatgpt.site' });
   assert.equal(await response.text(), '{"ok":true}');
   assert.equal(observed.url, 'https://aureon-android.nemofresh.chatgpt.site/api/profile?source=platform');
   assert.equal(observed.body, '{"name":"Partner"}');
@@ -88,7 +89,7 @@ test('an owner-configured API origin replaces Sites without accepting a browser-
 test('invalid configured API origins fail closed before forwarding credentials', async () => {
   let calls = 0;
   const instance = createCloudflareWorker({ fetchImpl: async () => { calls++; return new Response(); } });
-  for (const apiOrigin of ['', 'http://aureon.example', 'https://user:password@aureon.example',
+  for (const apiOrigin of [undefined, '', 'http://aureon.example', 'https://user:password@aureon.example',
     'https://aureon.example/api', 'https://aureon.example?target=elsewhere', 'https://aureon.example#other']) {
     const response = await instance.fetch(new Request(`${origin}/api/auth/session`, {
       headers: { 'CF-Connecting-IP': '203.0.113.23', Cookie: 'aureon_crm_session=private' }
@@ -96,6 +97,20 @@ test('invalid configured API origins fail closed before forwarding credentials',
     assert.equal(response.status, 503, apiOrigin);
   }
   assert.equal(calls, 0);
+});
+
+test('authenticated file HEAD keeps upstream representation length through the gateway', async () => {
+  const instance = createCloudflareWorker({ fetchImpl: async () => new Response(null, {
+    headers: { 'Content-Type': 'application/pdf', 'Content-Length': '138', 'Content-Disposition': 'attachment; filename="file.pdf"' }
+  }) });
+  const response = await instance.fetch(new Request(`${origin}/api/attachments/test/download`, {
+    method: 'HEAD', headers: { 'CF-Connecting-IP': '203.0.113.23', Cookie: 'aureon_crm_session=test' }
+  }), { AUREON_PROXY_SECRET: secret, AUREON_API_ORIGIN: 'https://aureon-api.example' });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-length'), '138');
+  assert.equal(response.headers.get('content-type'), 'application/pdf');
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.equal(await response.text(), '');
 });
 
 test('fixed, open-ended, suffix and oversized-end single ranges yield exact bytes', async () => {

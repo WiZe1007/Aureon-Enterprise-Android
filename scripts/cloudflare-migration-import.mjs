@@ -97,6 +97,26 @@ function hashRow(hash, rowid, cells) {
   hash.update(JSON.stringify([rowid, cells]) + '\n');
 }
 
+function parentFirstTables(db, tables) {
+  const byName = new Map(tables.map(table => [table.name.toLowerCase(), table]));
+  const visiting = new Set(), complete = new Set(), ordered = [];
+  function visit(table) {
+    const name = table.name.toLowerCase();
+    if (complete.has(name)) return;
+    if (visiting.has(name)) fail('cyclic foreign key dependencies require a separate restore strategy');
+    visiting.add(name);
+    const parents = new Set(db.prepare(`PRAGMA foreign_key_list(${quoteMigrationIdentifier(table.name)})`).all()
+      .map(reference => String(reference.table).toLowerCase()));
+    for (const parent of [...parents].sort()) {
+      if (!byName.has(parent)) fail('foreign key references a table outside the trusted schema');
+      visit(byName.get(parent));
+    }
+    visiting.delete(name); complete.add(name); ordered.push(table);
+  }
+  for (const table of tables) visit(table);
+  return ordered;
+}
+
 function verifyStoredTable(db, table, expectedDigest) {
   const columns = table.columns.map(column => quoteMigrationIdentifier(column.name));
   const projection = columns.flatMap((name, index) => [
@@ -161,11 +181,15 @@ export async function createCloudflareMigrationBackup({ manifest, foreignKeyChec
     db.exec('PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;');
     db.exec(trustedSchema);
     validateManifest(db, manifest, foreignKeyCheck);
+    // Remote D1 file imports can split work into implicit transactions. Parent
+    // rows must exist before each child INSERT even when deferral is reset at
+    // a chunk boundary; never rely on one whole-file deferred transaction.
+    const orderedTables = parentFirstTables(db, manifest.tables);
     db.exec('BEGIN IMMEDIATE; PRAGMA defer_foreign_keys=ON;');
     sql = await open(join(staging, 'data.sql'), 'wx', 0o600);
     await sql.writeFile('-- Verified Aureon migration data. Import only into a new empty database with schema.sql applied.\nPRAGMA defer_foreign_keys=ON;\n');
     const summaries = [];
-    for (const table of manifest.tables) {
+    for (const table of orderedTables) {
       const columns = table.columns.map(column => quoteMigrationIdentifier(column.name));
       const insert = `INSERT INTO ${quoteMigrationIdentifier(table.name)} (rowid,${columns.join(',')}) VALUES `;
       const statement = db.prepare(`${insert}(${Array(columns.length + 1).fill('?').join(',')})`);

@@ -123,6 +123,10 @@ export function createCrmProxy({
         ...(body ? {body, duplex: 'half'} : {}),
       });
       const responseHeaders = noStore(cleanHeaders(response.headers));
+      // A HEAD response has no body to reframe or decompress. Preserve the
+      // representation length for authenticated file metadata and downloads.
+      const headLength = response.headers.get('content-length');
+      if (request.method === 'HEAD' && /^\d{1,20}$/.test(headLength || '')) responseHeaders.set('content-length', headLength);
       if (!response.body) { cleanup(); return new Response(null, {status: response.status, statusText: response.statusText, headers: responseHeaders}); }
       return new Response(streamResponse(response.body, controller.signal, cleanup), {
         status: response.status, statusText: response.statusText, headers: responseHeaders,
