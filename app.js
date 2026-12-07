@@ -2,7 +2,7 @@ const translations = {
   en: {
     flag: "🇺🇸",
     label: "EN",
-    title: "Aureon Enterprise - Google Play Console Account Partnerships",
+    title: "Aureon Enterprise | Rent or Sell Google Play Console Accounts",
     description: "Aureon Enterprise buys and rents Google Play Console accounts with fast USDT payouts, private communication, and transparent long-term cooperation.",
     skip: "Skip to content",
     nav_company: "Company",
@@ -142,7 +142,7 @@ const translations = {
   ru: {
     flag: "🇷🇺",
     label: "RU",
-    title: "Aureon Enterprise - Google Play Console аккаунты",
+    title: "Aureon Enterprise | Аренда и покупка Google Play Console",
     description: "Aureon Enterprise покупает и арендует Google Play Console аккаунты: быстрые выплаты USDT, приватная коммуникация и прозрачное долгосрочное сотрудничество.",
     skip: "Перейти к содержимому",
     nav_company: "Компания",
@@ -282,7 +282,7 @@ const translations = {
   uk: {
     flag: "🇺🇦",
     label: "UA",
-    title: "Aureon Enterprise - Google Play Console акаунти",
+    title: "Aureon Enterprise | Оренда та купівля Google Play Console",
     description: "Aureon Enterprise купує та орендує Google Play Console акаунти: швидкі виплати USDT, приватна комунікація та прозора довгострокова співпраця.",
     skip: "Перейти до вмісту",
     nav_company: "Компанія",
@@ -422,7 +422,7 @@ const translations = {
   pt: {
     flag: "🇵🇹",
     label: "PT",
-    title: "Aureon Enterprise - Contas Google Play Console",
+    title: "Aureon Enterprise | Aluguer e compra de contas Google Play",
     description: "Aureon Enterprise compra e aluga contas Google Play Console com pagamentos rápidos em USDT, comunicação privada e cooperação transparente a longo prazo.",
     skip: "Ir para o conteúdo",
     nav_company: "Empresa",
@@ -561,7 +561,7 @@ const translations = {
   },
   es: {
     flag: "🇪🇸", label: "ES",
-    title: "Aureon Enterprise - Colaboración con cuentas de Google Play Console",
+    title: "Aureon Enterprise | Alquiler y compra de cuentas Google Play",
     description: "Aureon Enterprise compra y alquila cuentas de Google Play Console con pagos rápidos en USDT, comunicación privada y una colaboración transparente a largo plazo.",
     skip: "Saltar al contenido",
     nav_company: "Empresa", nav_services: "Qué ofrecemos", nav_how: "Cómo funciona", nav_teams: "Con quién trabajamos", nav_faq: "Preguntas", nav_contact: "Contacto",

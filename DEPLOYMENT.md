@@ -15,6 +15,24 @@ and managed HTTPS certificate activation before completing the canonical cutover
 The site and platform share one origin, and users sign in on the new hostname
 using their existing credentials.
 
+## Google Search Console and indexing
+
+Use the Domain property `aureonenterprise-global.com` in Google Search Console
+and verify ownership with its TXT record in Cloudflare DNS. Keep the verification
+record after setup so Google can continue to confirm ownership. Submit
+`https://aureonenterprise-global.com/sitemap.xml` and inspect the primary homepage
+URL to request indexing. A submitted sitemap or indexing request is not proof
+that Google has indexed a page or assigned it a ranking.
+
+The sitemap lists the canonical homepage and `/privacy-policy`, the final Pages
+URL without a redirect. Update `lastmod` only for significant page changes.
+The CRM sends `X-Robots-Tag: noindex, nofollow` and is excluded from the sitemap;
+API paths are disallowed in robots.txt. Language switching currently shares one
+page URL and does not create separately indexable locale pages.
+
+Production verification checks canonical URLs, sitemap discovery, structured
+site-name data and the CRM indexing policy on every release.
+
 ## Automatic publication
 
 `.github/workflows/cloudflare.yml` runs on pushes to `main` or a manual dispatch

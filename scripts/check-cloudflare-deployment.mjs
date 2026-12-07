@@ -4,6 +4,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 // Read-only production checks: /api/auth/session intentionally is not called,
 // because creating an anonymous session writes to the production database.
 const origin = process.env.AUREON_SITE_ORIGIN || 'https://aureonenterprise-global.com';
+// A diagnostic check can target www while retaining the primary canonical host.
+const canonicalOrigin = process.env.AUREON_CANONICAL_ORIGIN || origin;
 const pagesOrigin = 'https://aureon-enterprise-wize1007.pages.dev';
 const apiOrigin = 'https://aureon-platform-api.nemofresh8.workers.dev';
 const parsed = new URL(origin);
@@ -11,6 +13,8 @@ assert.equal(parsed.protocol, 'https:');
 assert.equal(parsed.origin, origin, 'AUREON_SITE_ORIGIN must be a bare HTTPS origin');
 assert.equal(parsed.username, '');
 assert.equal(parsed.password, '');
+assert.equal(new URL(canonicalOrigin).origin, canonicalOrigin, 'The canonical address must be a bare origin');
+assert.equal(new URL(canonicalOrigin).protocol, 'https:');
 
 async function get(address, headers = {}) {
   return fetch(address, {
@@ -24,11 +28,35 @@ async function verify() {
   const homepage = await get(`${origin}/`);
   assert.equal(homepage.status, 200, 'Website must return HTTP 200');
   assert.match(homepage.headers.get('content-type') || '', /text\/html/i);
-  assert.match(await homepage.text(), /<title>[^<]*Aureon/i);
+  const homeHtml = await homepage.text();
+  assert.match(homeHtml, /<title>[^<]*Aureon/i);
+  assert.equal(homeHtml.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/`, 'Homepage canonical must use the primary domain');
+  assert.doesNotMatch(homepage.headers.get('x-robots-tag') || '', /noindex/i, 'The public website must remain indexable');
+  assert.doesNotMatch(homeHtml, /<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i);
+  const structured = [...homeHtml.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .flatMap(([, json]) => { const value = JSON.parse(json); return value['@graph'] || [value]; });
+  assert.ok(structured.some(item => item['@type'] === 'WebSite' && item.name === 'Aureon Enterprise' && item.url === `${canonicalOrigin}/`), 'Google site-name markup must describe the canonical website');
+
+  const privacy = await get(`${origin}/privacy-policy`);
+  assert.equal(privacy.status, 200, 'The privacy canonical must load without a redirect');
+  assert.equal((await privacy.text()).match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/privacy-policy`);
+  const robots = await get(`${origin}/robots.txt`);
+  assert.equal(robots.status, 200);
+  assert.ok((await robots.text()).includes(`Sitemap: ${canonicalOrigin}/sitemap.xml`), 'Robots must advertise the canonical sitemap');
+  const sitemap = await get(`${origin}/sitemap.xml`);
+  assert.equal(sitemap.status, 200);
+  const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address);
+  assert.ok(locations.includes(`${canonicalOrigin}/`) && locations.includes(`${canonicalOrigin}/privacy-policy`));
+  for (const address of locations) {
+    const url = new URL(address);
+    assert.equal(url.origin, canonicalOrigin, 'Sitemap URLs must use the canonical origin');
+    assert.ok(!url.hash && !url.search && !/^\/(?:crm|api)(?:\/|$)/.test(url.pathname), 'Private workspaces and URL fragments must stay out of the sitemap');
+  }
 
   const platform = await get(`${origin}/crm/`);
   assert.equal(platform.status, 200, 'Platform must return HTTP 200');
   assert.match(platform.headers.get('content-type') || '', /text\/html/i);
+  assert.match(platform.headers.get('x-robots-tag') || '', /noindex/i, 'The private platform must stay out of search results');
   const html = await platform.text();
   assert.match(html, /<title>Aureon Platform<\/title>/);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["'](\/crm\/assets\/[^"']+\.js)["']/g)];
@@ -81,7 +109,7 @@ let finalError;
 for (let attempt = 1; attempt <= 12; attempt++) {
   try {
     await verify();
-    console.log('Cloudflare release verified: website, platform JavaScript, browser Origin checks, API/database readiness, original Pages hostname, private API boundary and video playback.');
+    console.log('Cloudflare release verified: website SEO/canonical/sitemap, private platform indexing policy, platform JavaScript, browser Origin checks, API/database readiness, original Pages hostname, private API boundary and video playback.');
     finalError = undefined;
     break;
   } catch (error) {
