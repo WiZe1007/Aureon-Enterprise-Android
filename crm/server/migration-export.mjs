@@ -299,6 +299,20 @@ export function createMigrationExport({ now = Date.now } = {}) {
     if (!env.DB || !env.BUCKET || typeof env.DB.withSession !== 'function') return json(503, { error: { code: 'migration_storage_unavailable', message: 'Migration storage is unavailable.' } });
     try {
       const route = url.pathname.slice(prefix.length);
+      // Temporary authenticated schema metadata inspection. This exposes no
+      // row values and uses the same short-lived export authorization/freeze.
+      if (route === 'schema-diagnostics') {
+        parameters(url, []);
+        const db = env.DB.withSession('first-primary');
+        const [schema, tableList] = await batch(db, [
+          db.prepare("SELECT type,name,tbl_name,rootpage,sql FROM sqlite_master WHERE tbl_name NOT GLOB 'sqlite_*' AND tbl_name NOT GLOB '_cf_*' ORDER BY type,name"),
+          db.prepare('PRAGMA table_list')
+        ]);
+        const tables = schema.filter(row => row.type === 'table');
+        const columns = await batch(db, tables.map(table => db.prepare(`PRAGMA table_info(${quoted(table.name)})`)));
+        return json(200, { version: 1, schema, tableList,
+          columns: tables.map((table, index) => ({ table: table.name, columns: columns[index] })) });
+      }
       const match = /^tables\/([A-Za-z_][A-Za-z0-9_]{0,127})$/.exec(route);
       if (route === 'manifest' || route === 'foreign-key-check') parameters(url, []);
       else if (match) parameters(url, ['after']);
