@@ -8,6 +8,7 @@ const minimumInteger = -(1n << 63n);
 const maximumInteger = (1n << 63n) - 1n;
 const identifier = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 const defaultSchema = new URL('../drizzle/0000_aureon.sql', import.meta.url);
+const maximumD1StatementBytes = 100000;
 const fail = message => { throw new Error(`Migration backup validation failed: ${message}`); };
 
 export function quoteMigrationIdentifier(value) {
@@ -134,7 +135,7 @@ async function absent(pathname) {
  *
  * schemaSql, when supplied, MUST come from trusted local source code. Remote
  * manifest.schema[].sql is retained as evidence but is NEVER executed. The
- * generated data.sql contains inserts only; apply schema.sql separately to a
+ * generated data.sql contains inserts and foreign-key PRAGMAs; apply schema.sql separately to a
  * new, empty target database. Do not append data.sql to an existing CRM.
  */
 export async function createCloudflareMigrationBackup({ manifest, foreignKeyCheck, pagesForTable,
@@ -186,7 +187,11 @@ export async function createCloudflareMigrationBackup({ manifest, foreignKeyChec
           const values = row.values.map(cell);
           statement.run(rowid, ...values.map(value => value.binding));
           hashRow(sourceHash, String(rowid), values.map(value => value.wire));
-          await sql.writeFile(`${insert}(${String(rowid)},${values.map(value => value.sql).join(',')});\n`);
+          const insertSql = `${insert}(${String(rowid)},${values.map(value => value.sql).join(',')});\n`;
+          if (Buffer.byteLength(insertSql, 'utf8') > maximumD1StatementBytes) {
+            fail('an SQL statement exceeds the D1 100000-byte limit; restore this value with bindings instead');
+          }
+          await sql.writeFile(insertSql);
           previous = rowid;
           count++;
           if (count > BigInt(table.count)) fail('too many exported rows');
@@ -215,7 +220,9 @@ export async function createCloudflareMigrationBackup({ manifest, foreignKeyChec
     const integrity = db.prepare('PRAGMA integrity_check').all();
     if (integrity.length !== 1 || integrity[0].integrity_check !== 'ok') fail('SQLite integrity check failed');
     db.close(); db = null;
-    await sql.writeFile('PRAGMA defer_foreign_keys=OFF;\n');
+    // Keep deferral enabled until D1's implicit transaction commits. Switching
+    // it OFF discards outstanding violations instead of validating them.
+    await sql.writeFile('PRAGMA foreign_key_check;\n');
     await sql.sync(); await sql.close(); sql = null;
     const summary = { version: 1, manifestId: manifest.manifestId, revision: manifest.revision,
       complete: true, tables: summaries };

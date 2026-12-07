@@ -71,6 +71,10 @@ test('complete backup and replayed SQL preserve 64-bit integers, rowid, NULL, ze
   const data = fixture();
   const backup = await createCloudflareMigrationBackup(options(root, data));
   assert.equal(backup.summary.complete, true);
+  const dataSql = await readFile(backup.dataPath, 'utf8');
+  assert.match(dataSql, /PRAGMA defer_foreign_keys=ON;/);
+  assert.match(dataSql, /PRAGMA foreign_key_check;/);
+  assert.doesNotMatch(dataSql, /defer_foreign_keys\s*=\s*OFF|\bBEGIN\b|\bCOMMIT\b/i);
   assert.equal((await stat(backup.directory)).mode & 0o777, 0o700);
   for (const file of await readdir(backup.directory)) assert.equal((await stat(join(backup.directory, file))).mode & 0o777, 0o600);
   for (const db of [new DatabaseSync(backup.databasePath), new DatabaseSync(':memory:')]) {
@@ -177,6 +181,13 @@ test('existing backups are preserved and never overwritten', async t => {
   const target = join(root, 'backup'); await writeFile(target, 'keep this existing file', { mode: 0o600 });
   await assert.rejects(createCloudflareMigrationBackup(options(root, fixture())), /output directory already exists/);
   assert.equal(await readFile(target, 'utf8'), 'keep this existing file');
+});
+
+test('oversized SQL literal statements fail explicitly instead of producing an unrestorable D1 import', async t => {
+  const root = await setup(t);
+  const data = fixture(db => db.prepare('INSERT INTO parents VALUES(?,?)').run(1n, 'x'.repeat(51000)));
+  await assert.rejects(createCloudflareMigrationBackup(options(root, data)), /D1 100000-byte limit/);
+  await assertNoPartial(root);
 });
 
 test('default repository schema retains imported CRM credentials, revision and setup completion', async t => {
