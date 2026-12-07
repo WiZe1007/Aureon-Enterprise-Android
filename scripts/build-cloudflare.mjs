@@ -187,6 +187,9 @@ try {
 /index.html
   Cache-Control: no-store
 
+/app.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /privacy-policy
   Cache-Control: no-store
 
