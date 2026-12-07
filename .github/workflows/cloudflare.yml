@@ -1,0 +1,82 @@
+name: Publish Aureon to Cloudflare
+
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Finish an active release before publishing the next commit. A running API
+# deployment must not be cancelled halfway through the paired Pages release.
+concurrency:
+  group: aureon-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      AUREON_SITE_ORIGIN: https://aureon-enterprise-wize1007.pages.dev
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.34.9
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: crm/pnpm-lock.yaml
+
+      - name: Install the locked application dependencies
+        run: pnpm --dir crm install --frozen-lockfile
+
+      - name: Run the regression suite
+        run: node --test crm/tests/*.test.mjs
+
+      - name: Build the website, platform and Pages gateway
+        run: node scripts/build-cloudflare.mjs
+
+      # No database imports, migrations, seed commands or secret rotations run
+      # in this workflow. Runtime secrets stay in the existing Cloudflare apps.
+      - name: Check deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo 'Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets.' >&2
+            exit 1
+          fi
+
+      - name: Publish the platform API
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm dlx wrangler@4.171.0 deploy --config cloudflare/wrangler-api.toml
+
+      - name: Publish the website and platform
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          pnpm dlx wrangler@4.171.0 pages deploy .cloudflare-publish
+          --project-name aureon-enterprise-wize1007 --branch main
+          --commit-hash "$GITHUB_SHA" --commit-dirty=false
+
+      - name: Verify the published release
+        run: node scripts/check-cloudflare-deployment.mjs

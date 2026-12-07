@@ -48,6 +48,31 @@ invalid upstream configuration fails closed; browser input never chooses a host.
 Keep the API origin allowlist exact, including any future purchased custom domain.
 A Workers spending limit does not cover D1/R2 charges or the subscription itself.
 
+## Automatic releases from GitHub
+
+`.github/workflows/cloudflare.yml` publishes releases on pushes to `main` and
+manual dispatches from that branch. Both repository Actions secrets below must be
+configured before running it. Check the repository's Actions page for the status
+and logs of each production release.
+
+The workflow installs the frozen CRM dependencies, runs the regression suite,
+builds the public allowlist, deploys the existing API Worker and Pages project,
+and performs read-only production checks. Releases are serialized and an active
+release is not cancelled by a newer commit. No database import, migration,
+seeding or secret rotation runs in this workflow.
+
+Configure `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository Actions
+secrets. Use a dedicated deployment token restricted to the production account
+with Cloudflare Pages Edit and Workers Scripts Edit. Do not put the runtime
+gateway secret, database snapshots or customer files in GitHub. The runtime
+secrets remain in the existing Cloudflare applications.
+
+The Actions job uses Node 24, pnpm 10.34.9 and Wrangler 4.171.0. Third-party actions
+are pinned to full commit SHAs. After publication,
+`scripts/check-cloudflare-deployment.mjs` checks the website, compiled CRM assets,
+API/database readiness, direct API denial and byte-range video playback without
+creating client records or sessions.
+
 ## Data transfer and verification
 
 The previous Sites source was frozen before exporting. All 14 CRM tables and 13

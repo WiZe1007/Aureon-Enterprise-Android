@@ -1,5 +1,5 @@
-# Owner-controlled resources. Deployment stays in maintenance until the verified
-# data transfer is complete and R2 plus Workers Paid have been activated.
+# Owner-controlled production resources. The verified data transfer is complete;
+# Workers Paid and private R2 are active. Routine releases preserve existing data.
 name = "aureon-platform-api"
 account_id = "d9ec8eb70087476dbb8a966ac5c5d5b5"
 main = "./api-worker.mjs"

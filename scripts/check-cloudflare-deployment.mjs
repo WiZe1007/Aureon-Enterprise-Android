@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
+
+// Read-only production checks: /api/auth/session intentionally is not called,
+// because creating an anonymous session writes to the production database.
+const origin = process.env.AUREON_SITE_ORIGIN || 'https://aureon-enterprise-wize1007.pages.dev';
+const apiOrigin = 'https://aureon-platform-api.nemofresh8.workers.dev';
+const parsed = new URL(origin);
+assert.equal(parsed.protocol, 'https:');
+assert.equal(parsed.origin, origin, 'AUREON_SITE_ORIGIN must be a bare HTTPS origin');
+assert.equal(parsed.username, '');
+assert.equal(parsed.password, '');
+
+async function get(address, headers = {}) {
+  return fetch(address, {
+    redirect: 'manual',
+    headers: { 'Cache-Control': 'no-cache', ...headers },
+    signal: AbortSignal.timeout(15_000)
+  });
+}
+
+async function verify() {
+  const homepage = await get(`${origin}/`);
+  assert.equal(homepage.status, 200, 'Website must return HTTP 200');
+  assert.match(homepage.headers.get('content-type') || '', /text\/html/i);
+  assert.match(await homepage.text(), /<title>[^<]*Aureon/i);
+
+  const platform = await get(`${origin}/crm/`);
+  assert.equal(platform.status, 200, 'Platform must return HTTP 200');
+  assert.match(platform.headers.get('content-type') || '', /text\/html/i);
+  const html = await platform.text();
+  assert.match(html, /<title>Aureon Platform<\/title>/);
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["'](\/crm\/assets\/[^"']+\.js)["']/g)];
+  assert.ok(scripts.length, 'Platform must include its built JavaScript');
+  for (const [, path] of scripts) {
+    const asset = await get(new URL(path, origin));
+    assert.equal(asset.status, 200, 'Platform JavaScript must load');
+    assert.match(asset.headers.get('content-type') || '', /(?:java|ecma)script/i);
+    assert.ok((await asset.arrayBuffer()).byteLength, 'Platform JavaScript must not be empty');
+  }
+
+  const styles = [...html.matchAll(/<link\b[^>]*\bhref=["'](\/crm\/assets\/[^"']+\.css)["']/g)];
+  assert.ok(styles.length, 'Platform must include its built stylesheet');
+  for (const [, path] of styles) {
+    const asset = await get(new URL(path, origin));
+    assert.equal(asset.status, 200, 'Platform stylesheet must load');
+    assert.match(asset.headers.get('content-type') || '', /text\/css/i);
+    assert.ok((await asset.arrayBuffer()).byteLength, 'Platform stylesheet must not be empty');
+  }
+
+  const health = await get(`${origin}/api/health`);
+  assert.equal(health.status, 200, 'Pages gateway and platform database must be ready');
+  assert.deepEqual(await health.json(), { ok: true });
+
+  const direct = await get(`${apiOrigin}/api/health`);
+  assert.equal(direct.status, 403, 'Private API must reject calls outside the Pages gateway');
+  assert.equal((await direct.json()).error?.code, 'proxy_required');
+
+  const video = await get(`${origin}/hero-android-motion.mp4`, { Range: 'bytes=0-1' });
+  assert.equal(video.status, 206, 'Hero video must support byte-range playback');
+  assert.match(video.headers.get('content-range') || '', /^bytes 0-1\/\d+$/);
+  assert.equal((await video.arrayBuffer()).byteLength, 2);
+}
+
+// Allow edge propagation after a successful deployment, then fail the release
+// visibly if the website, compiled platform, private gateway or video breaks.
+let finalError;
+for (let attempt = 1; attempt <= 12; attempt++) {
+  try {
+    await verify();
+    console.log('Cloudflare release verified: website, platform JavaScript, API/database readiness, private API boundary and video playback.');
+    finalError = undefined;
+    break;
+  } catch (error) {
+    finalError = error;
+    if (attempt < 12) {
+      console.log(`Cloudflare verification attempt ${attempt}/12 is waiting for deployment propagation.`);
+      await delay(5_000);
+    }
+  }
+}
+if (finalError) throw finalError;
