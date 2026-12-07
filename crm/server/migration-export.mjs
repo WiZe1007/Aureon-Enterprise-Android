@@ -7,7 +7,9 @@ const maximumLifetime = 24 * 60 * 60 * 1000;
 const maximumClockSkew = 60 * 1000;
 const identifier = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 const supportedTypes = new Set(['INTEGER', 'TEXT', 'REAL', 'BLOB', 'NUMERIC']);
-const internalTable = name => /^(?:sqlite_|_cf_)/i.test(name);
+// Confirmed Sites-owned deployment ledger, not CRM business data. Its
+// AUTOINCREMENT/TIMESTAMP schema is managed by the previous hosting provider.
+const internalTable = name => name === '__appgarden_migrations' || /^(?:sqlite_|_cf_)/i.test(name);
 const minimumInteger = -(1n << 63n);
 const maximumInteger = (1n << 63n) - 1n;
 
@@ -130,7 +132,7 @@ function columnsFor(rows, listRow) {
 
 async function manifestFor(db) {
   const [schema, tableList] = await batch(db, [
-    db.prepare("SELECT type,name,tbl_name,rootpage,sql FROM sqlite_master WHERE tbl_name NOT GLOB 'sqlite_*' AND tbl_name NOT GLOB '_cf_*' ORDER BY type,name"),
+    db.prepare("SELECT type,name,tbl_name,rootpage,sql FROM sqlite_master WHERE tbl_name NOT GLOB 'sqlite_*' AND tbl_name NOT GLOB '_cf_*' AND tbl_name<>'__appgarden_migrations' ORDER BY type,name"),
     db.prepare('PRAGMA table_list')
   ]);
   if (!schema.length || schema.length > 1000) unsupported();
