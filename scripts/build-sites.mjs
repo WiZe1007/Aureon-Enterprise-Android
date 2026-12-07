@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const deploymentOrigin = process.env.AUREON_SITE_ORIGIN || "https://aureon-android.nemofresh.chatgpt.site";
-// Our Netlify CDN serves the MP4s with byte-range support. Keep video bytes out
+// Our Cloudflare frontend serves the MP4s with byte-range support. Keep video bytes out
 // of the embedded Worker asset map to avoid inflating its base64 bundle.
-const mediaCdn = "https://aureon-enterprise-android-wize1007.netlify.app";
+const mediaCdn = "https://aureon-enterprise-wize1007.pages.dev";
 const files = [
   "index.html",
   "privacy-policy.html",

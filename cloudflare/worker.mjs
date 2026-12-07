@@ -150,7 +150,8 @@ export function createCloudflareWorker({ fetchImpl = globalThis.fetch, now = Dat
       const pathname = new URL(request.url).pathname;
       if (reservedPaths.has(pathname)) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
       if (pathname === '/api' || pathname.startsWith('/api/')) {
-        const proxy = createCrmProxy({ getSecret: () => env.AUREON_PROXY_SECRET, fetchImpl, now });
+        const proxy = createCrmProxy({ getSecret: () => env.AUREON_PROXY_SECRET,
+          ...(Object.hasOwn(env, 'AUREON_API_ORIGIN') ? { getUpstreamOrigin: () => env.AUREON_API_ORIGIN } : {}), fetchImpl, now });
         return proxy(request, { ip: request.headers.get('CF-Connecting-IP') });
       }
       if (!env.ASSETS?.fetch) return new Response('Static assets are unavailable.', { status: 503, headers: { 'Cache-Control': 'no-store' } });

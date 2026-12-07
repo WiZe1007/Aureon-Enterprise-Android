@@ -1,0 +1,37 @@
+# Copy to a deployment-only configuration and replace the resource IDs with
+# owner-controlled Cloudflare resources. This file is not ready to deploy.
+name = "aureon-platform-api"
+main = "./api-worker.mjs"
+compatibility_date = "2026-12-07"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[limits]
+# Paid Workers is required. Bound a single request's CPU while allowing scrypt
+# sign-in and registration headroom; this is not an account-wide spending cap.
+cpu_ms = 1000
+
+[vars]
+AUREON_PUBLIC_ORIGIN = "https://REPLACE_WITH_OWNER_PAGES_PROJECT.pages.dev"
+AUREON_MAINTENANCE = "1"
+# AUREON_PROXY_SECRET is a runtime secret. Set it with Wrangler secret put;
+# never place its value in this file or browser-facing VITE_ variables.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aureon-platform"
+database_id = "REPLACE_WITH_OWNER_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "REPLACE_WITH_OWNER_PRIVATE_ATTACHMENT_BUCKET"
+
+[observability]
+enabled = true
+head_sampling_rate = 0.05
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+# Log bodies must never include passwords, cookies, tokens or client records.

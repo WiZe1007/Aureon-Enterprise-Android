@@ -1,4 +1,4 @@
-const upstreamOrigin = 'https://aureon-android.nemofresh.chatgpt.site';
+const defaultUpstreamOrigin = 'https://aureon-android.nemofresh.chatgpt.site';
 const timeoutMs = 26_000;
 const encoder = new TextEncoder();
 const hopHeaders = ['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host', 'content-length'];
@@ -72,6 +72,7 @@ function streamResponse(body, signal, cleanup) {
 
 export function createCrmProxy({
   getSecret = () => globalThis.Netlify?.env?.get('AUREON_PROXY_SECRET'),
+  getUpstreamOrigin = () => defaultUpstreamOrigin,
   fetchImpl = globalThis.fetch,
   now = Date.now,
 } = {}) {
@@ -80,9 +81,19 @@ export function createCrmProxy({
     if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) return failure(404, 'not_found', 'Not found.');
     if (request.signal.aborted) return failure(499, 'request_aborted', 'The request was cancelled.');
     let secret;
-    try { secret = await getSecret(); } catch { /* Fail closed without disclosing configuration. */ }
+    let upstreamOrigin;
+    try {
+      secret = await getSecret();
+      // Only deployment configuration selects the upstream. Browser headers,
+      // parameters and redirect responses can never change its destination.
+      const supplied = await getUpstreamOrigin();
+      const configured = new URL(supplied);
+      if (configured.protocol !== 'https:' || configured.username || configured.password
+        || ![configured.origin, `${configured.origin}/`].includes(supplied)) throw new Error('Invalid upstream origin');
+      upstreamOrigin = configured.origin;
+    } catch { /* Fail closed without disclosing configuration. */ }
     const ip = context?.ip;
-    if (typeof secret !== 'string' || secret.length < 32 || typeof ip !== 'string' || ip.length < 3 || ip.length > 64 || !/^[0-9a-f:.]+$/i.test(ip)) {
+    if (!upstreamOrigin || typeof secret !== 'string' || secret.length < 32 || typeof ip !== 'string' || ip.length < 3 || ip.length > 64 || !/^[0-9a-f:.]+$/i.test(ip)) {
       return failure(503, 'proxy_unavailable', 'The CRM service is temporarily unavailable. Please try again.');
     }
 

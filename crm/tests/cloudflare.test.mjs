@@ -69,6 +69,35 @@ test('API routes fail closed without a valid server secret or trusted edge IP', 
   assert.equal(forwarded, 0);
 });
 
+test('an owner-configured API origin replaces Sites without accepting a browser-selected destination', async () => {
+  const calls = [];
+  const instance = createCloudflareWorker({ now: () => stamp, fetchImpl: async (url, init) => {
+    calls.push({ url, headers: init.headers });
+    return Response.json({ ok: true });
+  } });
+  const response = await instance.fetch(new Request(`${origin}/api/auth/session?upstream=https://attacker.example`, {
+    headers: { 'CF-Connecting-IP': '203.0.113.23', 'X-Upstream-Origin': 'https://attacker.example', Origin: origin }
+  }), { AUREON_PROXY_SECRET: secret, AUREON_API_ORIGIN: 'https://aureon-api.example/' });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://aureon-api.example/api/auth/session?upstream=https://attacker.example');
+  assert.equal(calls[0].headers.get('origin'), origin);
+  assert.match(calls[0].headers.get('x-aureon-proxy-signature'), /^[a-f0-9]{64}$/);
+});
+
+test('invalid configured API origins fail closed before forwarding credentials', async () => {
+  let calls = 0;
+  const instance = createCloudflareWorker({ fetchImpl: async () => { calls++; return new Response(); } });
+  for (const apiOrigin of ['', 'http://aureon.example', 'https://user:password@aureon.example',
+    'https://aureon.example/api', 'https://aureon.example?target=elsewhere', 'https://aureon.example#other']) {
+    const response = await instance.fetch(new Request(`${origin}/api/auth/session`, {
+      headers: { 'CF-Connecting-IP': '203.0.113.23', Cookie: 'aureon_crm_session=private' }
+    }), { AUREON_PROXY_SECRET: secret, AUREON_API_ORIGIN: apiOrigin });
+    assert.equal(response.status, 503, apiOrigin);
+  }
+  assert.equal(calls, 0);
+});
+
 test('fixed, open-ended, suffix and oversized-end single ranges yield exact bytes', async () => {
   for (const [range, expected, contentRange] of [
     ['bytes=2-5', '2345', 'bytes 2-5/10'], ['bytes=7-', '789', 'bytes 7-9/10'],

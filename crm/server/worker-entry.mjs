@@ -2,8 +2,10 @@ import routes from '../../dist/.build/assets.mjs';
 import { createWorkerApi } from './worker-api.mjs';
 import { D1StoreAdapter } from './worker-db.mjs';
 import { createTeamSetup } from './worker-setup.mjs';
+import { createMigrationExport } from './migration-export.mjs';
 
 const handlers = new WeakMap();
+const migrationExport = createMigrationExport();
 function apiFor(env) {
   let handlersForEnvironment = handlers.get(env.DB);
   if (!handlersForEnvironment) {
@@ -24,7 +26,15 @@ function decodeBase64(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/_aureon_migration/v1' || url.pathname.startsWith('/_aureon_migration/v1/')) {
+      return migrationExport(request, env);
+    }
     if (url.pathname.startsWith('/api/')) {
+      // All API requests can perform session/rate-limit/cleanup writes, even
+      // GETs. Freeze the entire API during the final consistent transfer.
+      if (env.AUREON_MIGRATION_FREEZE === '1') return Response.json({ error: {
+        code: 'maintenance', message: 'Aureon Platform is being migrated. Please try again shortly.'
+      } }, { status: 503, headers: { 'Cache-Control': 'private, no-store', 'Retry-After': '60', 'X-Content-Type-Options': 'nosniff' } });
       if (!env.DB || !env.BUCKET) return Response.json({ error: { code: 'storage_unavailable', message: 'Storage is not configured. Please contact the Aureon team.' } }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
       const { api, setup } = apiFor(env);
       return url.pathname === '/api/auth/setup-team' ? setup(request) : api(request);
