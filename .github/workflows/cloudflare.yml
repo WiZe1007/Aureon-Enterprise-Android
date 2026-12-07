@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 20
     env:
       CI: 'true'
-      AUREON_SITE_ORIGIN: https://aureon-enterprise-wize1007.pages.dev
+      AUREON_SITE_ORIGIN: https://aureonenterprise-global.com
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - name: Check out the release

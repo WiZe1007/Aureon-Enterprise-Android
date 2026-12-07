@@ -1,8 +1,39 @@
 # Aureon production on Cloudflare
 
-Migration completed on 7 December 2026. The website and Aureon Platform are served
-from <https://aureon-enterprise-wize1007.pages.dev/> and `/crm/` respectively.
-No custom domain has been purchased or connected.
+Migration completed on 7 December 2026. The configured primary addresses are
+<https://aureonenterprise-global.com/> for the website and
+<https://aureonenterprise-global.com/crm/> for Aureon Platform.
+`www.aureonenterprise-global.com` is an additional hostname on the same Pages
+project. The original <https://aureon-enterprise-wize1007.pages.dev/> hostname is
+retained as a fallback during the domain cutover.
+
+DNS resolution alone does not prove that custom-domain HTTPS is ready. Confirm
+the Pages custom-hostname activation, managed certificate and HTTPS checks before
+publishing a release whose canonical origin is the new domain.
+
+## Custom domain and DNS
+
+The domain is registered at Namecheap and its Cloudflare DNS zone is active.
+The registrar nameservers are:
+
+```text
+brian.ns.cloudflare.com
+tara.ns.cloudflare.com
+```
+
+Both web hostnames are associated with the existing Pages project. Their proxied
+DNS records point to `aureon-enterprise-wize1007.pages.dev`: `CNAME @` and
+`CNAME www`. Existing mail DNS was preserved: five MX records to the registrar's
+forwarding service and the existing SPF TXT record. Web routing does not require
+replacing these mail records or creating a separate CRM/API DNS hostname.
+
+Cloudflare manages certificate validation automatically. Wait for its successful
+activation and verify both HTTPS hostnames; do not bypass certificate warnings.
+The primary canonical origin is `https://aureonenterprise-global.com`. The API
+allowlist contains that exact origin, its exact `www` alias and the original Pages
+origin; no wildcard is used. Runtime proxy secrets and the private API origin are
+unchanged. Session cookies remain host-only, so users sign in again on the new
+hostname with their existing credentials; database records are not migrated again.
 
 ## Production resources
 
@@ -32,7 +63,7 @@ request/CPU allowances. No Netlify media URL remains in the Pages artifact.
 Use Node 24 and the existing frozen CRM dependencies:
 
 ```sh
-AUREON_SITE_ORIGIN=https://aureon-enterprise-wize1007.pages.dev node scripts/build-cloudflare.mjs
+AUREON_SITE_ORIGIN=https://aureonenterprise-global.com node scripts/build-cloudflare.mjs
 node --test crm/tests/*.test.mjs
 wrangler deploy --config cloudflare/wrangler-api.toml
 wrangler pages deploy .cloudflare-publish --project-name aureon-enterprise-wize1007 --branch main
@@ -45,7 +76,7 @@ navigation. Production runtime secrets live in Cloudflare, never VITE/source fil
 
 Pages needs server-side `AUREON_API_ORIGIN` and `AUREON_PROXY_SECRET`. Missing or
 invalid upstream configuration fails closed; browser input never chooses a host.
-Keep the API origin allowlist exact, including any future purchased custom domain.
+Keep the API origin allowlist exact, including each hostname actually served.
 A Workers spending limit does not cover D1/R2 charges or the subscription itself.
 
 ## Automatic releases from GitHub
@@ -70,8 +101,11 @@ secrets remain in the existing Cloudflare applications.
 The Actions job uses Node 24, pnpm 10.34.9 and Wrangler 4.171.0. Third-party actions
 are pinned to full commit SHAs. After publication,
 `scripts/check-cloudflare-deployment.mjs` checks the website, compiled CRM assets,
-API/database readiness, direct API denial and byte-range video playback without
-creating client records or sessions.
+API/database readiness with a browser `Origin`, the original Pages hostname,
+rejection of unrelated origins, direct API denial and byte-range video playback
+without creating client records or sessions. The same `AUREON_SITE_ORIGIN`
+controls canonical URLs, metadata, sitemap/robots rewriting and production smoke
+checks, so change it only after the chosen HTTPS hostname is ready.
 
 ## Data transfer and verification
 
@@ -104,10 +138,11 @@ objects were removed. Existing team password hashes match the source snapshot.
 ## Legacy hosting and temporary access
 
 Legacy Netlify automatic builds are stopped to preserve the redirect and avoid
-further build credits. Legacy addresses redirect temporarily to Cloudflare so a future custom domain can
-replace the Pages address without a permanent redirect chain. The old source
-remains frozen with its database intact; there is only one active writer. After
-new target writes, rollback requires reverse synchronization.
+further build credits. Legacy addresses use temporary redirects to Cloudflare.
+The domain cutover does not itself update their destinations: changing a retained
+redirect file in GitHub is insufficient while Netlify builds are stopped. The old
+source remains frozen with its database intact; there is only one active writer.
+After new target writes, rollback requires reverse synchronization.
 
 The temporary `aureon-migration-receiver` Worker has been deleted. Its source and
 strict default-disabled configuration are retained only as migration tooling.

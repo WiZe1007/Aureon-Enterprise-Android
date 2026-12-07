@@ -98,6 +98,34 @@ test('gateway refuses unrelated origins and cross-site requests even with a vali
   assert.equal(env.DB.reads, 0); assert.equal(env.DB.writes, 0);
 });
 
+test('deployed custom and original hostnames accept browser origins without admitting lookalike domains', async t => {
+  const config = await readFile(new URL('../../cloudflare/wrangler-api.toml', import.meta.url), 'utf8');
+  const origins = config.match(/^AUREON_PUBLIC_ORIGIN = "([^"]+)"/m)?.[1];
+  assert.ok(origins, 'The deployed API must have an explicit browser-origin allowlist');
+  const env = { ...setup(t), AUREON_PUBLIC_ORIGIN: origins };
+  const worker = createCloudflareApiWorker();
+  for (const browserOrigin of [
+    'https://aureonenterprise-global.com', 'https://www.aureonenterprise-global.com',
+    'https://aureon-enterprise-wize1007.pages.dev'
+  ]) {
+    const response = await worker.fetch(request('/api/health', { headers: { Origin: browserOrigin } }), env);
+    assert.equal(response.status, 200, browserOrigin);
+    assert.deepEqual(await response.json(), { ok: true });
+  }
+  const reads = env.DB.reads;
+  for (const browserOrigin of [
+    'https://aureonenterprise-global.com.attacker.example',
+    'https://www.aureonenterprise-global.com.attacker.example',
+    'https://other.pages.dev', 'http://aureonenterprise-global.com'
+  ]) {
+    const response = await worker.fetch(request('/api/health', { headers: { Origin: browserOrigin } }), env);
+    assert.equal(response.status, 403, browserOrigin);
+    assert.equal((await response.json()).error.code, 'origin_rejected');
+  }
+  assert.equal(env.DB.reads, reads);
+  assert.equal(env.DB.writes, 0);
+});
+
 test('maintenance blocks reads and writes and never invokes session cleanup or storage', async t => {
   const env = { ...setup(t), AUREON_MAINTENANCE: '1' };
   const worker = createCloudflareApiWorker();

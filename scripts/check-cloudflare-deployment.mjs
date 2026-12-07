@@ -3,7 +3,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 // Read-only production checks: /api/auth/session intentionally is not called,
 // because creating an anonymous session writes to the production database.
-const origin = process.env.AUREON_SITE_ORIGIN || 'https://aureon-enterprise-wize1007.pages.dev';
+const origin = process.env.AUREON_SITE_ORIGIN || 'https://aureonenterprise-global.com';
+const pagesOrigin = 'https://aureon-enterprise-wize1007.pages.dev';
 const apiOrigin = 'https://aureon-platform-api.nemofresh8.workers.dev';
 const parsed = new URL(origin);
 assert.equal(parsed.protocol, 'https:');
@@ -48,9 +49,21 @@ async function verify() {
     assert.ok((await asset.arrayBuffer()).byteLength, 'Platform stylesheet must not be empty');
   }
 
-  const health = await get(`${origin}/api/health`);
+  // Browser mutations send Origin. An Origin-less probe would miss a custom
+  // hostname omitted from the API allowlist even while sign-in was broken.
+  const health = await get(`${origin}/api/health`, { Origin: origin });
   assert.equal(health.status, 200, 'Pages gateway and platform database must be ready');
   assert.deepEqual(await health.json(), { ok: true });
+
+  if (origin !== pagesOrigin) {
+    const previousHost = await get(`${pagesOrigin}/api/health`, { Origin: pagesOrigin });
+    assert.equal(previousHost.status, 200, 'The original Pages hostname must remain usable during domain propagation');
+    assert.deepEqual(await previousHost.json(), { ok: true });
+  }
+
+  const unrelated = await get(`${origin}/api/health`, { Origin: 'https://untrusted.aureon.example' });
+  assert.equal(unrelated.status, 403, 'The gateway must reject an unrelated browser Origin');
+  assert.equal((await unrelated.json()).error?.code, 'origin_rejected');
 
   const direct = await get(`${apiOrigin}/api/health`);
   assert.equal(direct.status, 403, 'Private API must reject calls outside the Pages gateway');
@@ -68,7 +81,7 @@ let finalError;
 for (let attempt = 1; attempt <= 12; attempt++) {
   try {
     await verify();
-    console.log('Cloudflare release verified: website, platform JavaScript, API/database readiness, private API boundary and video playback.');
+    console.log('Cloudflare release verified: website, platform JavaScript, browser Origin checks, API/database readiness, original Pages hostname, private API boundary and video playback.');
     finalError = undefined;
     break;
   } catch (error) {

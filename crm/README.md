@@ -4,11 +4,20 @@ A separate React workspace served at `/crm/`, with a Node.js HTTP API and persis
 
 ## Hosted deployment
 
-Production runs in the owner's Cloudflare account. The website and CRM share one
-origin:
+Production runs in the owner's Cloudflare account. The website and CRM are
+configured to share the primary origin:
 
-- Website: https://aureon-enterprise-wize1007.pages.dev/
-- CRM: https://aureon-enterprise-wize1007.pages.dev/crm/
+- Website: https://aureonenterprise-global.com/
+- CRM: https://aureonenterprise-global.com/crm/
+
+`www.aureonenterprise-global.com` is an additional hostname on the same Pages
+project. The original `https://aureon-enterprise-wize1007.pages.dev` address remains
+available as a fallback. The domain's Cloudflare nameservers are
+`brian.ns.cloudflare.com` and `tara.ns.cloudflare.com`; existing MX and SPF TXT
+records were preserved. Complete the cutover only after custom-domain HTTPS and
+the managed certificate are verified. Session cookies are host-only, so users
+sign in again on the new hostname with their existing email and password; account
+and partnership data stays in the same database.
 
 See [`CLOUDFLARE.md`](../CLOUDFLARE.md) for current resources, deployment, private
 backups and restore instructions. GitHub Actions publishes pushes to `main` after

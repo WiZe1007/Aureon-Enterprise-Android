@@ -2,9 +2,18 @@
 
 Production repository: https://github.com/WiZe1007/Aureon-Enterprise-Android
 
-- Website: https://aureon-enterprise-wize1007.pages.dev/
-- Aureon Platform: https://aureon-enterprise-wize1007.pages.dev/crm/
+- Configured primary website: https://aureonenterprise-global.com/
+- Aureon Platform: https://aureonenterprise-global.com/crm/
+- Additional Pages hostname: https://www.aureonenterprise-global.com/
+- Retained fallback: https://aureon-enterprise-wize1007.pages.dev/
 - Deployment instructions and resource inventory: [CLOUDFLARE.md](CLOUDFLARE.md).
+
+The domain uses Cloudflare nameservers `brian.ns.cloudflare.com` and
+`tara.ns.cloudflare.com`. Apex and `www` CNAME records point to the existing Pages
+project; the imported MX and SPF TXT records are preserved. Confirm custom-domain
+and managed HTTPS certificate activation before completing the canonical cutover.
+The site and platform share one origin, and users sign in on the new hostname
+using their existing credentials.
 
 ## Automatic publication
 
@@ -12,6 +21,9 @@ Production repository: https://github.com/WiZe1007/Aureon-Enterprise-Android
 from that branch. It installs locked dependencies, runs the regression suite,
 builds the website and CRM, publishes the existing API Worker and Pages project,
 and checks the published system. Releases run sequentially.
+`AUREON_SITE_ORIGIN` is configured as `https://aureonenterprise-global.com` and
+controls generated canonical URLs and the production checks. The API retains the
+original Pages origin alongside the exact apex and `www` origins for propagation.
 
 Required repository Actions Secrets are `CLOUDFLARE_ACCOUNT_ID` and
 `CLOUDFLARE_API_TOKEN`. Runtime gateway secrets remain in Cloudflare. Database
