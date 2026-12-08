@@ -59,6 +59,15 @@ async function verify() {
   assert.match(platform.headers.get('x-robots-tag') || '', /noindex/i, 'The private platform must stay out of search results');
   const html = await platform.text();
   assert.match(html, /<title>Aureon Platform<\/title>/);
+  const icons = [...html.matchAll(/<link\b[^>]*\brel=["'](?:icon|apple-touch-icon)["'][^>]*\bhref=["'](\/crm\/assets\/[^"']+\.png)["']/g)];
+  assert.ok(icons.length, 'Platform must declare its bundled Aureon favicon');
+  for (const [, path] of icons) {
+    const icon = await get(new URL(path, origin));
+    assert.equal(icon.status, 200, 'Platform icon must load');
+    assert.match(icon.headers.get('content-type') || '', /image\/png/i);
+    const bytes = new Uint8Array(await icon.arrayBuffer());
+    assert.deepEqual([...bytes.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'Platform icon must contain a PNG image');
+  }
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["'](\/crm\/assets\/[^"']+\.js)["']/g)];
   assert.ok(scripts.length, 'Platform must include its built JavaScript');
   for (const [, path] of scripts) {

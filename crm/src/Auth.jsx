@@ -122,7 +122,7 @@ export default function Auth({ onAuth, demo = false }) {
       </div>
       <section className="auth-card">
         {setupToken !== null ? <TeamSetup token={setupToken} onCancel={clearSetup} onAuth={user => { clearSetup(); onAuth(user); }} /> : <>
-          <div className="auth-heading">
+          <div className="auth-heading" key={mode}>
             <h2>{t(registering ? 'Create your account.' : 'Welcome back.')}</h2>
             <p>{t('Keep track of every step of your partnership.')}</p>
           </div>

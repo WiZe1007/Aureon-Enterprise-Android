@@ -275,13 +275,13 @@ export default function App() {
         </div>
       </header>
       <main className="main-content" id="workspace-content" tabIndex={-1}>
-        <div className="page-heading"><div><h1>{t(title[1])}</h1><p>{t(title[2])}</p></div><div className="page-actions">
+        <div className="page-heading" key={`heading-${activeView}`}><div><h1>{t(title[1])}</h1><p>{t(title[2])}</p></div><div className="page-actions">
           {(demo || data?.demo) && <span className="demo-badge">{t('Demo data')}</span>}
           <span className="today"><Icon name="calendar" size={16} />{formatDate(dateToday())}</span>
           {canAdd && <button className="btn btn-primary" disabled={!data} onClick={() => setModal(activeView === 'payments' && team ? { type: 'payment' } : 'submit')}><Icon name="plus" size={17} />{t(activeView === 'payments' && team ? 'Add payment' : team ? 'Add console' : 'Submit console')}</button>}
         </div></div>
         {loadError && <div className="inline-error" role="alert">{t(loadError)} <button onClick={load}>{t('Try again')}</button></div>}
-        {!data ? <div className="loading-panel" role="status">{t('Loading your workspace…')}</div> : <>
+        {!data ? <div className="loading-panel" role="status">{t('Loading your workspace…')}</div> : <div className="workspace-view" key={activeView}>
           {activeView === 'overview' && <Dashboard data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} onNavigate={navigate} />}
           {activeView === 'consoles' && <ConsoleTable data={data} query={query} onClearQuery={clearQuery} clientId={clientId} initialStatus={listPreset.view === 'consoles' ? listPreset.status : 'all'} onClearClient={() => setClientId('')} onOpen={openRecord} />}
           {activeView === 'applications' && <ApplicationsView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
@@ -291,7 +291,7 @@ export default function App() {
           {activeView === 'notifications' && <NotificationsView data={data} onOpen={openRecord} onSaved={load} />}
           {activeView === 'activity' && <section className="panel full-activity"><div className="section-toolbar"><h2>{t('Activity history')}</h2><span className="count-label">{data.activity.length}</span></div><ActivityList activity={data.activity} consoles={data.consoles} onOpen={openRecord} limit={data.activity.length} /></section>}
           {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} notify={notify} />}
-        </>}
+        </div>}
         <footer className="workspace-footer"><span>© {new Date().getFullYear()} Aureon Enterprise</span><button onClick={load} disabled={refreshing}><span className={`connection-dot ${loadError ? 'offline' : ''}`} />{t(refreshing ? 'Refreshing…' : 'Refresh workspace')}<Icon name="refresh" size={13} /></button></footer>
       </main>
     </div>

@@ -10,4 +10,5 @@ import './control-polish.css';
 import './theme.css';
 import './topbar.css';
 import './auth.css';
+import './workspace-motion.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><ErrorBoundary><I18nProvider><ThemeProvider><App/></ThemeProvider></I18nProvider></ErrorBoundary></React.StrictMode>);
