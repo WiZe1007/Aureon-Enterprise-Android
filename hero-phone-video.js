@@ -18,6 +18,7 @@
     const listeners = new AbortController();
     const on = (target, name, handler, options = {}) => target?.addEventListener?.(name, handler, { ...options, signal: listeners.signal });
     let language = document.documentElement.lang || 'en';
+    let lightTheme = document.documentElement.dataset.theme === 'light';
     let visible = false;
     let activePage = true;
     let alive = true;
@@ -35,18 +36,23 @@
     let observer;
 
     const staticMode = () => reduced.matches || Boolean(connection?.saveData);
-    const shouldPlay = () => alive && activePage && !document.hidden && visible && !userPaused && !failed
-      && (manualOverride || (!staticMode() && !blocked));
+    const canAnimate = () => alive && activePage && !document.hidden && visible && !userPaused
+      && (manualOverride || !staticMode());
+    const shouldPlay = () => !lightTheme && canAnimate() && !failed && (manualOverride || !blocked);
+    const lightMoving = () => lightTheme && canAnimate();
 
     function render() {
       if (!alive) return;
-      const playing = !video.paused && !video.ended;
-      wrapper.dataset.heroState = failed ? 'error' : loading || pending !== null ? 'loading' : playing ? 'playing'
-        : loaded || userPaused || blocked ? 'paused' : 'idle';
-      wrapper.classList.toggle('hero-video-ready', ready && (!staticMode() || manualOverride));
+      const playing = lightTheme ? lightMoving() : !video.paused && !video.ended;
+      const modeFailed = !lightTheme && failed;
+      const modePending = !lightTheme && (loading || pending !== null);
+      wrapper.dataset.heroState = modeFailed ? 'error' : modePending ? 'loading' : playing ? 'playing'
+        : lightTheme || loaded || userPaused || blocked ? 'paused' : 'idle';
+      wrapper.classList.toggle('hero-light-motion-running', lightMoving());
+      wrapper.classList.toggle('hero-video-ready', !lightTheme && ready && (!staticMode() || manualOverride));
       const locale = String(language).toLowerCase().split('-')[0];
       const text = copy[Object.hasOwn(copy, locale) ? locale : 'en'];
-      const action = failed ? 'retry' : playing || pending !== null ? 'pause' : 'play';
+      const action = modeFailed ? 'retry' : playing || modePending ? 'pause' : 'play';
       toggle.setAttribute('aria-label', text[action]);
       toggle.setAttribute('title', text[action]);
       toggle.removeAttribute('aria-pressed');
@@ -65,7 +71,7 @@
       if (!alive || failed) return;
       failed = true;
       ready = false;
-      manualOverride = false;
+      if (!lightTheme) manualOverride = false;
       loaded = false;
       pause();
       // Release a failed resource; only an explicit retry may request it again.
@@ -117,6 +123,9 @@
 
     function synchronize() {
       if (!alive) return;
+      // Light artwork has its own motion; never request or run the dark film
+      // behind it. Pausing also invalidates play promises from the prior theme.
+      if (lightTheme) { pause(); return; }
       if (shouldPlay()) play(); else pause();
     }
 
@@ -143,14 +152,16 @@
     }
 
     on(toggle, 'click', () => {
-      if (pending !== null || (!video.paused && !video.ended)) {
+      if (lightMoving() || (!lightTheme && (pending !== null || (!video.paused && !video.ended)))) {
         userPaused = true;
         pause();
       } else {
         userPaused = false;
         manualOverride = true;
-        blocked = false;
-        failed = false;
+        if (!lightTheme) {
+          blocked = false;
+          failed = false;
+        }
         synchronize();
       }
     });
@@ -173,6 +184,14 @@
     on(document, 'aureon:languagechange', event => {
       language = event.detail?.language || document.documentElement.lang || 'en';
       render();
+    });
+    on(document, 'aureon:themechange', event => {
+      const nextLight = (event.detail?.theme || document.documentElement.dataset.theme) === 'light';
+      if (nextLight === lightTheme) return;
+      lightTheme = nextLight;
+      ready = false;
+      pause();
+      measureVisibility();
     });
     if (reduced.addEventListener) on(reduced, 'change', preferencesChanged);
     else reduced.addListener?.(preferencesChanged);
@@ -203,7 +222,7 @@
       observer?.disconnect();
       reduced.removeListener?.(preferencesChanged);
       listeners.abort();
-      wrapper.classList.remove('hero-video-ready');
+      wrapper.classList.remove('hero-video-ready', 'hero-light-motion-running');
       delete wrapper.dataset.heroState;
       toggle.hidden = true;
     }, { once: true });

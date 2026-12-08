@@ -12,23 +12,54 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-[data-hero-poster] { transition: opacity .2s ease; }
+[data-hero-poster] { transition: opacity .2s ease; animation: none; }
 .hero-video-ready [data-hero-poster] { opacity: 0; animation: none; }
 .hero-video-ready .hero-phone-video { opacity: 1; }
 .hero-video-tones { position: absolute; pointer-events: none; }
-/* Remove the black studio backdrop while keeping the phone's dark body solid.
-   The fixed phone pose makes a conservative interior matte possible. */
-:root[data-theme='light'] .hero-phone-video {
+/* Light mode has its own silver studio artwork. Keeping the white-backed
+   render and blending it gently is cleaner than keying a dark film by luma. */
+.hero-light-sheen { display: none; }
+:root[data-theme='light'] .company-visual { mix-blend-mode: multiply; }
+:root[data-theme='light'] .company-visual .hero-phone-video { display: none; }
+:root[data-theme='light'] .company-visual [data-hero-poster] {
+  opacity: 1;
   mix-blend-mode: normal;
-  filter: url('#hero-motion-light-tone');
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), radial-gradient(ellipse 120% 65% at 50% 35%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), radial-gradient(ellipse 120% 65% at 50% 35%, #000 78%, transparent 100%);
+  filter: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 96%, transparent), linear-gradient(#000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 96%, transparent), linear-gradient(#000 0%, #000 80%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  animation: hero-silver-float 10s ease-in-out infinite;
+  animation-play-state: paused;
+}
+:root[data-theme='light'] .hero-light-sheen {
+  display: block;
+  z-index: 2;
+  aspect-ratio: 1407 / 1118;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.62) 49%, transparent 63%) 160% 0 / 280% 100% no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 27% 29% at 56% 42%, #000 15%, transparent 100%);
+  mask-image: radial-gradient(ellipse 27% 29% at 56% 42%, #000 15%, transparent 100%);
+  mix-blend-mode: soft-light;
+  animation: hero-silver-float 10s ease-in-out infinite, hero-silver-sheen 10s ease-in-out infinite;
+  animation-play-state: paused;
+}
+:root[data-theme='light'] .hero-light-motion-running [data-hero-poster],
+:root[data-theme='light'] .hero-light-motion-running .hero-light-sheen { animation-play-state: running; }
+@keyframes hero-silver-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -9px; rotate: -.4deg; }
+}
+@keyframes hero-silver-sheen {
+  0%, 25% { background-position: 160% 0; opacity: 0; }
+  35% { opacity: .7; }
+  65% { opacity: .7; }
+  75%, 100% { background-position: -60% 0; opacity: 0; }
 }
 .hero-motion-toggle {
   position: absolute;
   z-index: 4;
   right: 12px;
-  bottom: 24px;
+  bottom: 64px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -63,4 +94,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-phone-video, [data-hero-poster], .hero-motion-toggle { transition: none; }
+  /* Runtime keeps both modes paused until the visitor explicitly presses play.
+     Override the site's global one-frame rule only for that deliberate choice. */
+  :root[data-theme='light'] .hero-light-motion-running [data-hero-poster],
+  :root[data-theme='light'] .hero-light-motion-running .hero-light-sheen {
+    animation-duration: 10s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
