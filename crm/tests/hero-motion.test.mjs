@@ -53,7 +53,11 @@ function hero({theme = 'light', reduced = false, saveData = false, deferredPlay 
   video.dataset = {src: 'hero-desktop.mp4', mobileSrc: 'hero-mobile.mp4'};
   video.paused = true;
   video.ended = false;
-  video.load = () => { if (video.getAttribute('src')) requests.push(video.getAttribute('src')); };
+  video.currentTime = 0;
+  video.load = () => {
+    video.currentTime = 0;
+    if (video.getAttribute('src')) requests.push(video.getAttribute('src'));
+  };
   video.pause = () => {
     if (!video.paused) { video.paused = true; emit(video, 'pause'); }
   };
@@ -78,7 +82,6 @@ function hero({theme = 'light', reduced = false, saveData = false, deferredPlay 
   });
   return {
     wrapper, video, toggle, label, requests, preference, connection,
-    get moving() { return wrapper.classList.contains('hero-light-motion-running'); },
     get filmVisible() { return wrapper.classList.contains('hero-video-ready'); },
     click: () => emit(toggle, 'click'),
     theme(next) {
@@ -100,92 +103,110 @@ function hero({theme = 'light', reduced = false, saveData = false, deferredPlay 
   };
 }
 
-test('light artwork never requests a film and pause intent survives theme changes', async () => {
-  const app = hero();
-  assert.equal(app.moving, true);
-  assert.equal(app.filmVisible, false);
-  assert.equal(app.video.getAttribute('src'), null);
-  assert.deepEqual(app.requests, []);
-  assert.equal(app.toggle.getAttribute('aria-label'), 'Pause animation');
+test('both themes play the real film and keep the poster until a decoded frame is ready', async () => {
+  for (const theme of ['light', 'dark']) {
+    const app = hero({theme});
+    assert.deepEqual(app.requests, ['hero-desktop.mp4']);
+    assert.equal(app.video.paused, false);
+    assert.equal(app.filmVisible, false);
+    await settle();
+    assert.equal(app.filmVisible, false, 'a fulfilled play promise is not a decoded frame');
+    app.decoded();
+    assert.equal(app.filmVisible, true);
+    assert.equal(app.wrapper.dataset.heroState, 'playing');
+    assert.equal(app.toggle.getAttribute('aria-label'), 'Pause animation');
+    app.destroy();
+  }
+});
 
-  app.click();
-  assert.equal(app.moving, false);
-  assert.equal(app.toggle.getAttribute('aria-label'), 'Play animation');
+test('theme changes preserve the same film, playback position, readiness and user pause', async () => {
+  const app = hero({deferredPlay: true});
+  app.video.currentTime = 3.25;
   app.theme('dark');
-  app.theme('light');
-  assert.equal(app.moving, false);
-  assert.equal(app.video.paused, true);
-  assert.deepEqual(app.requests, []);
-
-  app.click();
-  assert.equal(app.moving, true);
-  app.theme('dark');
+  assert.equal(app.wrapper.dataset.heroState, 'loading');
+  app.resolvePlay();
   await settle();
   app.decoded();
-  assert.equal(app.moving, false);
-  assert.equal(app.filmVisible, true);
+  app.theme('light');
   assert.equal(app.video.paused, false);
-  assert.deepEqual(app.requests, ['hero-desktop.mp4']);
+  assert.equal(app.video.currentTime, 3.25);
+  assert.equal(app.filmVisible, true);
+
+  app.click();
+  app.theme('dark');
   app.theme('light');
   assert.equal(app.video.paused, true);
-  assert.equal(app.filmVisible, false);
-  assert.equal(app.moving, true);
+  assert.equal(app.video.currentTime, 3.25);
+  assert.equal(app.filmVisible, true, 'a user-paused frame stays visible');
+  assert.equal(app.toggle.getAttribute('aria-label'), 'Play animation');
+  app.click();
+  app.resolvePlay();
+  await settle();
+  assert.equal(app.video.paused, false);
+  assert.deepEqual(app.requests, ['hero-desktop.mp4']);
   app.destroy();
 });
 
-test('late video readiness and resolved play promises cannot replace the light artwork', async () => {
-  const app = hero({theme: 'dark', deferredPlay: true});
-  assert.equal(app.wrapper.dataset.heroState, 'loading');
-  app.theme('light');
-  // A readiness event from the old attempt can arrive after the theme changed.
-  app.video.paused = false;
-  emit(app.video, 'play');
-  app.decoded();
-  app.resolvePlay();
-  await settle();
-  assert.equal(app.video.paused, true);
-  assert.equal(app.filmVisible, false);
-  assert.equal(app.moving, true);
-  assert.equal(app.toggle.getAttribute('aria-label'), 'Pause animation');
-  assert.deepEqual(app.requests, ['hero-desktop.mp4']);
-  app.destroy();
+test('late play and readiness cannot resume a film after it leaves the screen or is destroyed', async () => {
+  for (const theme of ['light', 'dark']) {
+    const app = hero({theme, deferredPlay: true});
+    app.visible(false);
+    app.video.paused = false;
+    emit(app.video, 'play');
+    app.decoded();
+    app.resolvePlay();
+    await settle();
+    assert.equal(app.video.paused, true);
+    assert.equal(app.filmVisible, false);
+
+    app.visible(true);
+    app.destroy();
+    // Completion of an outstanding play attempt must not revive disposed media.
+    app.video.paused = false;
+    app.resolvePlay();
+    await settle();
+    assert.equal(app.video.paused, true);
+    assert.equal(app.filmVisible, false);
+    assert.equal(app.wrapper.dataset.heroState, undefined);
+  }
 });
 
 test('reduced motion and data saving default to still artwork but allow explicit play', async () => {
   for (const theme of ['light', 'dark']) {
     for (const preference of [{reduced: true}, {saveData: true}]) {
       const app = hero({theme, ...preference});
-      assert.equal(app.moving, false);
       assert.equal(app.video.paused, true);
       assert.deepEqual(app.requests, []);
       assert.equal(app.toggle.getAttribute('aria-label'), 'Play animation');
       app.click();
       await settle();
-      if (theme === 'light') {
-        assert.equal(app.moving, true);
-        assert.deepEqual(app.requests, []);
-      } else {
-        app.decoded();
-        assert.equal(app.video.paused, false);
-        assert.equal(app.filmVisible, true);
-      }
+      app.decoded();
+      assert.equal(app.video.paused, false);
+      assert.equal(app.filmVisible, true);
+      assert.deepEqual(app.requests, ['hero-desktop.mp4']);
       assert.equal(app.toggle.getAttribute('aria-label'), 'Pause animation');
       app.click();
-      assert.equal(app.moving, false);
       assert.equal(app.video.paused, true);
       app.destroy();
     }
   }
 });
 
-test('enabling a motion preference stops the current motion and clears prior manual permission', () => {
+test('enabling a motion preference stops playback and clears prior manual permission', async () => {
   const app = hero();
+  await settle();
+  app.decoded();
   app.reduce(true);
-  assert.equal(app.moving, false);
+  assert.equal(app.video.paused, true);
+  assert.equal(app.filmVisible, false);
   app.click();
-  assert.equal(app.moving, true);
+  await settle();
+  app.decoded();
+  assert.equal(app.video.paused, false);
+  assert.equal(app.filmVisible, true);
   app.saveData(true);
-  assert.equal(app.moving, false);
+  assert.equal(app.video.paused, true);
+  assert.equal(app.filmVisible, false);
   assert.equal(app.toggle.getAttribute('aria-label'), 'Play animation');
   app.destroy();
 });
@@ -196,28 +217,24 @@ test('visibility and page lifecycle suspend motion while an explicit pause remai
     await settle();
     app.decoded();
     app.visible(false);
-    assert.equal(app.moving, false);
     assert.equal(app.video.paused, true);
     app.visible(true);
     await settle();
-    assert.equal(app.moving || !app.video.paused, true);
+    assert.equal(app.video.paused, false);
     app.hidden(true);
-    assert.equal(app.moving, false);
     assert.equal(app.video.paused, true);
     app.hidden(false);
     app.pagehide();
-    assert.equal(app.moving, false);
     assert.equal(app.video.paused, true);
     app.pageshow();
     await settle();
-    assert.equal(app.moving || !app.video.paused, true);
+    assert.equal(app.video.paused, false);
     app.click();
     app.visible(false);
     app.visible(true);
     app.pagehide();
     app.pageshow();
     await settle();
-    assert.equal(app.moving, false);
     assert.equal(app.video.paused, true);
     assert.equal(app.toggle.getAttribute('aria-label'), 'Play animation');
     app.destroy();
@@ -227,7 +244,6 @@ test('visibility and page lifecycle suspend motion while an explicit pause remai
 test('destroy stops motion and disconnects controls and lifecycle listeners', () => {
   const app = hero();
   app.destroy();
-  assert.equal(app.moving, false);
   assert.equal(app.filmVisible, false);
   assert.equal(app.toggle.hidden, true);
   assert.equal(app.wrapper.dataset.heroState, undefined);
@@ -239,6 +255,6 @@ test('destroy stops motion and disconnects controls and lifecycle listeners', ()
   app.reduce(false);
   app.pageshow();
   assert.equal(app.video.paused, true);
-  assert.deepEqual(app.requests, []);
+  assert.deepEqual(app.requests, ['hero-desktop.mp4']);
   assert.equal(app.wrapper.dataset.heroState, undefined);
 });
