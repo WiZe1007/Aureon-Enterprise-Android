@@ -1,4 +1,4 @@
-/* An OS-rendered pointer: no follower, motion loop, glow or hidden native cursor.
+/* Native fallback for the animated pointer, with no glow or trail.
    The angular inset echoes Aureon's A; the tip/hotspot stays at (3, 2).
    Only precise desktop pointers opt in. System contrast modes keep native cursors. */
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
@@ -31,4 +31,74 @@
   :root textarea:enabled,
   :root input:enabled:is(:not([type]), [type='text'], [type='email'], [type='search'], [type='password'], [type='tel'], [type='url'], [type='number']),
   :root [contenteditable]:not([contenteditable='false']) { cursor: text; }
+}
+
+/* A single decorative arrow animates around the exact same tip as the native
+   fallback. Only the inner shape eases; its outer position never transitions. */
+.aureon-cursor-motion { display: none; }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :root {
+    --aureon-pointer-fill: #c7ff00;
+    --aureon-pointer-facet: #243214;
+    --aureon-pointer-action-fill: #f4f5ef;
+    --aureon-pointer-action-facet: #79a000;
+  }
+  :root[data-theme='light'] {
+    --aureon-pointer-fill: #1c281f;
+    --aureon-pointer-facet: #c7ff00;
+    --aureon-pointer-action-fill: #c7ff00;
+    --aureon-pointer-action-facet: #243214;
+  }
+  .aureon-cursor-motion {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2147483647;
+    display: block;
+    width: 28px;
+    height: 32px;
+    margin: 0;
+    pointer-events: none;
+    user-select: none;
+    isolation: isolate;
+    contain: layout style;
+    --aureon-cursor-scale: 1;
+  }
+  .aureon-cursor-motion[hidden] { display: none; }
+  .aureon-cursor-motion .aureon-cursor-shape {
+    display: block;
+    width: 28px;
+    height: 32px;
+    overflow: visible;
+    transform-origin: 3px 2px;
+    transform: rotate(var(--aureon-cursor-tilt, 0deg)) scale(var(--aureon-cursor-scale));
+    transition: transform 240ms cubic-bezier(.2, 1.35, .35, 1);
+  }
+  .aureon-cursor-motion .aureon-cursor-edge {
+    fill: var(--aureon-pointer-fill);
+    stroke: #f4f5ef;
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .aureon-cursor-motion .aureon-cursor-body {
+    fill: var(--aureon-pointer-fill);
+    stroke: #152010;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .aureon-cursor-motion .aureon-cursor-facet {
+    fill: var(--aureon-pointer-facet);
+    stroke: none;
+  }
+  .aureon-cursor-motion :is(.aureon-cursor-edge, .aureon-cursor-body, .aureon-cursor-facet) {
+    transition: fill 160ms ease;
+  }
+  .aureon-cursor-motion.is-action {
+    --aureon-cursor-scale: 1.08;
+    --aureon-pointer-fill: var(--aureon-pointer-action-fill);
+    --aureon-pointer-facet: var(--aureon-pointer-action-facet);
+  }
+  .aureon-cursor-motion.is-pressed { --aureon-cursor-scale: .86; }
+  .aureon-cursor-motion.is-pressed .aureon-cursor-shape { transition-duration: 80ms; }
+  :root .aureon-cursor-native-hidden { cursor: none !important; }
 }
