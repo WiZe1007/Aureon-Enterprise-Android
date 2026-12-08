@@ -17,6 +17,10 @@ class Node extends EventTarget {
     this.classes = new Set();
     this.attributes = new Map();
     this.cursor = branded;
+    this.kind = 'arrow';
+    this.action = '0';
+    this.clientWidth = this.scrollWidth = 300;
+    this.clientHeight = this.scrollHeight = 150;
     this.classList = {
       add: (...names) => names.forEach(name => this.classes.add(name)),
       remove: (...names) => names.forEach(name => this.classes.delete(name)),
@@ -29,7 +33,11 @@ class Node extends EventTarget {
   appendChild(child) { child.parent = this; this.children.push(child); }
   contains(child) { return child === this || this.children.some(node => node.contains(child)); }
   remove() { this.parent.children = this.parent.children.filter(node => node !== this); }
-  closest(selector) { return selector.startsWith('select') ? this.nativeControl ? this : null : this.unavailable ? this : null; }
+  closest(selector) {
+    if (selector === 'textarea') return this.tagName === 'TEXTAREA' ? this : null;
+    return selector.startsWith('select') ? this.nativeControl ? this : null : this.unavailable ? this : null;
+  }
+  getBoundingClientRect() { return { left: 0, top: 0, right: 300, bottom: 150 }; }
 }
 
 function emit(target, name, values = {}) {
@@ -74,7 +82,11 @@ function setup({ allowed = true, validCss = true } = {}) {
         position: validCss ? 'fixed' : 'static', pointerEvents: validCss ? 'none' : 'auto',
         display: node.hidden ? 'none' : 'block', visibility: 'visible'
       };
-      return { cursor: node.classes.has(hiddenClass) ? 'none' : node.cursor };
+      return {
+        cursor: node.classes.has(hiddenClass) ? 'none' : node.cursor,
+        resize: node.resize || 'none', direction: 'ltr',
+        getPropertyValue: name => name === '--aureon-cursor-kind' ? node.kind : node.action
+      };
     }
   });
   return {
@@ -112,19 +124,43 @@ test('animation opts in only with usable CSS and keeps the same immediate click 
   app.close();
 });
 
-test('text, resize, native dragging and unavailable controls keep their normal cursor', () => {
+test('arrow and text share one visible layer and retain the same hotspot during text selection', () => {
   const app = setup();
   app.pointer();
-  const text = app.hit(Object.assign(new Node(), { cursor: 'text' }));
+  const overlay = app.overlay;
+  const text = app.hit(Object.assign(new Node(), { cursor: 'text', kind: 'text' }));
   app.pointer();
-  assert.equal(app.overlay.hidden, true);
+  assert.equal(app.overlay, overlay);
+  assert.equal(overlay.hidden, false);
+  assert.equal(overlay.classes.has('is-text'), true);
+  assert.equal(overlay.style.transform, 'translate3d(97px, 78px, 0)');
+  assert.equal(overlay.style['--aureon-cursor-tilt'], '0deg');
+  assert.equal(text.classes.has(hiddenClass), true);
   assert.equal(app.body.classes.has(hiddenClass), false);
   app.pointer('pointerdown');
+  assert.equal(overlay.classes.has('is-pressed'), false, 'Editing must not compress or tilt the I-beam');
+  emit(app.document, 'gotpointercapture');
+  assert.equal(overlay.hidden, false, 'Text selection capture must not introduce a native cursor handoff');
   app.hit();
   app.pointer('pointermove', { buttons: 1 });
-  assert.equal(app.overlay.hidden, true, 'Selecting text must not turn into an animated pointer while dragging');
+  assert.equal(overlay.hidden, false);
+  assert.equal(overlay.classes.has('is-text'), true, 'Keep I-beam while selection crosses background');
+  emit(app.window, 'scroll');
+  assert.equal(overlay.hidden, true);
+  app.pointer('pointermove', { buttons: 1 });
+  assert.equal(overlay.hidden, false);
+  assert.equal(overlay.classes.has('is-text'), true, 'Selection auto-scroll must preserve beam mode until release');
+  emit(app.document, 'lostpointercapture');
   app.pointer('pointerup');
-  assert.equal(app.overlay.hidden, false);
+  assert.equal(overlay.hidden, false);
+  assert.equal(overlay.classes.has('is-text'), false);
+  assert.equal(app.body.classes.has(hiddenClass), true);
+  app.close();
+});
+
+test('resize, native dragging and unavailable controls keep their normal cursor', () => {
+  const app = setup();
+  app.pointer();
   const native = app.hit(Object.assign(new Node(), { nativeControl: true }));
   app.pointer();
   assert.equal(app.overlay.hidden, true);
@@ -139,13 +175,30 @@ test('text, resize, native dragging and unavailable controls keep their normal c
   app.hit(Object.assign(new Node(), { unavailable: true }));
   app.pointer();
   assert.equal(app.overlay.hidden, true);
-  assert.equal(text.classes.has(hiddenClass), false);
+  app.close();
+});
+
+test('textarea text stays continuous while native resize handles and scrollbars remain accessible', () => {
+  const app = setup();
+  const field = app.hit(Object.assign(new Node(), { tagName: 'TEXTAREA', cursor: 'text', kind: 'text', resize: 'vertical' }));
+  app.pointer();
+  assert.equal(app.overlay.hidden, false);
+  assert.equal(app.overlay.classes.has('is-text'), true);
+  app.pointer('pointermove', { clientX: 290, clientY: 145 });
+  assert.equal(app.overlay.hidden, true);
+  assert.equal(field.classes.has(hiddenClass), false);
+  field.scrollHeight = 300;
+  app.pointer('pointermove', { clientX: 295, clientY: 80 });
+  assert.equal(app.overlay.hidden, true);
+  app.pointer();
+  assert.equal(app.overlay.hidden, false);
+  assert.equal(app.overlay.classes.has('is-text'), true);
   app.close();
 });
 
 test('click feedback yields to a newly busy control and ignores its own visibility mutations', () => {
   const app = setup();
-  const button = app.hit(Object.assign(new Node(), { cursor: branded.replace('default', 'pointer') }));
+  const button = app.hit(Object.assign(new Node(), { cursor: branded.replace('default', 'pointer'), action: '1' }));
   app.pointer();
   assert.equal(app.overlay.classes.has('is-action'), true);
   app.pointer('pointerdown');
