@@ -18,6 +18,7 @@ const files = [
   "app.js",
   "motion.js",
   "motion.css",
+  "brand-cursor.css",
   "orbital-field.js",
   "orbital-interaction.js",
   "orbital-experience.css",

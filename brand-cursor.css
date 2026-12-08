@@ -1,0 +1,34 @@
+/* An OS-rendered pointer: no follower, motion loop, glow or hidden native cursor.
+   The angular inset echoes Aureon's A; the tip/hotspot stays at (3, 2).
+   Only precise desktop pointers opt in. System contrast modes keep native cursors. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --aureon-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%23243214%22%2F%3E%3C%2Fsvg%3E") 3 2;
+    --aureon-cursor-action: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23f4f5ef%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23f4f5ef%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%2379a000%22%2F%3E%3C%2Fsvg%3E") 3 2;
+  }
+  :root[data-theme='light'] {
+    --aureon-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%231c281f%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%231c281f%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%23c7ff00%22%2F%3E%3C%2Fsvg%3E") 3 2;
+    --aureon-cursor-action: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%23243214%22%2F%3E%3C%2Fsvg%3E") 3 2;
+  }
+  html, body { cursor: var(--aureon-cursor), default; }
+
+  /* Explicit selectors beat component-level pointer declarations, while the
+     native cursor still owns disabled, busy and specialised control states. */
+  :root :is(
+    a[href]:not([aria-disabled='true']),
+    button:enabled:not([aria-disabled='true']),
+    [role='button']:not(:disabled):not([aria-disabled='true']),
+    [role='option']:not(:disabled):not([aria-disabled='true']),
+    summary,
+    select:enabled:not([aria-disabled='true']),
+    input:is([type='range'], [type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset']):enabled,
+    .calculator-bonus:not(.is-disabled),
+    .form-consent:has(input:enabled)
+  ) { cursor: var(--aureon-cursor-action), pointer; }
+
+  /* Keep familiar selection, insertion and resize affordances. */
+  :root :is(p, h1, h2, h3, h4, h5, h6, dt, dd, blockquote, figcaption):not(:where(a *, button *, summary *, [role='button'] *)),
+  :root textarea:enabled,
+  :root input:enabled:is(:not([type]), [type='text'], [type='email'], [type='search'], [type='password'], [type='tel'], [type='url'], [type='number']),
+  :root [contenteditable]:not([contenteditable='false']) { cursor: text; }
+}
