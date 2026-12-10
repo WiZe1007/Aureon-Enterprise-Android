@@ -4,10 +4,14 @@
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   :root {
     --aureon-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%23243214%22%2F%3E%3C%2Fsvg%3E") 3 2;
+    --aureon-cursor-text: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2232%22%20viewBox%3D%220%200%2024%2032%22%3E%3Cpath%20d%3D%22M8%205H16M12%205V27M8%2027H16%22%20fill%3D%22none%22%20stroke%3D%22%23152010%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22square%22%2F%3E%3Cpath%20d%3D%22M8%205H16M12%205V27M8%2027H16%22%20fill%3D%22none%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22square%22%2F%3E%3Cpath%20d%3D%22M8%205H16M8%2027H16%22%20fill%3D%22none%22%20stroke%3D%22%23c7ff00%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22square%22%2F%3E%3C%2Fsvg%3E") 12 16;
+    --aureon-caret-color: #c7ff00;
     --aureon-cursor-action: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23f4f5ef%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23f4f5ef%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%2379a000%22%2F%3E%3C%2Fsvg%3E") 3 2;
   }
   :root[data-theme='light'] {
     --aureon-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%231c281f%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%231c281f%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%23c7ff00%22%2F%3E%3C%2Fsvg%3E") 3 2;
+    --aureon-cursor-text: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2232%22%20viewBox%3D%220%200%2024%2032%22%3E%3Cpath%20d%3D%22M8%205H16M12%205V27M8%2027H16%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22square%22%2F%3E%3Cpath%20d%3D%22M8%205H16M12%205V27M8%2027H16%22%20fill%3D%22none%22%20stroke%3D%22%231c281f%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22square%22%2F%3E%3Cpath%20d%3D%22M8%205H16M8%2027H16%22%20fill%3D%22none%22%20stroke%3D%22%23587400%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22square%22%2F%3E%3C%2Fsvg%3E") 12 16;
+    --aureon-caret-color: #476500;
     --aureon-cursor-action: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2232%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23f4f5ef%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%2024%2015.8%2014.5%2017.1%2019.8%2026.3%2016.4%2028.3%2011.1%2019.1%204.6%2025.4Z%22%20fill%3D%22%23c7ff00%22%20stroke%3D%22%23152010%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%208.2%2017.1%2014.5%2012.5%2015.2%208.2%2019.1Z%22%20fill%3D%22%23243214%22%2F%3E%3C%2Fsvg%3E") 3 2;
   }
   html, body {
@@ -34,14 +38,28 @@
     --aureon-cursor-action-state: 1;
   }
 
-  /* Keep one arrow across reading copy, including whitespace. Editing fields
-     have an explicit beam mode; native selection and the caret stay intact. */
+  /* A native SVG beam keeps selection and editing under browser control. It
+     remains branded when animation is disabled or JavaScript is unavailable. */
+  :root :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, td, th, pre, code),
   :root textarea:enabled,
   :root input:enabled:is(:not([type]), [type='text'], [type='email'], [type='search'], [type='password'], [type='tel'], [type='url'], [type='number']),
   :root [contenteditable]:not([contenteditable='false']) {
-    cursor: text;
+    cursor: var(--aureon-cursor-text), text;
     --aureon-cursor-kind: text;
     --aureon-cursor-action-state: 0;
+    caret-color: var(--aureon-caret-color);
+  }
+  /* A button's nested spans, headings and SVGs keep the same action cursor. */
+  :root :is(a[href], button:enabled, [role='button'], [role='option'], summary) :is(p, h1, h2, h3, h4, h5, h6, li, pre, code) {
+    cursor: var(--aureon-cursor-action), pointer;
+    --aureon-cursor-kind: arrow;
+    --aureon-cursor-action-state: 1;
+  }
+  /* Selection can cross element boundaries or auto-scroll. Keep one branded
+     beam until release instead of changing to the arrow or a system I-beam. */
+  :root.aureon-cursor-selecting,
+  :root.aureon-cursor-selecting * {
+    cursor: var(--aureon-cursor-text), text !important;
   }
 }
 
@@ -54,16 +72,12 @@
     --aureon-pointer-facet: #243214;
     --aureon-pointer-action-fill: #f4f5ef;
     --aureon-pointer-action-facet: #79a000;
-    --aureon-text-ink: #f4f5ef;
-    --aureon-text-outline: #152010;
   }
   :root[data-theme='light'] {
     --aureon-pointer-fill: #1c281f;
     --aureon-pointer-facet: #c7ff00;
     --aureon-pointer-action-fill: #c7ff00;
     --aureon-pointer-action-facet: #243214;
-    --aureon-text-ink: #1c281f;
-    --aureon-text-outline: #f4f5ef;
   }
   .aureon-cursor-motion {
     position: fixed;
@@ -91,31 +105,7 @@
     transform-origin: 3px 2px;
     opacity: 1;
     transform: rotate(var(--aureon-cursor-tilt, 0deg)) scale(var(--aureon-cursor-scale));
-    transition: transform 180ms cubic-bezier(.2, 1.2, .35, 1), opacity 80ms ease;
-  }
-  .aureon-cursor-motion .aureon-cursor-text {
-    opacity: 0;
-    transform-origin: 3px 2px;
-    transform: scaleY(.7);
-    transition: opacity 80ms ease, transform 100ms ease;
-  }
-  .aureon-cursor-motion.is-text .aureon-cursor-arrow {
-    opacity: 0;
-    transform: scale(.55);
-  }
-  .aureon-cursor-motion.is-text .aureon-cursor-text {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  .aureon-cursor-motion .aureon-cursor-text-edge {
-    fill: none;
-    stroke: var(--aureon-text-outline);
-    stroke-width: 3.2;
-  }
-  .aureon-cursor-motion .aureon-cursor-text-ink {
-    fill: none;
-    stroke: var(--aureon-text-ink);
-    stroke-width: 1.4;
+    transition: transform 140ms cubic-bezier(.2, 1, .35, 1);
   }
   .aureon-cursor-motion .aureon-cursor-edge {
     fill: var(--aureon-pointer-fill);

@@ -1,6 +1,7 @@
 (() => {
   const preference = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
   const hiddenClass = 'aureon-cursor-native-hidden';
+  const selectionClass = 'aureon-cursor-selecting';
   const shape = 'M3 2 24 15.8 14.5 17.1 19.8 26.3 16.4 28.3 11.1 19.1 4.6 25.4Z';
   const nativeControls = 'select, iframe, object, embed, input:is([type="range"], [type="file"], [type="color"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"])';
   let dispose = () => {};
@@ -23,42 +24,52 @@
       arrow.appendChild(path);
     }
     svg.appendChild(arrow);
-    const text = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    text.setAttribute('class', 'aureon-cursor-text');
-    for (const name of ['edge', 'ink']) {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('class', `aureon-cursor-text-${name}`);
-      path.setAttribute('d', 'M-1 -7H7M3 -7V11M-1 11H7');
-      text.appendChild(path);
-    }
-    svg.appendChild(text);
     overlay.appendChild(svg);
     document.body.appendChild(overlay);
     let activeTarget = null;
     let point = null;
     let dragging = false;
     let nativeDrag = false;
+    let primaryDown = false;
     let selectingText = false;
-    let textMode = false;
     let captured = false;
     let activePage = true;
     let frame = 0;
     let idleTimer = 0;
+    let sampledTarget = null;
+    let sampledMode = 'native';
+    let sampleDirty = true;
+    const brandedCursors = new Map();
 
     function restoreNative() {
       activeTarget?.classList.remove(hiddenClass);
       activeTarget = null;
     }
     function hide(forget = false) {
+      sampledTarget = null;
+      sampleDirty = true;
       restoreNative();
       overlay.hidden = true;
-      overlay.classList.remove('is-action', 'is-pressed', 'is-text');
-      textMode = false;
+      overlay.classList.remove('is-action', 'is-pressed');
       overlay.style.setProperty('--aureon-cursor-tilt', '0deg');
       window.clearTimeout(idleTimer);
       if (frame) window.cancelAnimationFrame(frame);
       frame = idleTimer = 0;
-      if (forget) { point = null; selectingText = false; }
+      if (forget) point = null;
+    }
+    function endSelection() {
+      selectingText = primaryDown = false;
+      if (document.documentElement.classList.contains(selectionClass)) document.documentElement.classList.remove(selectionClass);
+    }
+    function beginSelection() {
+      selectingText = true;
+      document.documentElement.classList.add(selectionClass);
+      hide();
+    }
+    function reset() {
+      endSelection();
+      dragging = nativeDrag = captured = false;
+      hide(true);
     }
     function isNativeSurface(target) {
       if (target.closest(nativeControls)) return true;
@@ -68,117 +79,147 @@
       const bounds = field.getBoundingClientRect();
       const side = style.direction === 'rtl' ? point.x - bounds.left : bounds.right - point.x;
       const bottom = bounds.bottom - point.y;
-      // Keep browser-owned resizers and scrollbars, even when their host's
-      // computed cursor still reports text rather than the internal hit state.
+      // Browser-owned scrollbars and resize grips retain their native operation.
       return (style.resize !== 'none' && side <= 16 && bottom <= 16)
         || (field.scrollHeight > field.clientHeight && side <= 16)
         || (field.scrollWidth > field.clientWidth && bottom <= 16);
     }
+    function position() {
+      overlay.style.transform = `translate3d(${point.x - 3}px, ${point.y - 2}px, 0)`;
+    }
+    function remember(target, mode) {
+      sampledTarget = target;
+      sampledMode = mode;
+      sampleDirty = false;
+      return mode;
+    }
     function sample() {
-      if (!point || !activePage || document.hidden || dragging || captured || !preference.matches) { hide(); return false; }
+      if (!point || !activePage || document.hidden || dragging || captured || !preference.matches) { hide(); return 'native'; }
       const target = document.elementFromPoint(point.x, point.y);
-      if (!(target instanceof Element) || isNativeSurface(target)
-        || target.closest(':disabled, [aria-disabled="true"], [aria-busy="true"], .calculator-bonus.is-disabled')) { hide(); return false; }
+      if (!(target instanceof Element)) { hide(); return 'native'; }
+      if (selectingText) { hide(); return 'text'; }
+      if (isNativeSurface(target) || target.closest(':disabled, [aria-disabled="true"], [aria-busy="true"], .calculator-bonus.is-disabled')) { hide(); return 'native'; }
+      if (!sampleDirty && sampledTarget === target) {
+        if (sampledMode === 'arrow') position();
+        return sampledMode;
+      }
+      // Read the real underlying cursor when the target or UI changes. Leaving
+      // our own `none` class in place masks text, busy and resize states. A
+      // stationary target takes the fast path above, without style/class churn.
+      restoreNative();
       const computed = getComputedStyle(target);
       const cursor = computed.cursor;
       const kind = computed.getPropertyValue('--aureon-cursor-kind').trim();
-      const ownHidden = cursor === 'none' && activeTarget?.classList.contains(hiddenClass) && activeTarget.contains(target);
-      let branded = false;
-      try { branded = cursor.includes('data:image/svg+xml') && decodeURIComponent(cursor).includes(shape); } catch { /* Keep the native fallback. */ }
-      if (!((kind === 'arrow' && (branded || ownHidden)) || (kind === 'text' && (cursor === 'text' || ownHidden)))) { hide(); return false; }
-
-      const nextTextMode = selectingText || kind === 'text';
-      if (nextTextMode !== textMode) {
-        overlay.style.setProperty('--aureon-cursor-tilt', '0deg');
-        window.clearTimeout(idleTimer);
-        idleTimer = 0;
+      // Text uses a native, themed SVG cursor. The browser owns selection,
+      // auto-scroll and editing, so no second beam can appear during a handoff.
+      if (kind === 'text' || cursor === 'text') { hide(); return remember(target, 'text'); }
+      if (!brandedCursors.has(cursor)) {
+        let branded = false;
+        try { branded = cursor.includes('data:image/svg+xml') && decodeURIComponent(cursor).includes(shape); } catch { /* Keep the native fallback. */ }
+        brandedCursors.set(cursor, branded);
       }
-      textMode = nextTextMode;
-      overlay.classList.toggle('is-text', textMode);
-      overlay.classList.toggle('is-action', !textMode && computed.getPropertyValue('--aureon-cursor-action-state').trim() === '1');
-      if (textMode) overlay.classList.remove('is-pressed');
+      if (kind !== 'arrow' || !brandedCursors.get(cursor)) { hide(); return remember(target, 'native'); }
 
-      // Position is immediate; only the inner shape rotates/scales around the
-      // same hotspot. There is no delayed follower or moving click target.
-      overlay.style.transform = `translate3d(${point.x - 3}px, ${point.y - 2}px, 0)`;
+      overlay.classList.toggle('is-action', computed.getPropertyValue('--aureon-cursor-action-state').trim() === '1');
+      // Position never eases: only the shape animates around its exact hotspot.
+      position();
       overlay.hidden = false;
       const style = getComputedStyle(overlay);
-      if (style.position !== 'fixed' || style.pointerEvents !== 'none' || style.display === 'none' || style.visibility === 'hidden') { hide(); return false; }
-      if (activeTarget !== target) {
-        restoreNative();
-        activeTarget = target;
-        target.classList.add(hiddenClass);
-      }
-      return true;
+      if (style.position !== 'fixed' || style.pointerEvents !== 'none' || style.display === 'none' || style.visibility === 'hidden') { hide(); return 'native'; }
+      activeTarget = target;
+      target.classList.add(hiddenClass);
+      return remember(target, 'arrow');
     }
     function queueSample() {
+      sampleDirty = true;
       if (!point || frame) return;
       frame = window.requestAnimationFrame(() => { frame = 0; sample(); });
     }
     function update(event, lean = false) {
       if (event.pointerType !== 'mouse' || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)
-        || event.clientX < 0 || event.clientY < 0 || event.clientX >= window.innerWidth || event.clientY >= window.innerHeight) { hide(true); return false; }
+        || event.clientX < 0 || event.clientY < 0 || event.clientX >= window.innerWidth || event.clientY >= window.innerHeight) { reset(); return 'native'; }
       const previous = point;
       point = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-      if (!sample()) return false;
-      if (lean && !textMode) {
+      const mode = sample();
+      if (mode === 'arrow' && lean) {
         const elapsed = previous ? Math.max(8, point.time - previous.time) : 16;
-        const tilt = previous ? Math.max(-7, Math.min(7, (point.x - previous.x) / elapsed * 3.5)) : 0;
+        const tilt = previous ? Math.max(-5, Math.min(5, (point.x - previous.x) / elapsed * 2.5)) : 0;
         overlay.style.setProperty('--aureon-cursor-tilt', `${tilt.toFixed(2)}deg`);
         window.clearTimeout(idleTimer);
-        idleTimer = window.setTimeout(() => { idleTimer = 0; overlay.style.setProperty('--aureon-cursor-tilt', '0deg'); }, 110);
+        idleTimer = window.setTimeout(() => { idleTimer = 0; overlay.style.setProperty('--aureon-cursor-tilt', '0deg'); }, 100);
       }
-      return true;
+      return mode;
     }
     on(document, 'pointermove', event => {
-      // Native popups and an outside release may consume pointerup. A fresh
-      // unpressed mouse sample safely ends that selection/press operation.
-      if (event.buttons === 0 && !nativeDrag) {
-        dragging = selectingText = false;
-        overlay.classList.remove('is-pressed');
+      // Popups and releases outside the page can consume pointerup. An unpressed
+      // mouse sample ends stale capture/drag/selection before drawing again.
+      if (event.buttons === 0) {
+        endSelection();
+        dragging = nativeDrag = captured = false;
+        if (overlay.classList.contains('is-pressed')) overlay.classList.remove('is-pressed');
       }
       update(event, true);
     }, { passive: true });
     on(document, 'pointerover', event => update(event), { passive: true });
-    on(document, 'pointerout', event => { if (!event.relatedTarget) hide(true); else queueSample(); }, { passive: true });
+    on(document, 'pointerout', event => { if (!event.relatedTarget) reset(); else queueSample(); }, { passive: true });
     on(document, 'pointerdown', event => {
-      dragging = nativeDrag = selectingText = false;
-      if (event.button !== 0 || !update(event)) { dragging = true; hide(); return; }
-      selectingText = textMode;
-      if (!textMode) overlay.classList.add('is-pressed');
+      endSelection();
+      dragging = nativeDrag = captured = false;
+      primaryDown = event.pointerType === 'mouse' && event.button === 0;
+      if (!primaryDown) { hide(true); return; }
+      const mode = update(event);
+      if (mode === 'text') beginSelection();
+      else if (mode === 'arrow') overlay.classList.add('is-pressed');
     }, { passive: true });
+    on(document, 'selectstart', () => {
+      // Covers body copy, nested inline text and double/triple click selection,
+      // including text that didn't declare a text cursor before selection.
+      if (primaryDown && !nativeDrag && !captured) beginSelection();
+    });
     on(document, 'pointerup', event => {
-      dragging = selectingText = false;
+      endSelection();
+      dragging = nativeDrag = captured = false;
       overlay.classList.remove('is-pressed');
       update(event);
     }, { passive: true });
-    on(document, 'pointercancel', () => { dragging = nativeDrag; captured = false; hide(true); }, { passive: true });
+    on(document, 'pointercancel', reset, { passive: true });
     on(document, 'gotpointercapture', () => {
-      if (textMode || selectingText) return;
+      if (selectingText) return;
       captured = true;
-      hide(true);
+      hide();
     }, { passive: true });
-    on(document, 'lostpointercapture', () => {
-      if (captured) { captured = false; hide(true); } else queueSample();
-    }, { passive: true });
-    on(document, 'dragstart', () => { dragging = nativeDrag = true; hide(true); });
-    on(document, 'dragend', () => { dragging = nativeDrag = false; hide(true); });
-    for (const name of ['click', 'change', 'aureon:themechange']) on(document, name, queueSample);
-    for (const name of ['keydown', 'contextmenu']) on(document, name, () => hide(true));
-    // Selection can auto-scroll its field/page without ending the held gesture.
-    for (const name of ['scroll', 'resize', 'blur']) on(window, name, () => hide(name !== 'scroll' || !selectingText), { passive: true, capture: name === 'scroll' });
-    on(document, 'visibilitychange', () => { if (document.hidden) hide(true); });
-    on(window, 'pagehide', () => { activePage = false; hide(true); });
-    on(window, 'pageshow', () => { activePage = true; dragging = nativeDrag = captured = false; hide(true); });
+    on(document, 'lostpointercapture', () => { captured = false; queueSample(); }, { passive: true });
+    on(document, 'dragstart', () => { endSelection(); dragging = nativeDrag = true; hide(true); });
+    on(document, 'dragend', reset);
+    for (const name of ['click', 'change', 'focusin', 'focusout', 'aureon:themechange']) on(document, name, queueSample);
+    on(document, 'load', queueSample, { capture: true });
+    on(document, 'keydown', reset);
+    on(document, 'contextmenu', reset);
+    // Keep the pointer at its viewport coordinates while the content moves.
+    // Hiding on every scroll used to flash a system cursor during selection.
+    on(window, 'scroll', queueSample, { passive: true, capture: true });
+    on(window, 'resize', queueSample, { passive: true });
+    on(window, 'blur', () => { activePage = false; reset(); });
+    on(window, 'focus', () => { activePage = true; reset(); });
+    on(document, 'visibilitychange', () => { if (document.hidden) reset(); });
+    on(window, 'pagehide', () => { activePage = false; reset(); });
+    on(window, 'pageshow', () => { activePage = true; reset(); });
+    const normalizeClasses = value => (value || '').split(/\s+/).filter(name => name && name !== hiddenClass && name !== selectionClass).sort().join(' ');
     const observer = new MutationObserver(records => {
-      if (records.some(record => record.target !== overlay && !overlay.contains(record.target))) queueSample();
+      if (records.some(record => {
+        if (record.target === overlay || overlay.contains(record.target)) return false;
+        // Ignore our own cursor classes; observing them would schedule an
+        // endless sample/mutation loop even while the mouse stands still.
+        if (record.attributeName === 'class' && normalizeClasses(record.oldValue) === normalizeClasses(record.target.getAttribute('class'))) return false;
+        return true;
+      })) queueSample();
     });
-    observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['disabled', 'aria-disabled', 'aria-busy', 'hidden'] });
+    observer.observe(document.documentElement, { attributes: true, subtree: true, childList: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'data-theme', 'disabled', 'aria-disabled', 'aria-busy', 'hidden'] });
 
     return () => {
       controller.abort();
       observer.disconnect();
-      hide(true);
+      reset();
       overlay.remove();
     };
   }

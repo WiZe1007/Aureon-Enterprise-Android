@@ -18,6 +18,9 @@ const deploymentOrigin = deploymentUrl.origin;
 // copy the repository root: it also contains private runtime data and server code.
 const files = [
   'index.html',
+  'platform.html',
+  'platform.css',
+  'platform.js',
   'privacy-policy.html',
   'privacy-i18n.js',
   'theme-init.js',

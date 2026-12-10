@@ -5,9 +5,12 @@ import { runInNewContext } from 'node:vm';
 import { setMaxListeners } from 'node:events';
 
 const source = await readFile(new URL('../../brand-cursor.js', import.meta.url), 'utf8');
+const css = await readFile(new URL('../../brand-cursor.css', import.meta.url), 'utf8');
 const path = 'M3 2 24 15.8 14.5 17.1 19.8 26.3 16.4 28.3 11.1 19.1 4.6 25.4Z';
 const branded = `url("data:image/svg+xml,${encodeURIComponent(`<svg><path d="${path}"/></svg>`)}") 3 2, default`;
+const beam = 'url("data:image/svg+xml,branded-text-beam") 12 16, text';
 const hiddenClass = 'aureon-cursor-native-hidden';
+const selectionClass = 'aureon-cursor-selecting';
 
 class Node extends EventTarget {
   constructor() {
@@ -29,7 +32,10 @@ class Node extends EventTarget {
     };
     this.style = { setProperty(name, value) { this[name] = value; } };
   }
-  setAttribute(name, value) { this.attributes.set(name, value); }
+  get className() { return [...this.classes].join(' '); }
+  set className(value) { this.classes = new Set(value.split(/\s+/).filter(Boolean)); }
+  setAttribute(name, value) { if (name === 'class') this.className = value; else this.attributes.set(name, value); }
+  getAttribute(name) { return name === 'class' ? this.className : this.attributes.get(name) ?? null; }
   appendChild(child) { child.parent = this; this.children.push(child); }
   contains(child) { return child === this || this.children.some(node => node.contains(child)); }
   remove() { this.parent.children = this.parent.children.filter(node => node !== this); }
@@ -48,9 +54,11 @@ function emit(target, name, values = {}) {
 
 function setup({ allowed = true, validCss = true } = {}) {
   const preference = Object.assign(new EventTarget(), { matches: allowed });
+  const root = new Node();
   const body = new Node();
+  root.appendChild(body);
   const document = Object.assign(new EventTarget(), {
-    body, hidden: false,
+    body, documentElement: root, hidden: false,
     createElement: () => new Node(),
     createElementNS: () => new Node(),
     elementFromPoint: () => hit
@@ -60,6 +68,7 @@ function setup({ allowed = true, validCss = true } = {}) {
   let nextId = 0;
   let hit = body;
   let observer;
+  let styleReads = 0;
   const window = Object.assign(new EventTarget(), {
     innerWidth: 1200, innerHeight: 800, matchMedia: () => preference,
     requestAnimationFrame(callback) { const id = ++nextId; frames.set(id, callback); return id; },
@@ -78,31 +87,33 @@ function setup({ allowed = true, validCss = true } = {}) {
   runInNewContext(source, {
     window, document, Element: Node, MutationObserver: Observer, AbortController: Controller,
     getComputedStyle(node) {
-      if (node.className === 'aureon-cursor-motion') return {
+      styleReads++;
+      if (node.className.includes('aureon-cursor-motion')) return {
         position: validCss ? 'fixed' : 'static', pointerEvents: validCss ? 'none' : 'auto',
         display: node.hidden ? 'none' : 'block', visibility: 'visible'
       };
       return {
-        cursor: node.classes.has(hiddenClass) ? 'none' : node.cursor,
-        resize: node.resize || 'none', direction: 'ltr',
+        cursor: node.classes.has(hiddenClass) ? 'none' : root.classes.has(selectionClass) ? beam : node.cursor,
+        resize: node.resize || 'none', direction: node.direction || 'ltr',
         getPropertyValue: name => name === '--aureon-cursor-kind' ? node.kind : node.action
       };
     }
   });
   return {
-    body, document, window, preference, frames,
-    get overlay() { return body.children.find(node => node.className === 'aureon-cursor-motion'); },
+    root, body, document, window, preference, frames,
+    get overlay() { return body.children.find(node => node.className.includes('aureon-cursor-motion')); },
     get observer() { return observer; },
-    hit(node = body) { hit = node; return node; },
+    get styleReads() { return styleReads; },
+    hit(node = body) { hit = node; if (node !== body && !node.parent) body.appendChild(node); return node; },
     pointer(name = 'pointermove', values = {}) { emit(document, name, { pointerType: 'mouse', clientX: 100, clientY: 80, button: 0, buttons: 0, ...values }); },
-    mutate(node) { observer.callback([{ target: node }]); },
+    mutate(node, values = {}) { observer.callback([{ target: node, ...values }]); },
     flush() { const pending = [...frames.values()]; frames.clear(); pending.forEach(callback => callback()); },
     preferenceChange(matches) { preference.matches = matches; emit(preference, 'change'); },
     close() { preference.matches = false; emit(preference, 'change'); }
   };
 }
 
-test('animation opts in only with usable CSS and keeps the same immediate click hotspot', () => {
+test('animation opts in only with usable CSS and keeps an immediate, bounded hotspot', () => {
   for (const options of [{ allowed: false }, { validCss: false }]) {
     const app = setup(options);
     app.pointer();
@@ -118,124 +129,196 @@ test('animation opts in only with usable CSS and keeps the same immediate click 
   assert.equal(app.overlay.style.transform, 'translate3d(97px, 78px, 0)');
   app.pointer('pointermove', { clientX: 300, clientY: 200 });
   assert.equal(app.overlay.style.transform, 'translate3d(297px, 198px, 0)');
-  assert.ok(Math.abs(parseFloat(app.overlay.style['--aureon-cursor-tilt'])) <= 7);
+  assert.ok(Math.abs(parseFloat(app.overlay.style['--aureon-cursor-tilt'])) <= 5);
   assert.equal(app.frames.size, 0, 'Position must not wait for a follower animation frame');
-  assert.equal(app.body.classes.has(hiddenClass), true, 'Our hidden native state must not invalidate the next sample');
-  app.close();
-});
-
-test('arrow and text share one visible layer and retain the same hotspot during text selection', () => {
-  const app = setup();
-  app.pointer();
-  const overlay = app.overlay;
-  const text = app.hit(Object.assign(new Node(), { cursor: 'text', kind: 'text' }));
-  app.pointer();
-  assert.equal(app.overlay, overlay);
-  assert.equal(overlay.hidden, false);
-  assert.equal(overlay.classes.has('is-text'), true);
-  assert.equal(overlay.style.transform, 'translate3d(97px, 78px, 0)');
-  assert.equal(overlay.style['--aureon-cursor-tilt'], '0deg');
-  assert.equal(text.classes.has(hiddenClass), true);
+  app.pointer('pointermove', { clientX: 1200 });
+  assert.equal(app.overlay.hidden, true);
   assert.equal(app.body.classes.has(hiddenClass), false);
-  app.pointer('pointerdown');
-  assert.equal(overlay.classes.has('is-pressed'), false, 'Editing must not compress or tilt the I-beam');
+  app.close();
+});
+
+test('copy and fields use the native themed beam, which stays continuous across drag boundaries and scroll', () => {
+  const app = setup();
+  app.pointer();
+  const copy = app.hit(Object.assign(new Node(), { cursor: beam, kind: 'text' }));
+  app.pointer();
+  assert.equal(app.overlay.hidden, true);
+  assert.equal(copy.classes.has(hiddenClass), false);
+  assert.equal(app.body.classes.has(hiddenClass), false);
+  app.pointer('pointerdown', { buttons: 1 });
+  assert.equal(app.root.classes.has(selectionClass), true);
   emit(app.document, 'gotpointercapture');
-  assert.equal(overlay.hidden, false, 'Text selection capture must not introduce a native cursor handoff');
   app.hit();
   app.pointer('pointermove', { buttons: 1 });
-  assert.equal(overlay.hidden, false);
-  assert.equal(overlay.classes.has('is-text'), true, 'Keep I-beam while selection crosses background');
+  assert.equal(app.overlay.hidden, true, 'Selection crossing background must not resurrect an arrow');
   emit(app.window, 'scroll');
-  assert.equal(overlay.hidden, true);
-  app.pointer('pointermove', { buttons: 1 });
-  assert.equal(overlay.hidden, false);
-  assert.equal(overlay.classes.has('is-text'), true, 'Selection auto-scroll must preserve beam mode until release');
-  emit(app.document, 'lostpointercapture');
+  app.flush();
+  assert.equal(app.root.classes.has(selectionClass), true);
+  assert.equal(app.overlay.hidden, true);
   app.pointer('pointerup');
-  assert.equal(overlay.hidden, false);
-  assert.equal(overlay.classes.has('is-text'), false);
-  assert.equal(app.body.classes.has(hiddenClass), true);
+  assert.equal(app.root.classes.has(selectionClass), false);
+  assert.equal(app.overlay.hidden, false);
+  app.hit(copy);
+  app.pointer();
+  emit(app.document, 'keydown');
+  assert.equal(app.overlay.hidden, true);
+  assert.equal(copy.cursor, beam, 'Keyboard input cannot fall back to a plain system I-beam');
+  assert.equal(copy.classes.has(hiddenClass), false);
   app.close();
 });
 
-test('resize, native dragging and unavailable controls keep their normal cursor', () => {
+test('browser selectstart covers body copy and repeated double/triple click selection', () => {
   const app = setup();
-  app.pointer();
-  const native = app.hit(Object.assign(new Node(), { nativeControl: true }));
-  app.pointer();
-  assert.equal(app.overlay.hidden, true);
-  assert.equal(native.classes.has(hiddenClass), false);
-  app.pointer('pointerdown');
-  app.hit();
-  app.pointer();
-  assert.equal(app.overlay.hidden, false, 'A native popup may consume pointerup; an unpressed mouse must recover');
-  app.hit(Object.assign(new Node(), { cursor: 'nwse-resize' }));
-  app.pointer();
-  assert.equal(app.overlay.hidden, true);
-  app.hit(Object.assign(new Node(), { unavailable: true }));
-  app.pointer();
-  assert.equal(app.overlay.hidden, true);
+  for (let click = 0; click < 3; click++) {
+    app.pointer('pointerdown', { buttons: 1 });
+    emit(app.document, 'selectstart');
+    assert.equal(app.root.classes.has(selectionClass), true);
+    assert.equal(app.overlay.hidden, true);
+    app.pointer('pointerup');
+    assert.equal(app.root.classes.has(selectionClass), false);
+  }
+  // Keyboard-only selection must not lock the cursor into a held mouse gesture.
+  emit(app.document, 'selectstart');
+  assert.equal(app.root.classes.has(selectionClass), false);
   app.close();
 });
 
-test('textarea text stays continuous while native resize handles and scrollbars remain accessible', () => {
+test('same-node cursor changes are read without the overlay masking resize or busy states', () => {
   const app = setup();
-  const field = app.hit(Object.assign(new Node(), { tagName: 'TEXTAREA', cursor: 'text', kind: 'text', resize: 'vertical' }));
+  const node = app.hit(new Node());
+  app.pointer();
+  assert.equal(node.classes.has(hiddenClass), true);
+  node.cursor = 'wait';
+  app.mutate(node, { attributeName: 'style' });
+  app.pointer();
+  assert.equal(node.classes.has(hiddenClass), false);
+  assert.equal(app.overlay.hidden, true);
+  node.cursor = beam;
+  node.kind = 'text';
+  app.mutate(node, { attributeName: 'style' });
+  app.pointer();
+  assert.equal(app.overlay.hidden, true);
+  node.cursor = branded;
+  node.kind = 'arrow';
+  app.mutate(node, { attributeName: 'style' });
   app.pointer();
   assert.equal(app.overlay.hidden, false);
-  assert.equal(app.overlay.classes.has('is-text'), true);
-  app.pointer('pointermove', { clientX: 290, clientY: 145 });
+  app.close();
+});
+
+test('native controls, unavailable controls and unrelated cursor shapes are preserved', () => {
+  const app = setup();
+  app.pointer();
+  for (const properties of [{ nativeControl: true }, { cursor: 'nwse-resize' }, { unavailable: true }, { cursor: 'crosshair' }, { cursor: 'none' }]) {
+    const node = app.hit(Object.assign(new Node(), properties));
+    app.pointer();
+    assert.equal(app.overlay.hidden, true);
+    assert.equal(node.classes.has(hiddenClass), false);
+  }
+  app.close();
+});
+
+test('textarea beams yield to native resizers and scrollbars without hiding editing text', () => {
+  const app = setup();
+  const field = app.hit(Object.assign(new Node(), { tagName: 'TEXTAREA', cursor: beam, kind: 'text', resize: 'vertical' }));
+  app.pointer();
   assert.equal(app.overlay.hidden, true);
   assert.equal(field.classes.has(hiddenClass), false);
+  app.pointer('pointermove', { clientX: 290, clientY: 145 });
+  assert.equal(app.root.classes.has(selectionClass), false);
+  app.pointer('pointerdown', { clientX: 290, clientY: 145, buttons: 1 });
+  assert.equal(app.root.classes.has(selectionClass), false, 'Resize grips must not begin text selection');
   field.scrollHeight = 300;
-  app.pointer('pointermove', { clientX: 295, clientY: 80 });
-  assert.equal(app.overlay.hidden, true);
-  app.pointer();
-  assert.equal(app.overlay.hidden, false);
-  assert.equal(app.overlay.classes.has('is-text'), true);
+  app.pointer('pointermove', { clientX: 295, clientY: 80, buttons: 0 });
+  app.pointer('pointerdown', { clientX: 295, clientY: 80, buttons: 1 });
+  assert.equal(app.root.classes.has(selectionClass), false, 'Native scrollbars must not be text-locked');
+  app.pointer('pointerup');
+  app.pointer('pointerdown', { buttons: 1 });
+  assert.equal(app.root.classes.has(selectionClass), true);
   app.close();
 });
 
-test('click feedback yields to a newly busy control and ignores its own visibility mutations', () => {
+test('scrolling beneath a stationary mouse resamples the target without hiding on every scroll', () => {
+  const app = setup();
+  app.pointer();
+  const copy = app.hit(Object.assign(new Node(), { cursor: beam, kind: 'text' }));
+  emit(app.window, 'scroll');
+  assert.equal(app.overlay.hidden, false, 'The old arrow should not flash a fallback before the next sample');
+  app.flush();
+  assert.equal(app.overlay.hidden, true);
+  assert.equal(app.body.classes.has(hiddenClass), false);
+  assert.equal(copy.classes.has(hiddenClass), false);
+  app.hit();
+  emit(app.window, 'scroll');
+  app.flush();
+  assert.equal(app.overlay.hidden, false);
+  assert.equal(app.overlay.style.transform, 'translate3d(97px, 78px, 0)');
+  app.close();
+});
+
+test('action feedback, UI mutations and theme changes resample without observing their own classes', () => {
   const app = setup();
   const button = app.hit(Object.assign(new Node(), { cursor: branded.replace('default', 'pointer'), action: '1' }));
   app.pointer();
   assert.equal(app.overlay.classes.has('is-action'), true);
-  app.pointer('pointerdown');
+  app.pointer('pointerdown', { buttons: 1 });
   assert.equal(app.overlay.classes.has('is-pressed'), true);
   app.pointer('pointermove', { buttons: 0 });
-  assert.equal(app.overlay.classes.has('is-pressed'), false, 'An outside release must not leave the arrow compressed');
-  app.pointer('pointerup');
   assert.equal(app.overlay.classes.has('is-pressed'), false);
   app.mutate(app.overlay);
-  assert.equal(app.frames.size, 0);
+  app.mutate(button, { attributeName: 'class', oldValue: '' });
+  assert.equal(app.frames.size, 0, 'Managed cursor classes must not create a perpetual frame loop');
   button.unavailable = true;
   button.cursor = 'wait';
-  app.mutate(button);
+  app.mutate(button, { attributeName: 'aria-busy' });
   app.flush();
   assert.equal(app.overlay.hidden, true);
   assert.equal(button.classes.has(hiddenClass), false);
   button.unavailable = false;
   button.cursor = branded;
-  emit(app.document, 'change');
+  emit(app.document, 'aureon:themechange');
   app.flush();
   assert.equal(app.overlay.hidden, false);
   app.close();
 });
 
-test('page lifecycle, native capture and preference changes always restore the visible native fallback', () => {
+test('lost releases, cancellation, touch and native dragging cannot leave a selection or capture stuck', () => {
   const app = setup();
-  for (const [target, event] of [[app.window, 'scroll'], [app.window, 'blur'], [app.document, 'keydown'], [app.document, 'contextmenu']]) {
-    app.pointer();
-    emit(target, event);
-    assert.equal(app.overlay.hidden, true);
-    assert.equal(app.body.classes.has(hiddenClass), false);
-  }
   app.pointer();
   emit(app.document, 'gotpointercapture');
-  app.pointer();
+  app.pointer('pointermove', { buttons: 1 });
   assert.equal(app.overlay.hidden, true);
-  emit(app.document, 'lostpointercapture');
+  app.pointer('pointermove', { buttons: 0 });
+  assert.equal(app.overlay.hidden, false, 'An outside release must recover even if lostpointercapture was missed');
+  app.pointer('pointerdown', { buttons: 1 });
+  emit(app.document, 'selectstart');
+  app.pointer('pointermove', { buttons: 0 });
+  assert.equal(app.root.classes.has(selectionClass), false);
+  emit(app.document, 'dragstart');
+  app.pointer('pointermove', { buttons: 1 });
+  assert.equal(app.overlay.hidden, true);
+  emit(app.document, 'dragend');
+  app.pointer();
+  assert.equal(app.overlay.hidden, false);
+  app.pointer('pointerdown', { buttons: 1 });
+  emit(app.document, 'selectstart');
+  emit(app.document, 'pointercancel');
+  assert.equal(app.root.classes.has(selectionClass), false);
+  app.pointer('pointermove', { pointerType: 'touch' });
+  assert.equal(app.overlay.hidden, true);
+  app.pointer();
+  app.pointer('pointerout', { relatedTarget: null });
+  assert.equal(app.overlay.hidden, true);
+  app.close();
+});
+
+test('focus, page lifecycle and preference changes restore fallback cursors and clean up state', () => {
+  const app = setup();
+  app.pointer();
+  emit(app.window, 'blur');
+  app.pointer();
+  assert.equal(app.overlay.hidden, true, 'An unfocused page must not resurrect its overlay');
+  emit(app.window, 'focus');
   app.pointer();
   assert.equal(app.overlay.hidden, false);
   emit(app.window, 'pagehide');
@@ -244,12 +327,51 @@ test('page lifecycle, native capture and preference changes always restore the v
   emit(app.window, 'pageshow');
   app.pointer();
   assert.equal(app.overlay.hidden, false);
+  for (const name of ['keydown', 'contextmenu']) {
+    app.pointer('pointerdown', { buttons: 1 });
+    emit(app.document, 'selectstart');
+    emit(app.document, name);
+    assert.equal(app.root.classes.has(selectionClass), false);
+    assert.equal(app.overlay.hidden, true);
+  }
+  app.pointer();
   const old = app.overlay;
   app.preferenceChange(false);
   assert.equal(app.body.classes.has(hiddenClass), false);
+  assert.equal(app.root.classes.has(selectionClass), false);
   assert.equal(app.overlay, undefined);
   assert.equal(app.observer.disconnected, true);
   app.pointer();
   assert.equal(old.hidden, true);
   assert.equal(app.frames.size, 0);
+});
+
+test('same-target movement updates coordinates without repeated style reads or class churn', () => {
+  const app = setup();
+  app.pointer();
+  const reads = app.styleReads;
+  for (let x = 101; x < 301; x++) app.pointer('pointermove', { clientX: x });
+  assert.equal(app.styleReads, reads, 'Moving over one unchanged node must not recalculate computed styles');
+  assert.equal(app.overlay.style.transform, 'translate3d(297px, 78px, 0)');
+  emit(app.document, 'aureon:themechange');
+  app.flush();
+  assert.ok(app.styleReads > reads, 'Theme changes must invalidate the cached style');
+  app.close();
+});
+
+test('CSS provides static themed beams and caret contrast outside the animation-only media query', () => {
+  const staticCss = css.slice(0, css.indexOf('/* A single decorative arrow'));
+  const beamDeclarations = [...staticCss.matchAll(/--aureon-cursor-text: url\("data:image\/svg\+xml,([^\"]+)"\) 12 16;/g)];
+  assert.equal(beamDeclarations.length, 2, 'Dark and light themes need their own native beam');
+  for (const declaration of beamDeclarations) {
+    const svg = decodeURIComponent(declaration[1]);
+    assert.match(svg, /width="24" height="32"/);
+    assert.match(svg, /M8 5H16M12 5V27M8 27H16/);
+  }
+  assert.match(staticCss, /caret-color: var\(--aureon-caret-color\)/);
+  assert.match(staticCss, /--aureon-caret-color: #c7ff00/);
+  assert.match(staticCss, /--aureon-caret-color: #476500/);
+  assert.match(staticCss, /aureon-cursor-selecting \*\s*\{\s*cursor: var\(--aureon-cursor-text\), text !important/);
+  assert.doesNotMatch(staticCss, /prefers-reduced-motion/);
+  assert.doesNotMatch(source, /aureon-cursor-text-/,'Only native text cursors should be visible during selection');
 });

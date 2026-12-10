@@ -9,6 +9,9 @@ const deploymentOrigin = process.env.AUREON_SITE_ORIGIN || "https://aureon-andro
 const mediaCdn = "https://aureon-enterprise-wize1007.pages.dev";
 const files = [
   "index.html",
+  "platform.html",
+  "platform.css",
+  "platform.js",
   "privacy-policy.html",
   "privacy-i18n.js",
   "theme-init.js",
@@ -85,6 +88,8 @@ for (const file of files) {
 }
 
 routes["/"] = routes["/index.html"];
+routes["/platform"] = routes["/platform.html"];
+routes["/platform/"] = routes["/platform.html"];
 
 // Serve both products from one origin so the CRM's protected cookies and API
 // requests remain same-origin. Runtime databases, credentials and uploads are

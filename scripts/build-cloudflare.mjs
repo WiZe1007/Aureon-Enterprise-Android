@@ -21,6 +21,9 @@ const previousSiteOrigins = ['https://aureonenterprises.com', 'https://aureon-en
 // credentials, source directories and private attachments are never copied.
 const files = [
   'index.html',
+  'platform.html',
+  'platform.css',
+  'platform.js',
   'privacy-policy.html',
   'privacy-i18n.js',
   'theme-init.js',
@@ -83,7 +86,7 @@ function rewritePublicText(file, contents) {
   for (const previousOrigin of previousSiteOrigins) adjusted = adjusted.replaceAll(previousOrigin, deploymentOrigin);
   // Pages serves clean HTML URLs. Keep the physical .html source/output file
   // for local and legacy hosting, but publish only its final URL in SEO and links.
-  adjusted = adjusted.replaceAll('privacy-policy.html', 'privacy-policy');
+  adjusted = adjusted.replaceAll('privacy-policy.html', 'privacy-policy').replaceAll('platform.html', 'platform');
   if (extname(file) === '.html') {
     // Root resources for Pages' clean HTML URLs. Keep external links, inline
     // data, query links and the CRM's existing hash navigation unchanged.
@@ -191,6 +194,15 @@ try {
 
 /app.js
   Cache-Control: public, max-age=0, must-revalidate
+
+/platform
+  Cache-Control: no-store
+
+/platform/
+  Cache-Control: no-store
+
+/platform.html
+  Cache-Control: no-store
 
 /privacy-policy
   Cache-Control: no-store

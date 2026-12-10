@@ -36,6 +36,20 @@ async function verify() {
   const structured = [...homeHtml.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .flatMap(([, json]) => { const value = JSON.parse(json); return value['@graph'] || [value]; });
   assert.ok(structured.some(item => item['@type'] === 'WebSite' && item.name === 'Aureon Enterprise' && item.url === `${canonicalOrigin}/`), 'Google site-name markup must describe the canonical website');
+  assert.match(homeHtml, /class="platform-link"[^>]*href="\/platform"/, 'Website navigation must open the platform introduction');
+
+  const platformInfo = await get(`${origin}/platform`);
+  assert.equal(platformInfo.status, 200, 'The platform introduction must load without a redirect');
+  const platformInfoHtml = await platformInfo.text();
+  assert.equal(platformInfoHtml.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/platform`);
+  assert.doesNotMatch(platformInfo.headers.get('x-robots-tag') || '', /noindex/i, 'The platform introduction must be indexable');
+  assert.doesNotMatch(platformInfoHtml, /<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i);
+  assert.match(platformInfoHtml, /href="\/crm\/"/, 'The introduction must provide a direct platform entry');
+  for (const path of ['/platform.css', '/platform.js', '/brand-cursor.css', '/brand-cursor.js']) {
+    const asset = await get(`${origin}${path}`);
+    assert.equal(asset.status, 200, `${path} must load`);
+    assert.match(asset.headers.get('content-type') || '', path.endsWith('.css') ? /text\/css/i : /(?:java|ecma)script/i);
+  }
 
   const privacy = await get(`${origin}/privacy-policy`);
   assert.equal(privacy.status, 200, 'The privacy canonical must load without a redirect');
@@ -46,7 +60,7 @@ async function verify() {
   const sitemap = await get(`${origin}/sitemap.xml`);
   assert.equal(sitemap.status, 200);
   const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address);
-  assert.ok(locations.includes(`${canonicalOrigin}/`) && locations.includes(`${canonicalOrigin}/privacy-policy`));
+  assert.ok(locations.includes(`${canonicalOrigin}/`) && locations.includes(`${canonicalOrigin}/privacy-policy`) && locations.includes(`${canonicalOrigin}/platform`));
   for (const address of locations) {
     const url = new URL(address);
     assert.equal(url.origin, canonicalOrigin, 'Sitemap URLs must use the canonical origin');
