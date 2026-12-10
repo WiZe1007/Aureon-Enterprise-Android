@@ -1,0 +1,40 @@
+Generated with built-in image_gen. Date: 10 December 2026.
+Two independent generations; no existing image was modified.
+
+# graphite
+
+Use case: stylized-concept.
+Asset type: a finished professional Telegram chat wallpaper for Aureon Enterprise.
+Generate ONE high-resolution 4:5 portrait image. Artwork only, not a phone screenshot or collage.
+
+Art direction: ENGRAVED AUREON.
+A quiet proprietary architectural surface, photographed straight-on like an exquisitely made piece of stationery or a precision industrial material. The entire canvas is covered by a continuous finely engraved geometric weave derived from Aureon's upward triangular A silhouette, interrupted hexagonal outline and short horizontal dash geometry. These are ABSTRACT architectural angles and cuts, not repeated literal logos or an invented new monogram. Use a small number of disciplined line families, exact spacing, crisp joints and a subtle interlocking rhythm. The engraving must be visibly present across the middle of the canvas too, never just in corners. Fine tonal edges create extremely shallow tactile relief, with a satin mineral finish. No floating objects, no big focal symbol. This is a functional chat background, not a company poster.
+
+Composition:
+An evenly composed all-over pattern at a generous scale: around 8 to 10 geometric units across the width. Broad soft directional lighting reveals the surface calmly. Low contrast in the center-left where message bubbles appear, gently clearer engraving toward the right, without a spotlight or dark hole. No frame and no obvious corner decoration. Survives centered mobile cropping. Make the design feel intentional, measured and restrained, with enough tonal structure to remain visible at normal phone viewing size.
+
+Brand accent:
+Only a few short, precisely recessed acid-lime #c7ff00 line segments inside the weave, around 1% of the canvas. They are physical enamel inlays, not glowing lights. Use at most three or four of these small accents; never a large green region. The geometry and graphite/lime relationship carry the brand without displaying a giant logo.
+
+Avoid completely:
+No lettering, no words, no numbers, no logo badge, no giant A, no Android robot, no medallion, no coins, no circles, no orbital paths, no blue nodes, no chrome ribbons, no folds of fabric, no glass boxes, no render showroom, no circuit board, no honeycomb cells, no stars, no particles, no neon glow, no bloom, no lens flare, no interface, no buttons, no message bubbles, no watermarks. No glossy plastic. No decorative clutter. No nearly empty black rectangle. No random inconsistent lines.
+Palette for this version: matte charcoal #171d19, engraved planes #222b24 and #101611, extremely subtle green undertones. Restrained 10–15% tonal variation, soft edge highlights rather than bright silver. Overall dark graphite, not pure black. Tactile, calm, meticulously detailed. The tiny acid-lime inlays are the only saturated color.
+
+# ivory
+
+Use case: stylized-concept.
+Asset type: a finished professional Telegram chat wallpaper for Aureon Enterprise.
+Generate ONE high-resolution 4:5 portrait image. Artwork only, not a phone screenshot or collage.
+
+Art direction: ENGRAVED AUREON.
+A quiet proprietary architectural surface, photographed straight-on like an exquisitely made piece of stationery or a precision industrial material. The entire canvas is covered by a continuous finely engraved geometric weave derived from Aureon's upward triangular A silhouette, interrupted hexagonal outline and short horizontal dash geometry. These are ABSTRACT architectural angles and cuts, not repeated literal logos or an invented new monogram. Use a small number of disciplined line families, exact spacing, crisp joints and a subtle interlocking rhythm. The engraving must be visibly present across the middle of the canvas too, never just in corners. Fine tonal edges create extremely shallow tactile relief, with a satin mineral finish. No floating objects, no big focal symbol. This is a functional chat background, not a company poster.
+
+Composition:
+An evenly composed all-over pattern at a generous scale: around 8 to 10 geometric units across the width. Broad soft directional lighting reveals the surface calmly. Low contrast in the center-left where message bubbles appear, gently clearer engraving toward the right, without a spotlight or dark hole. No frame and no obvious corner decoration. Survives centered mobile cropping. Make the design feel intentional, measured and restrained, with enough tonal structure to remain visible at normal phone viewing size.
+
+Brand accent:
+Only a few short, precisely recessed acid-lime #c7ff00 line segments inside the weave, around 1% of the canvas. They are physical enamel inlays, not glowing lights. Use at most three or four of these small accents; never a large green region. The geometry and graphite/lime relationship carry the brand without displaying a giant logo.
+
+Avoid completely:
+No lettering, no words, no numbers, no logo badge, no giant A, no Android robot, no medallion, no coins, no circles, no orbital paths, no blue nodes, no chrome ribbons, no folds of fabric, no glass boxes, no render showroom, no circuit board, no honeycomb cells, no stars, no particles, no neon glow, no bloom, no lens flare, no interface, no buttons, no message bubbles, no watermarks. No glossy plastic. No decorative clutter. No nearly empty black rectangle. No random inconsistent lines.
+Palette for this version: warm mineral ivory #eef1e9, soft pearl #e2e8dc, very pale sage-grey engraved edges #cbd3c3. Refined debossed paper/ceramic surface, soft shadows and almost-white highlights. This version is designed specifically to sit behind WHITE Telegram message bubbles, so avoid a busy or high-contrast background. The tiny acid-lime inlays are the only saturated color. Overall light and airy, precise, calm, corporate and elegant, not beige or yellow.

@@ -10,10 +10,15 @@ messages readable. Originals are preserved without image edits.
   stronger graphite relief and a broad lime glass current that stays visible
   through the center and right side of a chat. Generated with built-in image_gen.
 - `aureon-chat-wallpaper-sculpted-current-v2.prompt.txt`: exact V2 generation prompt.
-- `aureon-chat-wallpaper-orbital-core-v3.png`: latest website-based candidate,
+- `aureon-chat-wallpaper-orbital-core-v3.png`: earlier website-based candidate,
   featuring the original Aureon emblem, optical glass, chrome Android and orbits.
 - `aureon-chat-wallpaper-orbital-core-v3.prompt.txt`: exact prompt and source assets.
 - `DESIGN.md`: inspected website identity, source evidence and wallpaper adaptation.
+- `aureon-chat-wallpaper-engraved-graphite-v4.png`: latest dark candidate, matte
+  engraved Aureon-derived geometry with restrained lime inlays, 1122 × 1402.
+- `aureon-chat-wallpaper-engraved-ivory-v4.png`: coordinated light candidate for
+  light chat themes and white message bubbles, 1122 × 1402.
+- `aureon-chat-wallpaper-engraved-v4.prompts.txt`: exact built-in generation prompts.
 - `aureon-bot-description-640x360-v1.png`: technical resize of the desktop artwork
   to BotFather's required 640 × 360 description-photo size; original remains intact.
 - `WALLPAPER-PROMPTS.md`: exact final prompts, generated with the built-in image tool.
@@ -52,11 +57,14 @@ also saved as green to coordinate with the original logo and lime wallpaper deta
 The landscape original remains available for desktop use.
 
 V2 was generated after the owner rejected V1's mostly empty center in the actual
-chat. V3 supersedes it as the latest candidate after the owner explicitly requested
-the website's own identity. V3 was generated from the inspected hero image and
-original logo using built-in image_gen. Neither V2 nor V3 is confirmed applied.
+chat. V3 used the website's inspected hero image and original logo, but its large
+3D emblem and orbital treatment were rejected as insufficiently professional.
+V4 is the latest proposal: a functional, matte, engraved geometric surface in
+coordinated dark and light palettes, without isolated logos or decorative objects.
+V2, V3 and V4 are generated proposals, not confirmed applied wallpapers.
 Native Telegram control was interrupted by user activity before wallpaper selection.
-Do not report V2 or V3 as installed until a final channel Appearance save is verified.
+Do not report a proposed version as installed until a final channel Appearance save
+is verified. V1 remains the last confirmed installed version.
 
 Official documentation: https://core.telegram.org/api/wallpapers and
 https://telegram.org/blog/posts-in-stories-and-more.

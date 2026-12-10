@@ -61,3 +61,14 @@ palette, material treatment and absence of accidental text. It is a generated
 composition, not an exact reproduction of the website. Chat cropping and bubble
 colors depend on the Telegram client and personal theme. V3 has not been installed
 or verified inside Telegram; V1 is the last confirmed applied channel wallpaper.
+
+## V4 revision after owner feedback
+
+The owner rejected V3's promotional 3D composition as insufficiently professional.
+V4 uses the brand's angular vocabulary as an all-over shallow engraving instead of
+a focal emblem, Android badge or orbital objects. It has graphite and mineral-ivory
+versions, each with only a few small lime enamel inlays. The light version is the
+suggested pairing for the white message bubbles in the supplied Telegram screenshot.
+Both V4 images were visually inspected as generated assets; neither was installed
+or rendered in Telegram. Exact prompts are in
+`aureon-chat-wallpaper-engraved-v4.prompts.txt`.
