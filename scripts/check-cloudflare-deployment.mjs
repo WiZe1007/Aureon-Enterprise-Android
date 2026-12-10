@@ -38,16 +38,19 @@ async function verify() {
   assert.ok(structured.some(item => item['@type'] === 'WebSite' && item.name === 'Aureon Enterprise' && item.url === `${canonicalOrigin}/`), 'Google site-name markup must describe the canonical website');
   assert.match(homeHtml, /class="platform-link"[^>]*href="\/platform"/, 'Website navigation must open the platform introduction');
 
+  assert.doesNotMatch(homeHtml, /brand-cursor\.(?:css|js)|aureon-cursor/i, 'The website must use the system cursor');
+
   const platformInfo = await get(`${origin}/platform`);
   assert.equal(platformInfo.status, 200, 'The platform introduction must load without a redirect');
   const platformInfoHtml = await platformInfo.text();
+  assert.doesNotMatch(platformInfoHtml, /brand-cursor\.(?:css|js)|aureon-cursor/i, 'The platform introduction must use the system cursor');
   assert.equal(platformInfoHtml.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/platform`);
   assert.doesNotMatch(platformInfo.headers.get('x-robots-tag') || '', /noindex/i, 'The platform introduction must be indexable');
   assert.doesNotMatch(platformInfoHtml, /<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i);
   assert.match(platformInfoHtml, /href="\/crm\/"/, 'The introduction must provide a direct platform entry');
   assert.doesNotMatch(platformInfoHtml, /data-px-view|px-team-tab|Team view/i, 'The public platform page must show only the client experience');
   assert.match(platformInfoHtml, /platform-client-dark-hd\.png/, 'The page must display an actual client dashboard capture');
-  for (const path of ['/platform.css', '/platform.js', '/brand-cursor.css', '/brand-cursor.js']) {
+  for (const path of ['/platform.css', '/platform.js']) {
     const asset = await get(`${origin}${path}`);
     assert.equal(asset.status, 200, `${path} must load`);
     assert.match(asset.headers.get('content-type') || '', path.endsWith('.css') ? /text\/css/i : /(?:java|ecma)script/i);

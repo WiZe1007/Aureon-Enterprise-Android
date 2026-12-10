@@ -39,8 +39,6 @@ const files = [
   'app.js',
   'motion.js',
   'motion.css',
-  'brand-cursor.css',
-  'brand-cursor.js',
   'orbital-field.js',
   'orbital-interaction.js',
   'orbital-experience.css',
