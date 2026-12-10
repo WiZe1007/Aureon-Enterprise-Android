@@ -46,20 +46,24 @@ export function telegramReviewMessage(row, config) {
     : 'Не вказано';
   const params = new URLSearchParams({ console: String(row.console_id), tab: 'overview' });
   const text = [
-    `<b>${row.kind === 'console_resubmitted' ? 'Консоль повторно на перевірці' : 'Нова консоль на перевірку'}</b>`,
+    '<b>AUREON · CONSOLE REVIEW</b>',
+    `🟢 <b>${row.kind === 'console_resubmitted' ? 'Консоль повторно на перевірці' : 'Нова консоль на перевірку'}</b>`,
     '',
-    `<b>Консоль:</b> ${field(row.console_name, 250)}`,
-    `<b>Клієнт:</b> ${field(row.client_name, 150)}`,
-    `<b>Співпраця:</b> ${row.deal_type === 'rent' ? 'Оренда' : 'Купівля'}`,
-    `<b>Тип акаунту:</b> ${row.account_type === 'organization' ? 'Організація' : 'Фізична особа'}`,
-    `<b>Країна:</b> ${field(row.country, 80)}`,
-    '<b>Статус подання:</b> Account Review',
-    `<b>Подано:</b> ${submitted} (Київ)`
+    `<b>${field(row.console_name, 250)}</b>`,
+    `Клієнт · ${field(row.client_name, 150)}`,
+    '',
+    '<b>Деталі заявки</b>',
+    `Співпраця · ${row.deal_type === 'rent' ? 'Оренда' : 'Купівля'}`,
+    `Тип акаунту · ${row.account_type === 'organization' ? 'Організація' : 'Фізична особа'}`,
+    `Країна · ${field(row.country, 80)}`,
+    '',
+    '<b>Статус подання</b> · <code>Account Review</code>',
+    `Подано · ${submitted} (Київ)`
   ].join('\n');
   return {
     chat_id: config.chatId, text, parse_mode: 'HTML',
     link_preview_options: { is_disabled: true },
-    reply_markup: { inline_keyboard: [[{ text: 'Відкрити в Aureon Platform', url: `${config.origin}${bodyPath}#consoles?${params}` }]] }
+    reply_markup: { inline_keyboard: [[{ text: 'Відкрити консоль →', url: `${config.origin}${bodyPath}#consoles?${params}` }]] }
   };
 }
 
@@ -172,9 +176,20 @@ export function createTelegramConnectionTest({ fetchImpl = globalThis.fetch, tim
     if (!config) return { status: 'notconfigured' };
     const result = await send(config, {
       chat_id: config.chatId, parse_mode: 'HTML',
-      text: '<b>Aureon Platform: Telegram підключено</b>\n\nЦе тестове сповіщення. Нові та повторно подані консолі надходитимуть сюди з кнопкою для перевірки на платформі.',
+      text: [
+        '<b>AUREON · CONSOLE REVIEW</b>',
+        '🟢 <b>Telegram підключено</b>',
+        '',
+        'Це тестове сповіщення.',
+        'Нові та повторно подані консолі надходитимуть у цей приватний канал команди.',
+        '',
+        '<b>У кожній заявці</b>',
+        'Консоль і клієнт · деталі співпраці · статус і час подання.',
+        '',
+        'Перевірка й рішення щодо заявок — в Aureon Platform.'
+      ].join('\n'),
       link_preview_options: { is_disabled: true },
-      reply_markup: { inline_keyboard: [[{ text: 'Відкрити Aureon Platform', url: `${config.origin}${bodyPath}` }]] }
+      reply_markup: { inline_keyboard: [[{ text: 'Відкрити Aureon Platform →', url: `${config.origin}${bodyPath}` }]] }
     }, fetchImpl, timeoutMilliseconds);
     return result.ok ? { status: 'sent' } : { status: 'failed', errorCode: telegramFailureCode(result.code) };
   };

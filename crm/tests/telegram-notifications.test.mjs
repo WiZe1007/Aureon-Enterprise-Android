@@ -92,6 +92,8 @@ test('messages escape untrusted fields, bound their length and use only the conf
     password: 'not-a-real-google-secret', account_email: 'never-share@example.test', recipient: 'private-payment-address'
   }, telegramNotificationConfig(settings));
   assert.ok(message.text.length < 4096);
+  assert.match(message.text, /^<b>AUREON · CONSOLE REVIEW<\/b>\n🟢 <b>/);
+  assert.match(message.text, /<code>Account Review<\/code>/);
   assert.match(message.text, /повторно/);
   assert.match(message.text, /&lt;script&gt;/);
   assert.doesNotMatch(message.text, /<script>|<a href=/);
@@ -204,6 +206,7 @@ test('connection checks send only a static message and sanitize Telegram failure
   const connectionTest = createTelegramConnectionTest({ fetchImpl: async (_url, options) => {
     calls++;
     const payload = JSON.parse(options.body);
+    assert.match(payload.text, /^<b>AUREON · CONSOLE REVIEW<\/b>\n🟢 <b>Telegram підключено<\/b>/);
     assert.match(payload.text, /Це тестове сповіщення/);
     assert.equal(payload.reply_markup.inline_keyboard[0][0].url, `${origin}/crm/`);
     if (calls === 1) return success(12);
