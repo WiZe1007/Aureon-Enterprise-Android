@@ -26,7 +26,7 @@
       if (!cursorAvailable) body.classList.remove('cursor-enabled', 'cursor-ready', 'cursor-active', 'cursor-on-light');
     };
     const recordFor = element => {
-      if (!records.has(element)) records.set(element, { element, tilt: false, magnetic: false, phone: false, offer: false });
+      if (!records.has(element)) records.set(element, { element, tilt: false, magnetic: false, offer: false });
       return records.get(element);
     };
     all('.service-card, .why-card, .step-card, .metric-card, .ios-wallet-card, .ios-notification, .payout-card, .direct-links a, .calculator-result').forEach(element => {
@@ -36,11 +36,6 @@
     all('.company-actions .button:first-child, .hero-actions .button:first-child, .offer-final-cta, .calculator-cta').forEach(element => {
       recordFor(element).magnetic = true;
       element.classList.add('motion-magnetic');
-    });
-    all('.company-visual').forEach(element => {
-      const record = recordFor(element);
-      record.phone = true;
-      record.layers = all('.hero-phone-render, .floating-panel').filter(layer => element.contains(layer));
     });
     all('[data-offer-board]').forEach(element => {
       const record = recordFor(element);
@@ -54,7 +49,6 @@
       const { element } = record;
       element.dataset.motionActive = 'false';
       clearProperties(element, ['--motion-tilt-x', '--motion-tilt-y', '--motion-lift', '--motion-magnet-x', '--motion-magnet-y']);
-      if (record.phone) record.layers.forEach(layer => clearProperties(layer, ['--motion-parallax-x', '--motion-parallax-y']));
       if (record.offer) {
         element.classList.remove('is-interacting');
         if (record.main) clearProperties(record.main, ['--motion-parallax-x', '--motion-parallax-y']);
@@ -90,11 +84,6 @@
           element.style.setProperty('--motion-magnet-x', `${clamp((localX - bounds.width / 2) * 0.2, -16, 16).toFixed(1)}px`);
           element.style.setProperty('--motion-magnet-y', `${clamp((localY - bounds.height / 2) * 0.2, -9, 9).toFixed(1)}px`);
         }
-        if (record.phone) record.layers.forEach((layer, index) => {
-          const depth = layer.classList.contains('hero-phone-render') ? 16 : (index + 1) * 10;
-          layer.style.setProperty('--motion-parallax-x', `${(x * depth).toFixed(1)}px`);
-          layer.style.setProperty('--motion-parallax-y', `${(y * depth).toFixed(1)}px`);
-        });
         if (record.offer) {
           if (record.main) {
             record.main.style.setProperty('--motion-parallax-x', `${(-x * 8).toFixed(1)}px`);
