@@ -1,6 +1,5 @@
 (() => {
-  // The website and platform share a preference written only by their buttons.
-  const key = 'aureon-theme-choice';
+  // Theme choice belongs to this document and resets on the next page load.
   const root = document.documentElement;
   const toggles = Array.from(document.querySelectorAll('[data-theme-toggle]'));
   const labels = {
@@ -13,13 +12,6 @@
   const valid = theme => theme === 'light' || theme === 'dark';
   let current = null;
 
-  function readTheme(fallback = 'dark') {
-    try {
-      const saved = localStorage.getItem(key);
-      return valid(saved) ? saved : fallback;
-    } catch { return fallback; }
-  }
-
   function updateControls() {
     const language = root.lang.split('-')[0].toLowerCase();
     const label = (labels[language] || labels.en)[current === 'light' ? 'dark' : 'light'];
@@ -30,7 +22,7 @@
     });
   }
 
-  function applyTheme(next, persist = false) {
+  function applyTheme(next) {
     const theme = valid(next) ? next : 'dark';
     const changed = current !== theme;
     current = theme;
@@ -41,20 +33,12 @@
       const source = theme === 'light' ? image.dataset.themeLightSrc : image.dataset.themeDarkSrc;
       if (source && image.getAttribute('src') !== source) image.setAttribute('src', source);
     });
-    if (persist) {
-      try { localStorage.setItem(key, theme); } catch { /* The visible choice remains usable without persistence. */ }
-    }
     updateControls();
     if (changed) document.dispatchEvent(new CustomEvent('aureon:themechange', { detail: { theme }, bubbles: true }));
   }
 
-  toggles.forEach(button => button.addEventListener('click', () => applyTheme(current === 'light' ? 'dark' : 'light', true)));
+  toggles.forEach(button => button.addEventListener('click', () => applyTheme(current === 'light' ? 'dark' : 'light')));
   document.addEventListener('aureon:languagechange', updateControls);
-  window.addEventListener('storage', event => {
-    if (event.key !== key && event.key !== null) return;
-    try { if (event.storageArea && event.storageArea !== localStorage) return; } catch { return; }
-    applyTheme(valid(event.newValue) ? event.newValue : 'dark');
-  });
-  window.addEventListener('pageshow', () => applyTheme(readTheme(current || 'dark')));
-  applyTheme(readTheme());
+  window.addEventListener('pageshow', () => applyTheme('dark'));
+  applyTheme('dark');
 })();

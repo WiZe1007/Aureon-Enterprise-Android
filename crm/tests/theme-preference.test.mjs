@@ -8,8 +8,9 @@ const earlyScripts = await Promise.all(['../../theme-init.js', '../public/theme-
   [path, await readFile(new URL(path, import.meta.url), 'utf8')]));
 const runtime = await readFile(new URL('../../theme.js', import.meta.url), 'utf8');
 
-function browser(values = {}, {blocked = false, writeBlocked = false} = {}) {
+function browser(values = {}) {
   const saved = new Map(Object.entries(values));
+  const reads = [];
   const writes = [];
   const root = {lang: 'en', dataset: {theme: 'light'}, style: {colorScheme: 'light'}};
   const attributes = new Map();
@@ -32,87 +33,94 @@ function browser(values = {}, {blocked = false, writeBlocked = false} = {}) {
     matchMedia() { throw new Error('The operating system must not choose the theme'); }
   });
   const localStorage = {
-    getItem(name) { if (blocked) throw new Error('Storage blocked'); return saved.get(name) ?? null; },
-    setItem(name, value) { if (blocked || writeBlocked) throw new Error('Storage blocked'); saved.set(name, value); writes.push([name, value]); }
+    getItem(name) { reads.push(name); throw new Error('Theme must not read storage'); },
+    setItem(name, value) { writes.push([name, value]); throw new Error('Theme must not write storage'); }
   };
   const context = {document, window, localStorage,
     CustomEvent: class extends Event {constructor(type, options) {super(type); this.detail = options.detail;}}
   };
-  return {root, saved, writes, toggle, attributes, document, window, localStorage, context,
+  return {root, saved, reads, writes, toggle, attributes, document, window, localStorage, context,
     emit(type, properties = {}) {window.dispatchEvent(Object.assign(new Event(type), properties));}
   };
 }
 
-test('website and CRM start dark without a new manual choice, including legacy light preferences', () => {
+test('website and CRM first paint is dark regardless of previous theme preferences', () => {
   for (const [path, source] of earlyScripts) {
-    for (const values of [{}, {'aureon-site-theme': 'light', 'aureon.crm.theme': 'light'}, {[key]: 'auto'}, {[key]: 'invalid'}]) {
+    for (const values of [{}, {'aureon-site-theme': 'light', 'aureon.crm.theme': 'light'}, {[key]: 'light'}, {[key]: 'dark'}, {[key]: 'auto'}, {[key]: 'invalid'}]) {
       const app = browser(values);
       runInNewContext(source, app.context);
       assert.equal(app.root.dataset.theme, 'dark', path);
       assert.equal(app.root.style.colorScheme, 'dark', path);
-      assert.equal(app.writes.length, 0, 'Initial loading must not persist a preference');
+      assert.equal(app.attributes.get('meta:content'), path.startsWith('../../') ? '#050505' : '#090b0a', path);
+      assert.deepEqual(app.reads, [], 'Initial loading must not consult stored preferences');
+      assert.deepEqual(app.writes, [], 'Initial loading must not persist a preference');
     }
-    const blocked = browser({}, {blocked: true});
-    runInNewContext(source, blocked.context);
-    assert.equal(blocked.root.dataset.theme, 'dark');
   }
 });
 
-test('both early scripts restore an explicit manual choice with matching first-paint colors', () => {
-  for (const [, source] of earlyScripts) for (const theme of ['dark', 'light']) {
-    const app = browser({[key]: theme});
-    runInNewContext(source, app.context);
-    assert.equal(app.root.dataset.theme, theme);
-    assert.equal(app.root.style.colorScheme, theme);
-    assert.equal(app.writes.length, 0);
-  }
-});
-
-test('runtime ignores stale light DOM and saves only explicit theme-button choices', () => {
-  const app = browser({'aureon-site-theme': 'light'});
+test('manual theme-button choices update visuals only in the current document', () => {
+  const app = browser({'aureon-site-theme': 'light', [key]: 'light'});
   const changes = [];
   app.document.addEventListener('aureon:themechange', event => changes.push(event.detail.theme));
   runInNewContext(runtime, app.context);
   assert.equal(app.root.dataset.theme, 'dark');
-  assert.equal(app.writes.length, 0);
+  assert.equal(app.root.style.colorScheme, 'dark');
+  assert.equal(app.attributes.get('image'), 'dark.jpg');
+  assert.equal(app.attributes.get('aria-label'), 'Switch to light theme');
   app.toggle.dispatchEvent(new Event('click'));
   assert.equal(app.root.dataset.theme, 'light');
+  assert.equal(app.root.style.colorScheme, 'light');
+  assert.equal(app.attributes.get('meta:content'), '#f4f5ef');
   assert.equal(app.attributes.get('image'), 'light.jpg');
-  assert.deepEqual(app.writes, [[key, 'light']]);
-  app.emit('pageshow');
-  assert.equal(app.root.dataset.theme, 'light');
+  assert.equal(app.attributes.get('aria-label'), 'Switch to dark theme');
   app.toggle.dispatchEvent(new Event('click'));
   assert.equal(app.root.dataset.theme, 'dark');
-  assert.deepEqual(app.writes, [[key, 'light'], [key, 'dark']]);
+  assert.equal(app.attributes.get('image'), 'dark.jpg');
+  assert.deepEqual(app.reads, []);
+  assert.deepEqual(app.writes, []);
   assert.deepEqual(changes, ['dark', 'light', 'dark']);
 });
 
-test('shared choice synchronizes tabs, ignores unrelated storage and clears back to dark', () => {
+test('storage events in other tabs never change the current document theme', () => {
   const app = browser();
   runInNewContext(runtime, app.context);
-  app.emit('storage', {key: 'aureon-site-theme', newValue: 'light'});
-  app.emit('storage', {key, newValue: 'light', storageArea: {}});
-  assert.equal(app.root.dataset.theme, 'dark');
-  app.saved.set(key, 'light');
   app.emit('storage', {key, newValue: 'light', storageArea: app.localStorage});
-  assert.equal(app.root.dataset.theme, 'light');
-  app.saved.set(key, 'dark');
-  app.emit('pageshow');
   assert.equal(app.root.dataset.theme, 'dark');
-  app.emit('storage', {key, newValue: 'light', storageArea: app.localStorage});
-  app.saved.clear();
+  app.toggle.dispatchEvent(new Event('click'));
+  app.emit('storage', {key: 'aureon-site-theme', newValue: 'dark'});
+  app.emit('storage', {key, newValue: 'dark', storageArea: app.localStorage});
   app.emit('storage', {key: null, newValue: null, storageArea: app.localStorage});
-  assert.equal(app.root.dataset.theme, 'dark');
-  assert.equal(app.writes.length, 0, 'Storage events and history restoration never create manual choices');
+  assert.equal(app.root.dataset.theme, 'light');
+  assert.deepEqual(app.reads, []);
+  assert.deepEqual(app.writes, []);
 });
 
-test('manual theme choice stays usable within the page when preference writes fail', () => {
-  for (const options of [{blocked: true}, {writeBlocked: true}]) {
-    const app = browser({}, options);
-    runInNewContext(runtime, app.context);
+test('history restoration resets light mode to dark and leaves the button usable', () => {
+  const app = browser({[key]: 'light'});
+  runInNewContext(runtime, app.context);
+  for (const persisted of [false, true]) {
     app.toggle.dispatchEvent(new Event('click'));
-    app.emit('pageshow');
     assert.equal(app.root.dataset.theme, 'light');
-    assert.equal(app.writes.length, 0);
+    app.emit('pageshow', {persisted});
+    assert.equal(app.root.dataset.theme, 'dark');
+    assert.equal(app.root.style.colorScheme, 'dark');
+    assert.equal(app.attributes.get('image'), 'dark.jpg');
+    assert.equal(app.attributes.get('aria-label'), 'Switch to light theme');
   }
+  assert.deepEqual(app.reads, []);
+  assert.deepEqual(app.writes, []);
+});
+
+test('a fresh document starts dark after a previous document switched to light', () => {
+  const previous = browser({[key]: 'light'});
+  runInNewContext(runtime, previous.context);
+  previous.toggle.dispatchEvent(new Event('click'));
+  assert.equal(previous.root.dataset.theme, 'light');
+  const reloaded = browser(Object.fromEntries(previous.saved));
+  runInNewContext(earlyScripts[0][1], reloaded.context);
+  runInNewContext(runtime, reloaded.context);
+  assert.equal(reloaded.root.dataset.theme, 'dark');
+  assert.equal(previous.root.dataset.theme, 'light', 'A new document does not change an existing document');
+  assert.deepEqual(reloaded.reads, []);
+  assert.deepEqual(reloaded.writes, []);
 });

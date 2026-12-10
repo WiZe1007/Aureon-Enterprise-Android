@@ -46,18 +46,22 @@ async function verify() {
   assert.doesNotMatch(platformInfoHtml, /<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i);
   assert.match(platformInfoHtml, /href="\/crm\/"/, 'The introduction must provide a direct platform entry');
   assert.doesNotMatch(platformInfoHtml, /data-px-view|px-team-tab|Team view/i, 'The public platform page must show only the client experience');
-  assert.match(platformInfoHtml, /platform-client-dark\.jpg/, 'The page must display an actual client dashboard capture');
+  assert.match(platformInfoHtml, /platform-client-dark-hd\.png/, 'The page must display an actual client dashboard capture');
   for (const path of ['/platform.css', '/platform.js', '/brand-cursor.css', '/brand-cursor.js']) {
     const asset = await get(`${origin}${path}`);
     assert.equal(asset.status, 200, `${path} must load`);
     assert.match(asset.headers.get('content-type') || '', path.endsWith('.css') ? /text\/css/i : /(?:java|ecma)script/i);
   }
-  for (const name of ['platform-client-dark.jpg', 'platform-client-light.jpg', 'platform-client-mobile-dark.jpg', 'platform-client-mobile-light.jpg']) {
+  for (const name of ['platform-client-dark-hd.png', 'platform-client-light-hd.png', 'platform-client-mobile-dark-hd.png', 'platform-client-mobile-light-hd.png']) {
     const capture = await get(`${origin}/${name}`);
     assert.equal(capture.status, 200, `${name} must load`);
-    assert.match(capture.headers.get('content-type') || '', /image\/jpeg/i);
+    assert.match(capture.headers.get('content-type') || '', /image\/png/i);
     const bytes = new Uint8Array(await capture.arrayBuffer());
-    assert.ok(bytes.length > 10000 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255, `${name} must contain a JPEG screenshot`);
+    assert.ok(bytes.length > 10000 && bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71, `${name} must contain a PNG screenshot`);
+    const dimensions = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const expected = name.includes('mobile') ? [780, 1688] : [2880, 2000];
+    assert.equal(dimensions.getUint32(16), expected[0], `${name} must retain native double-density width`);
+    assert.equal(dimensions.getUint32(20), expected[1], `${name} must retain native double-density height`);
   }
   for (const name of ['paypal-mark.svg', 'tether-mark.svg']) {
     const mark = await get(`${origin}/${name}`);

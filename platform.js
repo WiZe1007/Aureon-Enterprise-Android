@@ -13,13 +13,12 @@
     navInside: ['Features', 'Можливості', 'Возможности', 'Funcionalidades', 'Funciones'],
     contact: ['Contact us', 'Зв’язатися', 'Связаться', 'Contacte-nos', 'Contáctanos'],
     open: ['Open platform', 'Відкрити платформу', 'Открыть платформу', 'Abrir plataforma', 'Abrir plataforma'],
-    heroTitle: ['Your partnership.', 'Ваша співпраця.', 'Ваше партнёрство.', 'A sua parceria.', 'Tu colaboración.'],
-    heroAccent: ['One clear view.', 'Усе перед очима.', 'Всё перед глазами.', 'Uma visão clara.', 'Todo a la vista.'],
-    heroText: ['From your first console submission to app milestones and payment records. A dedicated workspace for your partnership with Aureon Enterprise.', 'Від першої заявки на перевірку консолі до етапів роботи з додатками та записів про виплати. Окремий робочий простір для вашої співпраці з Aureon Enterprise.', 'От первой заявки на проверку консоли до этапов работы с приложениями и записей о выплатах. Отдельное рабочее пространство для вашего партнёрства с Aureon Enterprise.', 'Da primeira consola enviada às etapas das aplicações e aos registos de pagamentos. Um espaço dedicado à sua parceria com a Aureon Enterprise.', 'Desde el envío de tu primera consola hasta las etapas de las aplicaciones y los registros de pago. Un espacio dedicado a tu colaboración con Aureon Enterprise.'],
-    seeWorkflow: ['See how it works', 'Дізнатися, як це працює', 'Узнать, как это работает', 'Veja como funciona', 'Descubre cómo funciona'],
-    privateNote: ['Your account. Your consoles. Your partnership.', 'Ваш акаунт. Ваші консолі. Ваша співпраця.', 'Ваш аккаунт. Ваши консоли. Ваше партнёрство.', 'A sua conta. As suas consolas. A sua parceria.', 'Tu cuenta. Tus consolas. Tu colaboración.'],
-    previewTitle: ['Your Aureon workspace', 'Ваш робочий простір Aureon', 'Ваше рабочее пространство Aureon', 'O seu espaço Aureon', 'Tu espacio Aureon'],
-    expandPreview: ['Explore the interface', 'Роздивитися інтерфейс', 'Рассмотреть интерфейс', 'Explorar a interface', 'Explorar la interfaz'],
+    heroTitle: ["Aureon Platform.", "Aureon Platform.", "Aureon Platform.", "Aureon Platform.", "Aureon Platform."],
+    heroAccent: ["Your Google Play partnership, organized.", "Ваші консолі Google Play — в одному робочому просторі.", "Ваши консоли Google Play — в одном рабочем пространстве.", "A sua parceria Google Play, organizada.", "Tu colaboración en Google Play, organizada."],
+    heroText: ["Submit consoles for review. Follow application stages, agreed terms and payments in your own workspace.", "Надсилайте консолі на перевірку. Слідкуйте за етапами додатків, узгодженими умовами та виплатами у власному кабінеті.", "Отправляйте консоли на проверку. Следите за этапами приложений, согласованными условиями и выплатами в своём кабинете.", "Envie consolas para análise. Acompanhe as etapas das aplicações, as condições acordadas e os pagamentos no seu espaço.", "Envía consolas a revisión. Sigue las etapas de las aplicaciones, las condiciones acordadas y los pagos en tu propio espacio."],
+    seeWorkflow: ["How it works", "Як це працює", "Как это работает", "Como funciona", "Cómo funciona"],
+    previewTitle: ["The client workspace", "Кабінет клієнта", "Кабинет клиента", "O espaço do cliente", "El espacio del cliente"],
+    expandPreview: ["View full size", "Відкрити повністю", "Открыть полностью", "Ver em tamanho completo", "Ver a tamaño completo"],
     closePreview: ['Close screenshot', 'Закрити скріншот', 'Закрыть скриншот', 'Fechar captura de ecrã', 'Cerrar captura de pantalla'],
     screenshotAlt: ['Aureon Platform client dashboard with console statuses, applications and payment records.', 'Клієнтська панель Aureon Platform зі статусами консолей, додатками та записами про виплати.', 'Клиентская панель Aureon Platform со статусами консолей, приложениями и записями о выплатах.', 'Painel de cliente da Aureon Platform com estados de consolas, aplicações e registos de pagamentos.', 'Panel de cliente de Aureon Platform con estados de consolas, aplicaciones y registros de pago.'],
     screenshotCaption: ['Real Aureon Platform interface with sample data.', 'Реальний інтерфейс Aureon Platform із демонстраційними даними.', 'Реальный интерфейс Aureon Platform с демонстрационными данными.', 'Interface real da Aureon Platform com dados de demonstração.', 'Interfaz real de Aureon Platform con datos de demostración.'],
@@ -29,44 +28,37 @@
     appPreparing: ['App preparing', 'Підготовка додатка', 'Подготовка приложения', 'Aplicação em preparação', 'Aplicación en preparación'],
     appModeration: ['App moderation', 'Модерація додатка', 'Модерация приложения', 'Aplicação em análise', 'Aplicación en revisión'],
     appLive: ['App live', 'Додаток опубліковано', 'Приложение опубликовано', 'Aplicação publicada', 'Aplicación publicada'],
-    workflowEyebrow: ['FROM FIRST CONTACT TO EVERY NEXT STEP', 'ВІД ПЕРШОГО ЗНАЙОМСТВА ДО КОЖНОГО НАСТУПНОГО КРОКУ', 'ОТ ПЕРВОГО ЗНАКОМСТВА ДО КАЖДОГО СЛЕДУЮЩЕГО ШАГА', 'DO PRIMEIRO CONTACTO A CADA PASSO SEGUINTE', 'DESDE EL PRIMER CONTACTO HASTA CADA SIGUIENTE PASO'],
-    workflowTitle: ['A simpler way to work together.', 'Співпрацювати стало простіше.', 'Работать вместе стало проще.', 'Uma forma mais simples de colaborar.', 'Colaborar es más sencillo.'],
-    workflowIntro: ['A clear place for the details that matter, without losing them across conversations.', 'Важливі деталі в одному місці, щоб не шукати їх у різних розмовах.', 'Важные детали в одном месте, чтобы не искать их в разных разговорах.', 'Um lugar claro para os detalhes importantes, sem se perderem entre conversas.', 'Un lugar claro para los detalles importantes, sin perderlos entre conversaciones.'],
+    workflowTitle: ["Start with your console.", "Почніть зі своєї консолі.", "Начните со своей консоли.", "Comece com a sua consola.", "Empieza con tu consola."],
+    workflowIntro: ["One place to manage your partnership with Aureon Enterprise, from the first submission onward.", "Усе для співпраці з Aureon Enterprise в одному місці — від першої заявки.", "Всё для партнёрства с Aureon Enterprise в одном месте — с первой заявки.", "Um só lugar para gerir a sua parceria com a Aureon Enterprise, desde o primeiro envio.", "Un lugar para gestionar tu colaboración con Aureon Enterprise, desde el primer envío."],
     step1Title: ['Create your account.', 'Створіть акаунт.', 'Создайте аккаунт.', 'Crie a sua conta.', 'Crea tu cuenta.'],
     step1Text: ['Register on Aureon Platform and add your profile and preferred payout details.', 'Зареєструйтеся на Aureon Platform, заповніть профіль і вкажіть бажаний спосіб отримання виплат.', 'Зарегистрируйтесь на Aureon Platform, заполните профиль и укажите предпочтительный способ получения выплат.', 'Registe-se na Aureon Platform, complete o perfil e indique os seus dados de pagamento preferidos.', 'Regístrate en Aureon Platform, completa tu perfil y añade tus datos de cobro preferidos.'],
-    step1Meta: ['Your dedicated workspace', 'Ваш окремий робочий простір', 'Ваше рабочее пространство', 'O seu espaço dedicado', 'Tu espacio dedicado'],
     step2Title: ['Submit your console.', 'Надішліть консоль.', 'Отправьте консоль.', 'Envie a sua consola.', 'Envía tu consola.'],
     step2Text: ['Share the console details and supporting files. Our team reviews your submission and records the decision.', 'Додайте дані консолі та необхідні файли. Наша команда перевірить заявку та зафіксує рішення.', 'Добавьте данные консоли и необходимые файлы. Наша команда проверит заявку и зафиксирует решение.', 'Partilhe os detalhes da consola e os ficheiros de apoio. A nossa equipa analisa o envio e regista a decisão.', 'Comparte los datos de la consola y los archivos de apoyo. Nuestro equipo revisa el envío y registra la decisión.'],
-    step2Meta: ['A documented review process', 'Історія перевірки зберігається', 'История проверки сохраняется', 'Um processo de análise documentado', 'Un proceso de revisión documentado'],
-    step3Title: ['Stay in the picture.', 'Будьте в курсі.', 'Будьте в курсе.', 'Mantenha-se a par.', 'Mantente al día.'],
+    step3Title: ["Follow the progress.", "Слідкуйте за прогресом.", "Следите за прогрессом.", "Acompanhe o progresso.", "Sigue el progreso."],
     step3Text: ['Follow application stages, milestone dates, agreed prices and payment records as your partnership develops.', 'Слідкуйте за етапами додатків, важливими датами, узгодженими цінами та записами про виплати протягом співпраці.', 'Следите за этапами приложений, важными датами, согласованными ценами и записями о выплатах в ходе партнёрства.', 'Acompanhe as etapas das aplicações, as datas importantes, os preços acordados e os registos de pagamentos durante a parceria.', 'Sigue las etapas de las aplicaciones, las fechas clave, los precios acordados y los registros de pago durante la colaboración.'],
-    step3Meta: ['All the important details together', 'Усі важливі деталі разом', 'Все важные детали вместе', 'Todos os detalhes importantes juntos', 'Todos los detalles importantes juntos'],
-    lifecycleEyebrow: ['CLARITY AT EVERY STAGE', 'ЗРОЗУМІЛО НА КОЖНОМУ ЕТАПІ', 'ПОНЯТНО НА КАЖДОМ ЭТАПЕ', 'CLAREZA EM CADA ETAPA', 'CLARIDAD EN CADA ETAPA'],
-    lifecycleTitle: ['Know where things stand.', 'Завжди знайте поточний стан.', 'Всегда знайте текущий статус.', 'Saiba em que ponto está.', 'Conoce el estado de cada paso.'],
-    lifecycleIntro: ['Account decisions and application progress have their own statuses. See the current stage and the history behind it.', 'Рішення щодо акаунта та робота з додатками мають окремі статуси. Переглядайте поточний етап і його історію.', 'Решения по аккаунту и работа с приложениями имеют отдельные статусы. Смотрите текущий этап и его историю.', 'As decisões sobre contas e o progresso das aplicações têm estados próprios. Consulte a etapa atual e o seu histórico.', 'Las decisiones sobre cuentas y el progreso de las aplicaciones tienen sus propios estados. Consulta la etapa actual y su historial.'],
-    accountDecision: ['Account decision', 'Рішення щодо акаунта', 'Решение по аккаунту', 'Decisão sobre a conta', 'Decisión sobre la cuenta'],
+    lifecycleTitle: ["A status for every stage.", "Статус кожного етапу.", "Статус каждого этапа.", "Um estado para cada etapa.", "Un estado para cada etapa."],
+    lifecycleIntro: ["Account reviews and application progress are tracked separately. See the latest decision and the history behind it.", "Перевірка акаунтів та робота з додатками мають окремі статуси. Переглядайте останнє рішення та історію змін.", "Проверка аккаунтов и работа с приложениями имеют отдельные статусы. Смотрите последнее решение и историю изменений.", "As análises das contas e o progresso das aplicações são acompanhados separadamente. Consulte a última decisão e o histórico.", "La revisión de cuentas y el progreso de aplicaciones se siguen por separado. Consulta la última decisión y su historial."],
+    accountDecision: ["Account review", "Перевірка акаунта", "Проверка аккаунта", "Análise da conta", "Revisión de cuenta"],
     decisionNote: ['The team records the outcome. Where changes are needed, you can update your submission and resubmit it.', 'Команда фіксує результат. Якщо потрібні зміни, можна оновити заявку та надіслати її повторно.', 'Команда фиксирует результат. Если нужны изменения, можно обновить заявку и отправить её повторно.', 'A equipa regista o resultado. Se forem necessárias alterações, pode atualizar o envio e submetê-lo novamente.', 'El equipo registra el resultado. Si se necesitan cambios, puedes actualizar el envío y volver a presentarlo.'],
     applicationProgress: ['Application progress', 'Етапи роботи з додатком', 'Этапы работы с приложением', 'Progresso da aplicação', 'Progreso de la aplicación'],
     preparingText: ['Preparation and application details', 'Підготовка та дані додатка', 'Подготовка и данные приложения', 'Preparação e detalhes da aplicação', 'Preparación y datos de la aplicación'],
     moderationText: ['Submitted for store review', 'Надіслано на перевірку магазину', 'Отправлено на проверку магазина', 'Submetida à análise da loja', 'Enviada a revisión de la tienda'],
     liveText: ['Publication recorded in your workspace', 'Публікацію зафіксовано у просторі', 'Публикация зафиксирована в пространстве', 'Publicação registada no seu espaço', 'Publicación registrada en tu espacio'],
     statusNote: ['Review, publication, update and ban dates stay connected to each application.', 'Дати перевірки, публікації, оновлення та блокування зберігаються в записі кожного додатка.', 'Даты проверки, публикации, обновления и блокировки сохраняются в записи каждого приложения.', 'As datas de análise, publicação, atualização e bloqueio ficam associadas a cada aplicação.', 'Las fechas de revisión, publicación, actualización y suspensión quedan vinculadas a cada aplicación.'],
-    featuresEyebrow: ['THE DETAILS, CONNECTED', 'УСІ ДЕТАЛІ ПОВ’ЯЗАНІ', 'ВСЕ ДЕТАЛИ СВЯЗАНЫ', 'OS DETALHES, LIGADOS', 'LOS DETALLES, CONECTADOS'],
-    featuresTitle: ['Built around your partnership.', 'Усе для вашої співпраці.', 'Всё для вашего партнёрства.', 'Pensada para a sua parceria.', 'Pensada para tu colaboración.'],
-    paymentTitle: ['Payments you can follow.', 'Прозорий облік виплат.', 'Понятный учёт выплат.', 'Pagamentos que pode acompanhar.', 'Pagos que puedes seguir.'],
+    featuresTitle: ["The details behind every console.", "Усі деталі кожної консолі.", "Все детали каждой консоли.", "Os detalhes de cada consola.", "Los detalles de cada consola."],
+    paymentTitle: ["Agreed terms. Clear payment records.", "Узгоджені умови. Зрозумілий облік виплат.", "Согласованные условия. Понятный учёт выплат.", "Condições acordadas. Registos de pagamento claros.", "Condiciones acordadas. Registros de pago claros."],
     paymentText: ['See the agreed amount, payout method, scheduled and paid dates, and transaction reference in one payment record.', 'Узгоджена сума, спосіб виплати, запланована й фактична дати та номер транзакції — в одному записі.', 'Согласованная сумма, способ выплаты, плановая и фактическая даты и номер транзакции — в одной записи.', 'Consulte o montante acordado, o método, as datas previstas e efetivas e a referência da transação num único registo.', 'Consulta el importe acordado, el método de cobro, las fechas previstas y efectivas y la referencia de la transacción en un solo registro.'],
-    paymentNote: ['Payment details and references stay linked to the agreed terms.', 'Деталі виплат і підтвердження зберігаються разом з узгодженими умовами.', 'Детали выплат и подтверждения сохраняются вместе с согласованными условиями.', 'Os detalhes e referências dos pagamentos ficam associados às condições acordadas.', 'Los detalles y referencias de pago quedan vinculados a las condiciones acordadas.'],
-    datesTitle: ['The dates that matter.', 'Важливі дати поруч.', 'Важные даты под рукой.', 'As datas que importam.', 'Las fechas que importan.'],
+    datesTitle: ["Key dates, in the calendar.", "Важливі дати в календарі.", "Важные даты в календаре.", "Datas importantes no calendário.", "Fechas clave en el calendario."],
     datesText: ['Review, publication, updates and bans: application milestones stay linked to the right console and appear in the calendar.', 'Перевірка, публікація, оновлення та блокування: події додатків пов’язані з відповідною консоллю й відображаються в календарі.', 'Проверка, публикация, обновления и блокировки: события приложений связаны с нужной консолью и отображаются в календаре.', 'Análise, publicação, atualizações e bloqueios: as etapas das aplicações ficam ligadas à consola certa e aparecem no calendário.', 'Revisión, publicación, actualizaciones y suspensiones: los hitos de cada aplicación están vinculados a su consola y aparecen en el calendario.'],
-    historyTitle: ['A history you can return to.', 'Історія, до якої можна повернутися.', 'История, к которой можно вернуться.', 'Um histórico que pode consultar.', 'Un historial al que volver.'],
+    historyTitle: ["Files and activity, together.", "Файли та історія дій поруч.", "Файлы и история действий рядом.", "Ficheiros e atividade, juntos.", "Archivos y actividad, juntos."],
     historyText: ['Keep console details, supporting files, notes and activity together. Review the context before the next step.', 'Дані консолі, додані файли, нотатки та активність зберігаються разом. Переглядайте контекст перед наступним кроком.', 'Данные консоли, прикреплённые файлы, заметки и активность хранятся вместе. Смотрите контекст перед следующим шагом.', 'Mantenha os detalhes da consola, ficheiros, notas e atividade juntos. Reveja o contexto antes do próximo passo.', 'Reúne los datos de la consola, archivos, notas y actividad. Consulta el contexto antes del siguiente paso.'],
-    accessTitle: ['Your partnership, in one place.', 'Ваша співпраця — в одному місці.', 'Ваше партнёрство — в одном месте.', 'A sua parceria, num só lugar.', 'Tu colaboración, en un solo lugar.'],
+    accessTitle: ["Your own client account.", "Ваш особистий кабінет.", "Ваш личный кабинет.", "A sua conta de cliente.", "Tu propia cuenta de cliente."],
     accessText: ['See your own consoles, review decisions, application stages and payment details in a dedicated client account.', 'Переглядайте власні консолі, рішення щодо перевірок, етапи додатків і деталі виплат в окремому клієнтському акаунті.', 'Просматривайте свои консоли, решения по проверкам, этапы приложений и детали выплат в отдельном клиентском аккаунте.', 'Consulte as suas consolas, decisões de análise, etapas das aplicações e detalhes de pagamentos numa conta de cliente dedicada.', 'Consulta tus consolas, decisiones de revisión, etapas de aplicaciones y detalles de pago en tu propia cuenta de cliente.'],
-    finalTitle: ['The next step is yours.', 'Наступний крок — за вами.', 'Следующий шаг — за вами.', 'O próximo passo é seu.', 'El siguiente paso es tuyo.'],
-    finalText: ['Already a partner? Sign in. Getting started? Create an account or talk to our team about your console.', 'Уже співпрацюєте з нами? Увійдіть в акаунт. Тільки починаєте? Зареєструйтеся або обговоріть свою консоль із командою.', 'Уже работаете с нами? Войдите в аккаунт. Только начинаете? Зарегистрируйтесь или обсудите свою консоль с командой.', 'Já é parceiro? Inicie sessão. Está a começar? Crie uma conta ou fale com a nossa equipa sobre a sua consola.', '¿Ya colaboras con nosotros? Inicia sesión. ¿Estás empezando? Crea una cuenta o habla con nuestro equipo sobre tu consola.'],
+    finalTitle: ["Your next step starts here.", "Наступний крок починається тут.", "Следующий шаг начинается здесь.", "O seu próximo passo começa aqui.", "Tu siguiente paso empieza aquí."],
+    finalText: ["Sign in to your workspace, create an account or talk to our team about your Google Play console.", "Увійдіть у кабінет, створіть акаунт або обговоріть свою консоль Google Play із нашою командою.", "Войдите в кабинет, создайте аккаунт или обсудите свою консоль Google Play с нашей командой.", "Entre no seu espaço, crie uma conta ou fale com a nossa equipa sobre a sua consola Google Play.", "Accede a tu espacio, crea una cuenta o habla con nuestro equipo sobre tu consola de Google Play."],
     website: ['Visit website', 'На головний сайт', 'На основной сайт', 'Visitar o site', 'Visitar el sitio'],
     privacy: ['Privacy policy', 'Політика конфіденційності', 'Политика конфиденциальности', 'Política de privacidade', 'Política de privacidad'],
-    footerNote: ['A clearer connection.', 'Співпраця стає зрозумілішою.', 'Партнёрство становится понятнее.', 'Uma ligação mais clara.', 'Una conexión más clara.'],
+    footerNote: ["Your Google Play console workspace", "Кабінет для ваших консолей Google Play", "Кабинет для ваших консолей Google Play", "Espaço para as suas consolas Google Play", "Espacio para tus consolas de Google Play"],
     title: ['Aureon Platform | Your Google Play Partnership Workspace', 'Aureon Platform | Робочий простір вашої співпраці', 'Aureon Platform | Рабочее пространство вашего партнёрства', 'Aureon Platform | O espaço da sua parceria Google Play', 'Aureon Platform | El espacio de tu colaboración Google Play'],
     description: ['Meet Aureon Platform: submit Google Play consoles for review and follow account decisions, applications, payment records and partnership milestones in one workspace.', 'Aureon Platform: надсилайте консолі Google Play на перевірку та слідкуйте за рішеннями, додатками, записами про виплати й етапами співпраці в одному просторі.', 'Aureon Platform: отправляйте консоли Google Play на проверку и следите за решениями, приложениями, записями о выплатах и этапами партнёрства в одном пространстве.', 'Conheça a Aureon Platform: envie consolas Google Play para análise e acompanhe decisões, aplicações, pagamentos e etapas da parceria num só espaço.', 'Conoce Aureon Platform: envía consolas Google Play a revisión y sigue las decisiones, aplicaciones, registros de pago y etapas de la colaboración en un solo espacio.']
   };
@@ -80,6 +72,8 @@
   const previewButton = document.querySelector('[data-px-open-preview]');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const progress = document.querySelector('.px-reading-progress');
+  const pageSections = [...document.querySelectorAll('main > section[id]')];
+  const sectionLinks = [...document.querySelectorAll('.px-nav a[href^="#"], .px-mobile-nav a[href^="#"]')];
   let language = 'en';
   let progressFrame = 0;
   let revealObserver;
@@ -154,8 +148,12 @@
     if (!event.target.closest('.px-language')) setLanguageMenu(false);
     if (!event.target.closest('.px-header')) setMobileMenu(false);
   });
+  function onMediaChange(query, listener) {
+    if (typeof query.addEventListener === 'function') query.addEventListener('change', listener);
+    else if (typeof query.addListener === 'function') query.addListener(listener);
+  }
   const desktop = window.matchMedia('(min-width: 881px)');
-  desktop.addEventListener('change', event => { if (event.matches) setMobileMenu(false); });
+  onMediaChange(desktop, event => { if (event.matches) setMobileMenu(false); });
   window.addEventListener('storage', event => { if (event.key === 'aureon_lang' || event.key === null) applyLanguage(readLanguage()); });
   window.addEventListener('pageshow', () => { applyLanguage(readLanguage()); applyScreenshotTheme(); queueProgress(); });
   document.addEventListener('aureon:themechange', applyScreenshotTheme);
@@ -179,6 +177,12 @@
       progressFrame = 0;
       const range = document.documentElement.scrollHeight - window.innerHeight;
       progress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0})`;
+      const candidates = pageSections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * .45);
+      const active = candidates[candidates.length - 1] || pageSections[0];
+      sectionLinks.forEach(link => {
+        if (link.getAttribute('href') === `#${active.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
     });
   }
   window.addEventListener('scroll', queueProgress, {passive: true});
@@ -208,7 +212,7 @@
     }), {threshold: 0});
     document.querySelectorAll('.px-preview-wrap, .px-steps, .px-lifecycle-grid, .px-final').forEach(node => activityObserver.observe(node));
   }
-  motionPreference.addEventListener('change', configureMotion);
+  onMediaChange(motionPreference, configureMotion);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) document.querySelectorAll('[data-px-active]').forEach(node => { node.dataset.pxActive = 'false'; });
     else configureMotion();
