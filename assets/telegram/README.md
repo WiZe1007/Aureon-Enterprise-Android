@@ -6,6 +6,10 @@ messages readable. Originals are preserved without image edits.
 
 - `aureon-chat-wallpaper-mobile-v1.png`: portrait, 941 × 1672.
 - `aureon-chat-wallpaper-desktop-v1.png`: landscape, 1672 × 941.
+- `aureon-chat-wallpaper-sculpted-current-v2.png`: portrait, 1122 × 1402;
+  stronger graphite relief and a broad lime glass current that stays visible
+  through the center and right side of a chat. Generated with built-in image_gen.
+- `aureon-chat-wallpaper-sculpted-current-v2.prompt.txt`: exact V2 generation prompt.
 - `aureon-bot-description-640x360-v1.png`: technical resize of the desktop artwork
   to BotFather's required 640 × 360 description-photo size; original remains intact.
 - `WALLPAPER-PROMPTS.md`: exact final prompts, generated with the built-in image tool.
@@ -42,6 +46,11 @@ Channel Wallpaper settings, with blur off. Telegram confirmed "Вы устано
 обои в этом чате" after the final Appearance save. The channel profile color was
 also saved as green to coordinate with the original logo and lime wallpaper details.
 The landscape original remains available for desktop use.
+
+V2 was generated after the owner rejected V1's mostly empty center in the actual
+chat. It is saved for the replacement; applying V2 has not yet been confirmed.
+Native Telegram control was interrupted by user activity before wallpaper selection.
+Do not report V2 as installed until a final channel Appearance save is verified.
 
 Official documentation: https://core.telegram.org/api/wallpapers and
 https://telegram.org/blog/posts-in-stories-and-more.

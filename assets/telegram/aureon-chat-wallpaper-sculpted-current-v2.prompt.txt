@@ -1,0 +1,19 @@
+Generated with the built-in image_gen tool. Original image preserved.
+Date: 10 December 2026
+
+Use case: stylized-concept.
+Asset type: a finished bespoke Telegram channel wallpaper for AUREON ENTERPRISE, not a screenshot or chat mockup.
+Create ONE exceptionally polished 4:5 portrait image, high resolution, edge-to-edge artwork.
+
+Art direction — SCULPTED CURRENT:
+A monumental, flowing sculptural relief made of satin graphite, smoked black glass and a single vivid acid-lime light vein. Macro architectural topography: precise layered fins and smooth folded surfaces sweep in an elegant diagonal S-curve through the whole frame. The strongest sculptural bend is at 65% width and 48% height, so it remains visible to the right of Telegram message bubbles and survives a centered mobile crop. One substantial translucent lime glass ribbon is inset into the graphite folds, with beautiful crisp luminous edges and restrained light spilling into nearby grooves. This must have a confident recognizable silhouette and real material depth, like a luxury industrial-design product photograph.
+
+Composition:
+Spread visible, low-contrast graphite contours and broad soft reflections across the entire image, including the middle. The earlier design failed because it looked like an empty black rectangle with tiny decorative corners: solve that with intentional layered relief everywhere and a substantial focal sculpture at middle-right. Keep the left half quieter and darker for chat bubbles. Keep important forms within the central 75% of the image; no tiny details confined to the edges. Dark, quiet zones at the very top and bottom for Telegram controls, integrated smoothly. The wallpaper must look beautiful both behind WHITE message bubbles in light Telegram and behind dark message bubbles. This is a functional background, with controlled visual detail and no busy fine pattern.
+
+Palette and lighting:
+Deep graphite #141914 and #222921, true acid lime #c7ff00, subtle brushed-silver edge highlights. Lime is clearly visible at thumbnail size but used selectively, around 10–15% of the composition. Rich directional studio lighting, smooth tonal gradients, crisp precision-machined geometry, realistic soft shadows, refined depth. Visually striking and sculptural, calm and expensive rather than noisy or flashy.
+
+Strict constraints:
+No text, no letters, no typography, no logo, no Android mascot, no phone, no UI, no message bubbles, no frame, no border, no watermark. No generic circuitry, honeycomb, cyberpunk city, stars, sparkles, particle dust, green fog or excessive bloom. No huge blank black center. No full bright green background. No blobs of melted chrome or tangled wires. Standalone finished wallpaper only.
+
