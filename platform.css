@@ -1,6 +1,6 @@
 /* Public platform page shares the website's typography, controls and palette. */
 .platform-page { --px-brand: #c7ff00; --px-shadow: 0 24px 80px #0005; }
-:root[data-theme='light'] .platform-page { --px-shadow: 0 20px 65px #243b1712; }
+:root[data-aureon-theme='light'] .platform-page { --px-shadow: 0 20px 65px #243b1712; }
 .platform-page [hidden] { display: none !important; }
 .platform-page :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--lime); outline-offset: 5px; }
 .platform-page .px-shell { width: min(1280px, calc(100% - 80px)); margin-inline: auto; }

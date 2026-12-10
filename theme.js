@@ -1,7 +1,7 @@
 (() => {
   // Theme choice belongs to this document and resets on the next page load.
   const root = document.documentElement;
-  const toggles = Array.from(document.querySelectorAll('[data-theme-toggle]'));
+  const toggles = Array.from(document.querySelectorAll('[data-aureon-theme-toggle]'));
   const labels = {
     en: { light: 'Switch to light theme', dark: 'Switch to dark theme' },
     ru: { light: 'Включить светлую тему', dark: 'Включить тёмную тему' },
@@ -26,7 +26,7 @@
     const theme = valid(next) ? next : 'dark';
     const changed = current !== theme;
     current = theme;
-    root.dataset.theme = theme;
+    root.dataset.aureonTheme = theme;
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f4f5ef' : '#050505');
     document.querySelectorAll('img[data-theme-dark-src][data-theme-light-src]').forEach(image => {

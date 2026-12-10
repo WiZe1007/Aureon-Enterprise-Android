@@ -24,11 +24,53 @@ async function get(address, headers = {}) {
   });
 }
 
+function assertDarkThemeMarkup(html, name, controls = true) {
+  const root = html.match(/<html\b[^>]*>/i)?.[0] || '';
+  assert.match(root, /\bdata-aureon-theme=["']dark["']/i, `${name} must start in Aureon's own dark theme`);
+  assert.doesNotMatch(root, /\sdata-theme=/i, `${name} must not depend on a generic extension-owned theme attribute`);
+  if (controls) {
+    assert.match(html, /\bdata-aureon-theme-toggle(?:\s|=|>)/i, `${name} must expose Aureon's own theme button`);
+  }
+}
+
+function declaredAsset(html, tag, attribute, pathname) {
+  const matches = [...html.matchAll(new RegExp(`<${tag}\\b[^>]*\\b${attribute}=["']([^"']+)["']`, 'gi'))];
+  const address = matches.map(([, value]) => new URL(value, origin)).find(url => url.origin === origin && url.pathname === pathname);
+  assert.ok(address, `The page must declare ${pathname}`);
+  return address;
+}
+
+function assertOwnedThemeScript(source, name) {
+  assert.match(source, /dataset\.aureonTheme|["']data-aureon-theme["']/, `${name} must use Aureon's private theme namespace`);
+  assert.doesNotMatch(source, /\bdataset\.theme\s*=|\.setAttribute\(\s*["']data-theme["']\s*,/, `${name} must not write the generic theme attribute`);
+}
+
+async function verifyThemeScript(html, pathname, name, controls = false) {
+  const asset = await get(declaredAsset(html, 'script', 'src', pathname));
+  assert.equal(asset.status, 200, `${name} must load`);
+  assert.match(asset.headers.get('content-type') || '', /(?:java|ecma)script/i);
+  const source = await asset.text();
+  assertOwnedThemeScript(source, name);
+  if (controls) assert.match(source, /data-aureon-theme-toggle/, `${name} must listen only to Aureon's own theme controls`);
+}
+
+function assertOwnedThemeStyles(source, name) {
+  assert.match(source, /:root\[data-aureon-theme\s*=\s*(?:["']light["']|light)\]/, `${name} must scope light mode to Aureon's private theme attribute`);
+  assert.doesNotMatch(source, /:root\[data-theme\s*=/, `${name} must ignore generic theme attributes injected by extensions`);
+}
+
 async function verify() {
   const homepage = await get(`${origin}/`);
   assert.equal(homepage.status, 200, 'Website must return HTTP 200');
   assert.match(homepage.headers.get('content-type') || '', /text\/html/i);
   const homeHtml = await homepage.text();
+  assertDarkThemeMarkup(homeHtml, 'Website');
+  await verifyThemeScript(homeHtml, '/theme-init.js', 'Website first-paint theme script');
+  await verifyThemeScript(homeHtml, '/theme.js', 'Website theme runtime', true);
+  const themeStyles = await get(declaredAsset(homeHtml, 'link', 'href', '/light-theme.css'));
+  assert.equal(themeStyles.status, 200, 'Website theme stylesheet must load');
+  assert.match(themeStyles.headers.get('content-type') || '', /text\/css/i);
+  assertOwnedThemeStyles(await themeStyles.text(), 'Website theme stylesheet');
   assert.match(homeHtml, /<title>[^<]*Aureon/i);
   assert.equal(homeHtml.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/`, 'Homepage canonical must use the primary domain');
   assert.doesNotMatch(homepage.headers.get('x-robots-tag') || '', /noindex/i, 'The public website must remain indexable');
@@ -43,6 +85,7 @@ async function verify() {
   const platformInfo = await get(`${origin}/platform`);
   assert.equal(platformInfo.status, 200, 'The platform introduction must load without a redirect');
   const platformInfoHtml = await platformInfo.text();
+  assertDarkThemeMarkup(platformInfoHtml, 'Platform introduction');
   assert.doesNotMatch(platformInfoHtml, /brand-cursor\.(?:css|js)|aureon-cursor/i, 'The platform introduction must use the system cursor');
   assert.equal(platformInfoHtml.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/platform`);
   assert.doesNotMatch(platformInfo.headers.get('x-robots-tag') || '', /noindex/i, 'The platform introduction must be indexable');
@@ -77,7 +120,9 @@ async function verify() {
 
   const privacy = await get(`${origin}/privacy-policy`);
   assert.equal(privacy.status, 200, 'The privacy canonical must load without a redirect');
-  assert.equal((await privacy.text()).match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/privacy-policy`);
+  const privacyHtml = await privacy.text();
+  assertDarkThemeMarkup(privacyHtml, 'Privacy page');
+  assert.equal(privacyHtml.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i)?.[1], `${canonicalOrigin}/privacy-policy`);
   const robots = await get(`${origin}/robots.txt`);
   assert.equal(robots.status, 200);
   assert.ok((await robots.text()).includes(`Sitemap: ${canonicalOrigin}/sitemap.xml`), 'Robots must advertise the canonical sitemap');
@@ -96,6 +141,8 @@ async function verify() {
   assert.match(platform.headers.get('content-type') || '', /text\/html/i);
   assert.match(platform.headers.get('x-robots-tag') || '', /noindex/i, 'The private platform must stay out of search results');
   const html = await platform.text();
+  assertDarkThemeMarkup(html, 'Private platform', false);
+  await verifyThemeScript(html, '/crm/theme-init.js', 'Platform first-paint theme script');
   assert.match(html, /<title>Aureon Platform<\/title>/);
   const icons = [...html.matchAll(/<link\b[^>]*\brel=["'](?:icon|apple-touch-icon)["'][^>]*\bhref=["'](\/crm\/assets\/[^"']+\.png)["']/g)];
   assert.ok(icons.length, 'Platform must declare its bundled Aureon favicon');
@@ -108,21 +155,29 @@ async function verify() {
   }
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["'](\/crm\/assets\/[^"']+\.js)["']/g)];
   assert.ok(scripts.length, 'Platform must include its built JavaScript');
+  let platformJavaScript = '';
   for (const [, path] of scripts) {
     const asset = await get(new URL(path, origin));
     assert.equal(asset.status, 200, 'Platform JavaScript must load');
     assert.match(asset.headers.get('content-type') || '', /(?:java|ecma)script/i);
-    assert.ok((await asset.arrayBuffer()).byteLength, 'Platform JavaScript must not be empty');
+    const source = await asset.text();
+    assert.ok(source.length, 'Platform JavaScript must not be empty');
+    platformJavaScript += `\n${source}`;
   }
+  assertOwnedThemeScript(platformJavaScript, 'Platform JavaScript');
 
   const styles = [...html.matchAll(/<link\b[^>]*\bhref=["'](\/crm\/assets\/[^"']+\.css)["']/g)];
   assert.ok(styles.length, 'Platform must include its built stylesheet');
+  let platformStyles = '';
   for (const [, path] of styles) {
     const asset = await get(new URL(path, origin));
     assert.equal(asset.status, 200, 'Platform stylesheet must load');
     assert.match(asset.headers.get('content-type') || '', /text\/css/i);
-    assert.ok((await asset.arrayBuffer()).byteLength, 'Platform stylesheet must not be empty');
+    const source = await asset.text();
+    assert.ok(source.length, 'Platform stylesheet must not be empty');
+    platformStyles += `\n${source}`;
   }
+  assertOwnedThemeStyles(platformStyles, 'Platform stylesheet');
 
   // Browser mutations send Origin. An Origin-less probe would miss a custom
   // hostname omitted from the API allowlist even while sign-in was broken.

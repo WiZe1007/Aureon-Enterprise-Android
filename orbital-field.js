@@ -18,7 +18,7 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const controller = new AbortController();
     const { signal } = controller;
-    let lightTheme = document.documentElement?.dataset?.theme === 'light';
+    let lightTheme = document.documentElement?.dataset?.aureonTheme === 'light';
     let palette = lightTheme ? palettes.light : palettes.dark;
     const nodeNames = ['accounts', 'review', 'payment', 'trust'];
     const fallback = ['.top-card', '.ios-notification', '.ios-wallet-card', '.bottom-card'];
@@ -360,7 +360,7 @@
     window.addEventListener('resize', scheduleMeasure, { passive: true, signal });
     document.addEventListener('aureon:languagechange', scheduleMeasure, { signal });
     document.addEventListener('aureon:themechange', event => {
-      const theme = event.detail?.theme || document.documentElement?.dataset?.theme;
+      const theme = event.detail?.theme || document.documentElement?.dataset?.aureonTheme;
       lightTheme = theme === 'light';
       palette = lightTheme ? palettes.light : palettes.dark;
       if (document.hidden || disposed) return;

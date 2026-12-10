@@ -188,7 +188,13 @@ try {
   Cache-Control: public, max-age=31536000, immutable
 
 /crm/theme-init.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: no-store
+
+/theme-init.js
+  Cache-Control: no-store
+
+/theme.js
+  Cache-Control: no-store
 
 /
   Cache-Control: no-store

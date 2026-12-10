@@ -9,7 +9,7 @@ export function ThemeProvider({children}) {
   const [theme, updateTheme] = useState('dark');
   const setTheme = useCallback(next => {
     if (!valid(next)) return;
-    document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.aureonTheme = next;
     document.documentElement.style.colorScheme = next;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f4f5ef' : '#090b0a');
     updateTheme(next);

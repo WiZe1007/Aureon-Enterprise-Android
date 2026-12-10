@@ -18,8 +18,8 @@
 .hero-video-tones { position: absolute; pointer-events: none; }
 /* The light studio uses the original moving footage with a continuous tonal
    conversion. No luminance key or opaque body matte can roughen the edges. */
-:root[data-theme='light'] .company-visual { mix-blend-mode: multiply; }
-:root[data-theme='light'] .company-visual .hero-phone-render {
+:root[data-aureon-theme='light'] .company-visual { mix-blend-mode: multiply; }
+:root[data-aureon-theme='light'] .company-visual .hero-phone-render {
   filter: invert(1) hue-rotate(180deg) contrast(.9) brightness(1.06);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 96%, transparent), linear-gradient(#000 0%, #000 88%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 96%, transparent), linear-gradient(#000 0%, #000 88%, transparent 100%);

@@ -93,7 +93,7 @@
     if (focusTrigger) menuToggle.focus();
   }
   function applyScreenshotTheme() {
-    const light = root.dataset.theme === 'light';
+    const light = root.dataset.aureonTheme === 'light';
     document.querySelectorAll('source[data-px-dark-src]').forEach(source => {
       source.srcset = light ? source.dataset.pxLightSrc : source.dataset.pxDarkSrc;
     });

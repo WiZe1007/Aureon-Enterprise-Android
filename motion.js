@@ -3,7 +3,7 @@
   const finePointer = window.matchMedia('(pointer: fine)');
   const all = selector => Array.from(document.querySelectorAll(selector));
   const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
-  const isLightTheme = event => (event?.detail?.theme || document.documentElement?.dataset?.theme) === 'light';
+  const isLightTheme = event => (event?.detail?.theme || document.documentElement?.dataset?.aureonTheme) === 'light';
   const noop = () => {};
   let dispose = noop;
 

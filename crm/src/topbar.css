@@ -15,7 +15,7 @@ body:has(.workspace) { min-width: 0; }
   box-shadow: none;
   backdrop-filter: none;
 }
-:root[data-theme='light'] .workspace .topbar {
+:root[data-aureon-theme='light'] .workspace .topbar {
   --toolbar-bg: #fafbf8;
   --toolbar-text: #263027;
   --toolbar-muted: #6b7668;
