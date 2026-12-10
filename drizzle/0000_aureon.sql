@@ -20,7 +20,9 @@ CREATE TABLE IF NOT EXISTS consoles (
       created_date TEXT, deal_type TEXT NOT NULL CHECK(deal_type IN ('rent','purchase')),
       status TEXT NOT NULL CHECK(status IN ('account_review','account_approved','account_rejected')),
       price_cents INTEGER CHECK(price_cents >= 0), price_period TEXT NOT NULL CHECK(price_period IN ('once','weekly','monthly')),
-      review_note TEXT NOT NULL DEFAULT '', submitted_at TEXT NOT NULL, reviewed_at TEXT, updated_at TEXT NOT NULL, archived_at TEXT
+      review_note TEXT NOT NULL DEFAULT '', submitted_at TEXT NOT NULL, reviewed_at TEXT, updated_at TEXT NOT NULL, archived_at TEXT,
+      account_type_provided INTEGER NOT NULL DEFAULT 1 CHECK(account_type_provided IN (0,1)),
+      contact_method TEXT NOT NULL DEFAULT '', contact_value TEXT NOT NULL DEFAULT ''
     ) STRICT;
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS consoles_client ON consoles(client_id);

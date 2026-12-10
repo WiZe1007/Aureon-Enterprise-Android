@@ -22,6 +22,18 @@ function useEditorFocus(ref) {
 }
 const safeUrl = value => { try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; } catch { return null; } };
 
+function cooperationContactUrl(record) {
+  const value = record.contactValue?.trim();
+  if (!value) return null;
+  if (record.contactMethod === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return `mailto:${encodeURIComponent(value)}`;
+  if (record.contactMethod === 'whatsapp' && /^\+[1-9]\d{6,14}$/.test(value.replace(/[\s().-]/g, ''))) return `https://wa.me/${value.replace(/\D/g, '')}`;
+  if (record.contactMethod === 'telegram') {
+    const username = value.replace(/^https:\/\/t\.me\//i, '').replace(/^@/, '').replace(/\/$/, '');
+    if (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username)) return `https://t.me/${username}`;
+  }
+  return null;
+}
+
 function Badge({ status }) { const { t } = useI18n(); return <span className={`status-badge ${statusTone(status)}`}>{t(statusLabel(status))}</span>; }
 function Datum({ label, children }) { return <div><dt className="detail-label">{label}</dt><dd className="detail-value">{children || '—'}</dd></div>; }
 function Feedback({ message }) { const { t } = useI18n(); return message ? <p className="form-error" role="alert">{t(message)}</p> : null; }
@@ -401,7 +413,7 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
         <div className="tab-list" ref={tabStrip} role="tablist" aria-label={t('Console detail sections')}>{tabs.map(([name, label]) => <button type="button" className={`tab${tab === name ? ' active' : ''}`} key={name} id={`${tabId}-${name}`} role="tab" aria-selected={tab === name} aria-controls={`${tabId}-${name}-panel`} tabIndex={tab === name ? 0 : -1} data-detail-tab={name} disabled={busy} onClick={() => selectTab(name)} onKeyDown={handleTabKeys}>{t(label)}{name === 'applications' ? ` (${data.applications.length})` : name === 'payments' ? ` (${data.payments.length})` : name === 'attachments' ? ` (${data.attachments.length})` : ''}</button>)}</div>
         {tabs.filter(([name]) => visitedTabs.has(name)).map(([panel]) => <div key={panel} id={`${tabId}-${panel}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${panel}`} tabIndex={0} hidden={tab !== panel} inert={tab !== panel || undefined}>
           {panel === 'overview' ? <>
-            <section className="detail-section"><h3>{t('Account information')}</h3><dl className="detail-grid"><Datum label={t('Client')}>{data.client?.name}</Datum><Datum label={t('Account email')}>{record.accountEmail}</Datum><Datum label={t('Google Play developer ID')}>{record.googlePlayId}</Datum><Datum label={t('Country')}>{record.country}</Datum><Datum label={t('Account type')}>{t(record.accountType === 'organization' ? 'Organization' : 'Personal')}</Datum><Datum label={t('Creation date')}>{formatDate(record.createdDate)}</Datum><Datum label={t('Cooperation model')}>{t(record.dealType === 'purchase' ? 'Purchase' : 'Rental')}</Datum><Datum label={t('Submitted')}>{formatDate(record.submittedAt)}</Datum><Datum label={t('Reviewed')}>{formatDate(record.reviewedAt)}</Datum></dl>{safeUrl(record.consoleUrl) ? <a className="btn btn-secondary" href={safeUrl(record.consoleUrl)} target="_blank" rel="noopener noreferrer">{t('Open Google Play Console')}<Icon name="arrow-right" /></a> : null}</section>
+            <section className="detail-section"><h3>{t('Account information')}</h3><dl className="detail-grid"><Datum label={t('Client')}>{data.client?.name}</Datum>{record.contactValue ? <Datum label={t('Cooperation contact')}>{cooperationContactUrl(record) ? <a className="text-link break-word" href={cooperationContactUrl(record)} target={record.contactMethod === 'email' ? undefined : '_blank'} rel="noopener noreferrer">{record.contactValue}<Icon name="arrow-up-right" size={14} /></a> : record.contactValue}</Datum> : null}{record.accountEmail ? <Datum label={t('Account email')}>{record.accountEmail}</Datum> : null}{record.googlePlayId ? <Datum label={t('Google Play developer ID')}>{record.googlePlayId}</Datum> : null}{record.country ? <Datum label={t('Country')}>{record.country}</Datum> : null}{['organization', 'personal'].includes(record.accountType) ? <Datum label={t('Account type')}>{t(record.accountType === 'organization' ? 'Organization' : 'Personal')}</Datum> : null}<Datum label={t('Creation date')}>{formatDate(record.createdDate)}</Datum><Datum label={t('Cooperation model')}>{t(record.dealType === 'purchase' ? 'Purchase' : 'Rental')}</Datum><Datum label={t('Submitted')}>{formatDate(record.submittedAt)}</Datum><Datum label={t('Reviewed')}>{formatDate(record.reviewedAt)}</Datum></dl>{safeUrl(record.consoleUrl) ? <a className="btn btn-secondary" href={safeUrl(record.consoleUrl)} target="_blank" rel="noopener noreferrer">{t('Open Google Play link')}<Icon name="arrow-right" /></a> : null}{data.attachments.length ? <div className="detail-actions"><button type="button" className="btn btn-secondary" onClick={() => selectTab('attachments')}><Icon name="file" />{t('View screenshots & files')} ({data.attachments.length})</button></div> : null}</section>
             {isTeam && !archived ? <ReviewForm key={record.id} record={record} busy={busy} save={save} onDraftChange={onDraftChange} /> : <section className="detail-section"><h3>{t('Review & commercial terms')}</h3><dl className="detail-grid"><Datum label={t('Agreed price (USD)')}>{record.price == null ? t('Not agreed yet') : money(record.price)}</Datum><Datum label={t('Price period')}>{t(record.pricePeriod === 'weekly' ? 'Weekly' : record.pricePeriod === 'monthly' ? 'Monthly' : 'One-time')}</Datum></dl>{record.reviewNote ? <p className="detail-note">{record.reviewNote}</p> : <p className="muted">{t('Our team will add review notes here.')}</p>}</section>}
           </> : null}
           {panel === 'applications' ? <>
@@ -423,6 +435,6 @@ export default function ConsoleDetail({ recordId, initialTab = 'overview', user,
         </div>)}
       </> : null}
     </ModalFrame>
-    {editingSubmission ? <EditSubmissionForm record={editingSubmission} user={user} onClose={() => setEditingSubmission(null)} onSaved={submissionSaved} notify={notify} /> : null}
+    {editingSubmission ? <EditSubmissionForm record={editingSubmission} existingAttachments={data?.attachments || []} clientEmail={data?.client?.email || ''} user={user} onClose={() => setEditingSubmission(null)} onSaved={submissionSaved} notify={notify} /> : null}
   </>;
 }

@@ -147,12 +147,21 @@ async function absent(pathname) {
 
 async function repositorySchema(manifest) {
   const schema = await readFile(defaultSchema, 'utf8');
-  // Keep pre-Telegram backups restorable. A source table name can select only
-  // this fixed, trusted local migration; remote SQL is never used. The exact
-  // table and column checks below still reject any unrecognized schema.
-  const hasTelegramJournal = Array.isArray(manifest?.tables)
-    && manifest.tables.some(table => table?.name === 'telegram_notification_deliveries');
-  return hasTelegramJournal ? `${schema}\n${await readFile(telegramSchema, 'utf8')}` : schema;
+  // A manifest can select only these fixed, trusted repository variants.
+  // Never execute source schema SQL or interpolate remote names into SQL.
+  // Known additive console fields are at the end, matching production ALTER
+  // order; dropping fields absent from an older snapshot restores its exact
+  // column order and definitions for the strict checks in validateManifest.
+  const tables = Array.isArray(manifest?.tables) ? manifest.tables : [];
+  const consoleColumns = tables.find(table => table?.name === 'consoles')?.columns;
+  const sourceColumns = Array.isArray(consoleColumns) ? new Set(consoleColumns.map(column => column?.name)) : null;
+  const knownConsoleColumns = ['account_type_provided', 'contact_method', 'contact_value'];
+  const legacyConsoleSchema = sourceColumns ? knownConsoleColumns
+    .filter(column => !sourceColumns.has(column))
+    .map(column => `ALTER TABLE consoles DROP COLUMN ${quoteMigrationIdentifier(column)};`).join('\n') : '';
+  // Pre-Telegram snapshots omit only this trusted local journal migration.
+  const hasTelegramJournal = tables.some(table => table?.name === 'telegram_notification_deliveries');
+  return `${schema}\n${legacyConsoleSchema}${hasTelegramJournal ? `\n${await readFile(telegramSchema, 'utf8')}` : ''}`;
 }
 
 /**

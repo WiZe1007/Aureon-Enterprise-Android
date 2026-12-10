@@ -742,3 +742,80 @@ test('Worker production rejects demo logins and replaces a former demo session w
   assert.notEqual(owner.cookie, previousCookie);
   assertStatus(await owner.request('/api/dashboard'), 401);
 });
+
+test('Worker minimal submissions save either a public link or screenshot with private evidence and accurate unknown metadata', async t => {
+  const { client, bucket, d1 } = await fixture(t);
+  const owner = client(), other = client(), team = client();
+  await owner.register('minimal-owner@example.com'); await other.register('minimal-other@example.com'); await team.login();
+  const missing = await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent' } });
+  assert.equal(missing.status, 422); assert.ok(missing.body.error.fields.submissionScreenshot); assert.ok(missing.body.error.fields.consoleUrl);
+  const url = 'https://play.google.com/store/apps/developer?id=Sankaram+IT+Consultant+Services';
+  const row = assertStatus(await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', consoleUrl: url, contactMethod: 'email', contactValue: 'Contact@Example.com' } }), 201).console;
+  assert.equal(row.googlePlayId, ''); assert.equal(row.accountEmail, ''); assert.equal(row.country, ''); assert.equal(row.accountType, null);
+  assert.equal(row.contactMethod, 'email'); assert.equal(row.contactValue, 'contact@example.com');
+  assertStatus(await other.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', consoleUrl: `${url}&hl=uk` } }), 409);
+  const imageRow = assertStatus(await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'purchase', submissionScreenshot: imagePayload, contactMethod: 'telegram', contactValue: 'https://t.me/AureonClient/' } }), 201).console;
+  assert.equal(imageRow.contactValue, '@AureonClient'); assert.equal(imageRow.consoleUrl, ''); assert.equal(bucket.objects.size, 1);
+  const detail = assertStatus(await team.request(`/api/consoles/${imageRow.id}`), 200);
+  assert.equal(detail.attachments.length, 1);
+  assert.deepEqual(assertStatus(await team.request(detail.attachments[0].downloadUrl), 200), png);
+  assertStatus(await other.request(detail.attachments[0].downloadUrl), 404);
+  const edited = assertStatus(await owner.request(`/api/consoles/${imageRow.id}/submission`, { method: 'PATCH', body: { createdDate: '2024-01-01', updatedAt: imageRow.updatedAt } }), 200).console;
+  assert.equal(edited.accountType, null); assert.equal(edited.contactValue, '@AureonClient');
+  const count = (await d1.prepare('SELECT COUNT(*) AS total FROM consoles').first()).total;
+  for (const body of [
+    { submissionScreenshot: { ...imagePayload, dataBase64: Buffer.from('invalid image').toString('base64') } },
+    { submissionScreenshot: { name: 'Console.pdf', mime: 'application/pdf', dataBase64: Buffer.from('%PDF-1.7\n%%EOF').toString('base64') } },
+    { submissionScreenshot: null }, { consoleUrl: 'https://play.google.com/' },
+    { consoleUrl: 'https://evil.example/console/developers/123' },
+    { consoleUrl: 'https://play.google.com/store/apps/details' },
+    { consoleUrl: 'https://play.google.com/store/apps/details?id=com.example.app', contactMethod: 'telegram', contactValue: 'https://t.me/AureonClient?start=payload' }
+  ]) assertStatus(await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', ...body } }), 422);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS total FROM consoles').first()).total, count);
+});
+
+test('Worker submission screenshot failures and revoked sessions leave no console, activity or private object', async t => {
+  const { client, bucket, d1 } = await fixture(t);
+  const owner = client(); await owner.register();
+  const submit = () => owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', submissionScreenshot: imagePayload } });
+  bucket.failNextPut = true;
+  assertStatus(await submit(), 500);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS total FROM consoles').first()).total, 0);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS total FROM attachments').first()).total, 0);
+  assert.equal((await d1.prepare("SELECT COUNT(*) AS total FROM activity WHERE kind='console_created'").first()).total, 0);
+  assert.equal(bucket.objects.size, 0);
+  bucket.afterPut = async () => { await d1.prepare('DELETE FROM sessions WHERE user_id=?').bind(owner.user.id).run(); };
+  assertStatus(await submit(), 401);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS total FROM consoles').first()).total, 0);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS total FROM attachments').first()).total, 0);
+  assert.equal(bucket.objects.size, 0);
+});
+
+test('Worker screenshot submissions accept the full 5 MiB limit and preserve committed evidence after a lost D1 response', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { client, bucket, d1 } = await fixture(t);
+  const owner = client(); await owner.register();
+  const large = Buffer.alloc(5 * 1024 * 1024); png.copy(large);
+  const largeScreenshot = { name: 'Full console.png', mime: 'image/png', dataBase64: large.toString('base64') };
+  const row = assertStatus(await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', submissionScreenshot: largeScreenshot } }), 201).console;
+  const detail = assertStatus(await owner.request(`/api/consoles/${row.id}`), 200);
+  assert.equal(detail.attachments[0].size, large.length);
+  assert.deepEqual(assertStatus(await owner.request(detail.attachments[0].downloadUrl), 200), large);
+  const oversized = { ...largeScreenshot, dataBase64: Buffer.concat([large, Buffer.from([0])]).toString('base64') };
+  const rejected = await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', submissionScreenshot: oversized } });
+  assert.equal(rejected.status, 413); assert.ok(rejected.body.error.fields.submissionScreenshot);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS total FROM consoles').first()).total, 1);
+  d1.afterBatch = ({ statements }) => {
+    if (statements.some(statement => statement.sql.startsWith('INSERT INTO consoles '))) {
+      d1.afterBatch = null;
+      throw new Error('Simulated lost D1 submission commit response');
+    }
+  };
+  assertStatus(await owner.request('/api/consoles', { method: 'POST', body: { dealType: 'rent', submissionScreenshot: imagePayload } }), 500);
+  assert.equal(bucket.objects.size, 2, 'The committed screenshot must not be removed by compensating cleanup.');
+  const records = (await d1.prepare('SELECT id FROM consoles WHERE id<>?').bind(row.id).all()).results;
+  assert.equal(records.length, 1);
+  const committed = assertStatus(await owner.request(`/api/consoles/${records[0].id}`), 200);
+  assert.equal(committed.attachments.length, 1);
+  assert.deepEqual(assertStatus(await owner.request(committed.attachments[0].downloadUrl), 200), png);
+});

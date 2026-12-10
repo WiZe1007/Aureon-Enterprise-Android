@@ -105,6 +105,22 @@ test('messages escape untrusted fields, bound their length and use only the conf
   assert.deepEqual(message.link_preview_options, { is_disabled: true });
 });
 
+test('minimal submissions do not invent account type or country in review messages', () => {
+  const base = { console_id: 'minimal-console', console_name: 'Console submission',
+    client_name: 'Partner', kind: 'console_created', event_at: stamp, deal_type: 'rent' };
+  for (const account_type of ['', null, undefined, 'unknown']) {
+    const message = telegramReviewMessage({ ...base, account_type, country: '' }, telegramNotificationConfig(settings));
+    assert.match(message.text, /Співпраця · Оренда/);
+    assert.match(message.text, /<code>Account Review<\/code>/);
+    assert.doesNotMatch(message.text, /Тип акаунту|Фізична особа|Організація|Країна/);
+  }
+  const omitted = telegramReviewMessage({ ...base, account_type: 'personal', account_type_provided: 0, country: '' }, telegramNotificationConfig(settings));
+  assert.doesNotMatch(omitted.text, /Тип акаунту|Фізична особа|Країна/);
+  const known = telegramReviewMessage({ ...base, account_type: 'organization', country: 'Україна' }, telegramNotificationConfig(settings));
+  assert.match(known.text, /Тип акаунту · Організація/);
+  assert.match(known.text, /Країна · Україна/);
+});
+
 test('committed review events deliver once across workers and respect activation, demo and event filters', async t => {
   const DB = database(t);
   event(DB);
@@ -361,7 +377,13 @@ test('API submission response does not wait for Telegram; errors do not schedule
   let release;
   const gate = new Promise(resolve => { release = resolve; }); t.after(() => release());
   let calls = 0;
-  const worker = createCloudflareApiWorker({ fetchImpl: async () => { calls++; await gate; return success(19); } });
+  const worker = createCloudflareApiWorker({ fetchImpl: async (_url, options) => {
+    calls++;
+    const message = JSON.parse(options.body);
+    assert.match(message.text, /<code>Account Review<\/code>/);
+    assert.doesNotMatch(message.text, /Тип акаунту|Фізична особа|Організація|Країна/);
+    await gate; return success(19);
+  } });
   const waiting = [];
   const ctx = { waitUntil: promise => waiting.push(promise) };
   function input(body) {
@@ -372,7 +394,7 @@ test('API submission response does not wait for Telegram; errors do not schedule
         'x-aureon-proxy-signature': createHmac('sha256', gatewaySecret).update(`${stamp}\n203.0.113.20\n${method}\n${path}`).digest('hex') },
       body: JSON.stringify(body) });
   }
-  const data = { name: 'Real submission', googlePlayId: '789000001', accountEmail: 'console@example.test', country: 'Ukraine', accountType: 'organization', dealType: 'rent' };
+  const data = { consoleUrl: 'https://play.google.com/store/apps/developer?id=Notification+Test+Studio', dealType: 'rent' };
   const response = await worker.fetch(input(data), env, ctx);
   assert.equal(response.status, 201);
   const created = (await response.json()).console;

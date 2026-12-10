@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openStore, transaction, activity, newId, nowIso, businessDate, publicUser, publicConsole, publicApplication, publicPayment, listActivity, listNotes, listAttachments, notifications, notificationScope } from './store.mjs';
 import { ApiError, invalid, text, email, choice, date, money, safeUrl, tronAddress, hashPassword, verifyPassword, token, digest, equals, readJson, canExposeDemo, canUseDemo, allowFields, attachmentData } from './security.mjs';
+import { submissionUrl, submissionScreenshot, requireSubmissionEvidence, submissionContact, consoleIdentityKeys as identityKeys } from './submission-evidence.mjs';
 
 const accountStatuses = ['account_review', 'account_approved', 'account_rejected'];
 const appStatuses = ['app_preparing', 'app_moderation', 'app_live', 'app_rejected', 'app_banned'];
@@ -11,26 +12,10 @@ const paymentMethods = ['usdt_trc20', 'paypal'];
 const cookieName = 'aureon_crm_session';
 const has = (object, key) => Object.hasOwn(object, key);
 const notFound = () => { throw new ApiError(404, 'not_found', 'The requested record was not found.'); };
-const submissionFields = ['name', 'googlePlayId', 'consoleUrl', 'accountEmail', 'country', 'accountType', 'createdDate', 'dealType'];
+const submissionFields = ['name', 'googlePlayId', 'consoleUrl', 'accountEmail', 'country', 'accountType', 'createdDate', 'dealType', 'submissionScreenshot', 'contactMethod', 'contactValue'];
 const applicationFields = ['name', 'packageName', 'storeUrl', 'version', 'status', 'reviewDate', 'liveDate', 'updateDate', 'bannedDate', 'reviewNote', 'updatedAt'];
 const nextStamp = previous => { const stamp = nowIso(); return previous && stamp <= previous ? new Date(Date.parse(previous) + 1).toISOString() : stamp; };
 
-function identityKeys(id, address) {
-  const keys = new Set();
-  if (id?.trim()) keys.add(`id:${id.trim().toLowerCase()}`);
-  if (address) {
-    const url = new URL(address);
-    const path = url.pathname.replace(/\/u\/\d+(?=\/)/, '').replace(/\/+$/, '') || '/';
-    const developer = path.match(/\/developers\/([^/]+)/)?.[1];
-    if (developer) {
-      keys.add(`id:${decodeDeveloper(developer).toLowerCase()}`);
-      keys.add(`url:${url.hostname.toLowerCase()}/console/developers/${developer.toLowerCase()}`);
-    }
-    // The generic Console landing URL is shared by every Google account. Only
-    // a developer-specific URL can establish duplicate account ownership.
-  }
-  return keys;
-}
 function decodeDeveloper(value) { try { return decodeURIComponent(value); } catch { invalid('consoleUrl', 'Enter a valid console URL.'); } }
 
 export function createCrmServer(options = {}) {
@@ -149,21 +134,19 @@ export function createCrmServer(options = {}) {
     if (result && result > today()) invalid(field, 'This recorded event cannot be in the future.');
     return result;
   }
-  function submissionData(body, row = null) {
+  function submissionData(body, row = null, contactEmail = '') {
     const get = (key, dbKey = key) => has(body, key) ? body[key] : row?.[dbKey];
     const result = {
-      name: text(get('name'), 'name', 120, true), googlePlayId: text(get('googlePlayId', 'google_play_id'), 'googlePlayId', 100),
-      consoleUrl: safeUrl(get('consoleUrl', 'console_url'), 'consoleUrl', 'play.google.com', '/console'),
-      accountEmail: email(get('accountEmail', 'account_email'), 'accountEmail'), country: text(get('country'), 'country', 100, true),
+      ...submissionContact(body, row, contactEmail, { text, email, invalid }),
+      name: text(get('name'), 'name', 120) || `Google Play Console · ${newId().slice(0, 8)}`, googlePlayId: text(get('googlePlayId', 'google_play_id'), 'googlePlayId', 100),
+      consoleUrl: submissionUrl(get('consoleUrl', 'console_url'), get('googlePlayId', 'google_play_id'), { safeUrl, invalid }),
+      accountEmail: text(get('accountEmail', 'account_email'), 'accountEmail', 254) ? email(get('accountEmail', 'account_email'), 'accountEmail') : '', country: text(get('country'), 'country', 100),
       accountType: choice(get('accountType', 'account_type'), ['personal', 'organization'], 'accountType', 'personal'),
+      accountTypeProvided: has(body, 'accountType') ? 1 : row ? Number(row.account_type_provided !== 0) : 0,
       createdDate: actualDate(get('createdDate', 'created_date'), 'createdDate'),
       dealType: choice(get('dealType', 'deal_type'), ['rent', 'purchase'], 'dealType', 'rent')
     };
-    if (!result.googlePlayId && !result.consoleUrl) throw new ApiError(422, 'validation_error', 'Please check the form details.', {
-      googlePlayId: 'Enter a Google Play developer ID or console URL.', consoleUrl: 'Enter a Google Play developer ID or console URL.'
-    });
     const developer = result.consoleUrl ? new URL(result.consoleUrl).pathname.match(/\/developers\/([^/]+)/)?.[1] : null;
-    if (!result.googlePlayId && !developer) invalid('consoleUrl', 'Enter a Google Play developer ID or a console URL for a specific developer account.');
     if (developer && result.googlePlayId && decodeDeveloper(developer).toLowerCase() !== result.googlePlayId.toLowerCase()) invalid('consoleUrl', 'The console URL and developer ID must identify the same account.');
     return result;
   }
@@ -363,21 +346,30 @@ export function createCrmServer(options = {}) {
       json(response, 200, { user: updatedUser }); return;
     }
     if (method === 'POST' && pathname === '/api/consoles') {
-      const body = await readJson(request);
+      const body = await readJson(request, 7 * 1024 * 1024);
       if (['password', 'googlePassword', 'accountPassword'].some(key => has(body, key))) invalid('accountEmail', 'Never submit your Google account password.');
       allowFields(body, [...submissionFields, 'clientId']);
       let clientId = user.id;
+      let clientEmail = user.email;
       if (user.role === 'team') {
         clientId = text(body.clientId, 'clientId', 100, true);
-        if (!db.prepare("SELECT id FROM users WHERE id=? AND role='client'").get(clientId)) invalid('clientId', 'Choose an existing client.');
+        const selectedClient = db.prepare("SELECT id,email FROM users WHERE id=? AND role='client'").get(clientId);
+        if (!selectedClient) invalid('clientId', 'Choose an existing client.');
+        clientEmail = selectedClient.email;
       } else if (has(body, 'clientId') && body.clientId !== user.id) throw new ApiError(403, 'ownership_rejected', 'You can submit consoles for your account only.');
-      const data = submissionData(body);
-      const { name, googlePlayId, consoleUrl, accountEmail, country, accountType, createdDate, dealType } = data;
+      const screenshot = submissionScreenshot(body, { attachmentData, ApiError, invalid });
+      const data = submissionData(body, null, clientEmail);
+      requireSubmissionEvidence(data, screenshot, false, { ApiError });
+      const { name, googlePlayId, consoleUrl, accountEmail, country, accountType, accountTypeProvided, createdDate, dealType, contactMethod, contactValue } = data;
       const id = newId();
       const stamp = nowIso();
       transaction(db, () => {
         uniqueConsole(data);
-        db.prepare('INSERT INTO consoles (id,client_id,name,google_play_id,console_url,account_email,country,account_type,created_date,deal_type,status,price_period,submitted_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, clientId, name, googlePlayId, consoleUrl, accountEmail, country, accountType, createdDate, dealType, 'account_review', dealType === 'rent' ? 'weekly' : 'once', stamp, stamp);
+        db.prepare('INSERT INTO consoles (id,client_id,name,google_play_id,console_url,account_email,country,account_type,account_type_provided,created_date,deal_type,status,price_period,submitted_at,updated_at,contact_method,contact_value) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, clientId, name, googlePlayId, consoleUrl, accountEmail, country, accountType, accountTypeProvided, createdDate, dealType, 'account_review', dealType === 'rent' ? 'weekly' : 'once', stamp, stamp, contactMethod, contactValue);
+        if (screenshot) {
+          db.prepare('INSERT INTO attachments VALUES (?,?,?,?,?,?,?,?)').run(newId(), id, user.id, screenshot.name, screenshot.mime, screenshot.bytes.length, screenshot.bytes, stamp);
+          activity(db, clientId, id, user.id, 'attachment_added', `${screenshot.name} attached to ${name}.`);
+        }
         activity(db, clientId, id, user.id, 'console_created', `${name} submitted for account review.`);
       });
       json(response, 201, { console: publicConsole(db.prepare('SELECT * FROM consoles WHERE id=?').get(id)) }); return;
@@ -413,7 +405,8 @@ export function createCrmServer(options = {}) {
     }
     match = pathname.match(/^\/api\/consoles\/([^/]+)\/submission$/);
     if (match && method === 'PATCH') {
-      const body = allowFields(await readJson(request), [...submissionFields, 'updatedAt']);
+      const body = allowFields(await readJson(request, 7 * 1024 * 1024), [...submissionFields, 'updatedAt']);
+      const screenshot = submissionScreenshot(body, { attachmentData, ApiError, invalid });
       const updatedConsole = transaction(db, () => {
       const row = ownedConsole(match[1], user);
       activeConsole(row);
@@ -422,12 +415,19 @@ export function createCrmServer(options = {}) {
         || db.prepare('SELECT id FROM applications WHERE console_id=? LIMIT 1').get(row.id)
         || db.prepare('SELECT id FROM payments WHERE console_id=? LIMIT 1').get(row.id))) throw new ApiError(403, 'submission_locked', 'Ask the Aureon team to update this console submission.');
       const data = submissionData(body, row);
+      const existingImage = db.prepare("SELECT id FROM attachments WHERE console_id=? AND mime IN ('image/png','image/jpeg','image/webp') LIMIT 1").get(row.id);
+      requireSubmissionEvidence(data, screenshot, existingImage, { ApiError });
+      if (screenshot && db.prepare('SELECT COUNT(*) AS count FROM attachments WHERE console_id=?').get(row.id).count >= 20) throw new ApiError(409, 'attachment_limit', 'Each console can have up to 20 attachments.');
       const resubmitted = user.role !== 'team' && row.status === 'account_rejected';
       const stamp = nextStamp(row.updated_at);
       uniqueConsole(data, row.id);
-      db.prepare('UPDATE consoles SET name=?,google_play_id=?,console_url=?,account_email=?,country=?,account_type=?,created_date=?,deal_type=?,status=?,review_note=?,reviewed_at=?,updated_at=? WHERE id=?')
-          .run(data.name, data.googlePlayId, data.consoleUrl, data.accountEmail, data.country, data.accountType, data.createdDate, data.dealType,
-            resubmitted ? 'account_review' : row.status, resubmitted ? '' : row.review_note, resubmitted ? null : row.reviewed_at, stamp, row.id);
+      db.prepare('UPDATE consoles SET name=?,google_play_id=?,console_url=?,account_email=?,country=?,account_type=?,account_type_provided=?,created_date=?,deal_type=?,status=?,review_note=?,reviewed_at=?,updated_at=?,contact_method=?,contact_value=? WHERE id=?')
+          .run(data.name, data.googlePlayId, data.consoleUrl, data.accountEmail, data.country, data.accountType, data.accountTypeProvided, data.createdDate, data.dealType,
+            resubmitted ? 'account_review' : row.status, resubmitted ? '' : row.review_note, resubmitted ? null : row.reviewed_at, stamp, data.contactMethod, data.contactValue, row.id);
+      if (screenshot) {
+        db.prepare('INSERT INTO attachments VALUES (?,?,?,?,?,?,?,?)').run(newId(), row.id, user.id, screenshot.name, screenshot.mime, screenshot.bytes.length, screenshot.bytes, stamp);
+        activity(db, row.client_id, row.id, user.id, 'attachment_added', `${screenshot.name} attached to ${data.name}.`);
+      }
       activity(db, row.client_id, row.id, user.id, resubmitted ? 'console_resubmitted' : 'console_updated', `${row.name} submission ${resubmitted ? 'resubmitted for review' : 'updated'}.`);
       return publicConsole(db.prepare('SELECT * FROM consoles WHERE id=?').get(row.id));
       });

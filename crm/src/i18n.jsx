@@ -7,9 +7,10 @@ import {settingsTranslations} from './settings-translations.js';
 import {serverTranslations} from './server-translations.js';
 import {datePickerTranslations} from './date-picker-translations.js';
 import {clientAccessTranslations} from './client-access-translations.js';
+import {submissionTranslations} from './submission-translations.js';
 const dictionaries = Object.fromEntries(['uk', 'ru', 'es'].map(locale => [locale, {
   ...translations[locale], ...detailTranslations[locale], ...workspaceTranslations[locale],
-  ...settingsTranslations[locale], ...serverTranslations[locale], ...datePickerTranslations[locale], ...clientAccessTranslations[locale]
+  ...settingsTranslations[locale], ...serverTranslations[locale], ...datePickerTranslations[locale], ...clientAccessTranslations[locale], ...submissionTranslations[locale]
 }]));
 const Context=createContext(null);
 const valid=['en','uk','ru','es'];

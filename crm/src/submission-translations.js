@@ -1,0 +1,36 @@
+const entries = [
+  ['Choose a cooperation model and add a screenshot or Google Play link. Our team will review your submission.', 'Виберіть формат співпраці та додайте скріншот або посилання Google Play. Наша команда перевірить заявку.', 'Выберите формат сотрудничества и добавьте скриншот или ссылку Google Play. Наша команда проверит заявку.', 'Elige un modelo de colaboración y añade una captura o un enlace de Google Play. Nuestro equipo revisará la solicitud.'],
+  ['Creation date (optional)', 'Дата створення (необов’язково)', 'Дата создания (необязательно)', 'Fecha de creación (opcional)'],
+  ['Review material', 'Матеріали для перевірки', 'Материалы для проверки', 'Material para la revisión'],
+  ['A screenshot or a link is enough. You can add both.', 'Достатньо скріншота або посилання. Можна додати обидва.', 'Достаточно скриншота или ссылки. Можно добавить оба.', 'Basta con una captura o un enlace. Puedes añadir ambos.'],
+  ['Console screenshot', 'Скріншот консолі', 'Скриншот консоли', 'Captura de la consola'],
+  ['Show the Google Play Console homepage with all apps, or the empty app list. PNG, JPEG or WebP, up to 5 MB.', 'Покажіть головну сторінку Google Play Console з усіма додатками або порожнім списком. PNG, JPEG чи WebP, до 5 МБ.', 'Покажите главную страницу Google Play Console со всеми приложениями или пустым списком. PNG, JPEG или WebP, до 5 МБ.', 'Muestra la página principal de Google Play Console con todas las apps o la lista vacía. PNG, JPEG o WebP, hasta 5 MB.'],
+  ['A screenshot is already attached. You can keep it or add a newer one.', 'Скріншот уже прикріплено. Можна залишити його або додати новий.', 'Скриншот уже прикреплён. Можно оставить его или добавить новый.', 'Ya hay una captura adjunta. Puedes conservarla o añadir una más reciente.'],
+  ['Selected Console screenshot', 'Вибраний скріншот консолі', 'Выбранный скриншот консоли', 'Captura de la consola seleccionada'],
+  ['Remove screenshot', 'Прибрати скріншот', 'Убрать скриншот', 'Quitar captura'],
+  ['or add a link', 'або додайте посилання', 'или добавьте ссылку', 'o añade un enlace'],
+  ['Google Play link', 'Посилання Google Play', 'Ссылка Google Play', 'Enlace de Google Play'],
+  ['Paste a public developer page, an app link or a specific Console link. Optional if you add a screenshot.', 'Додайте публічну сторінку розробника, посилання на додаток або конкретну консоль. Необов’язково, якщо додано скріншот.', 'Добавьте публичную страницу разработчика, ссылку на приложение или конкретную консоль. Необязательно, если добавлен скриншот.', 'Pega una página pública de desarrollador, un enlace a una app o a una consola específica. Opcional si añades una captura.'],
+  ['Add a Console screenshot or a Google Play link.', 'Додайте скріншот консолі або посилання Google Play.', 'Добавьте скриншот консоли или ссылку Google Play.', 'Añade una captura de la consola o un enlace de Google Play.'],
+  ['Use a Google Play developer, app or Console link.', 'Вкажіть посилання Google Play на розробника, додаток або конкретну консоль.', 'Укажите ссылку Google Play на разработчика, приложение или конкретную консоль.', 'Usa un enlace de Google Play a un desarrollador, una app o una consola específica.'],
+  ['Choose a PNG, JPEG or WebP screenshot.', 'Виберіть скріншот PNG, JPEG або WebP.', 'Выберите скриншот PNG, JPEG или WebP.', 'Selecciona una captura PNG, JPEG o WebP.'],
+  ['Upload a valid PNG, JPEG or WebP screenshot up to 5 MiB.', 'Завантажте коректний скріншот PNG, JPEG або WebP розміром до 5 МіБ.', 'Загрузите корректный скриншот PNG, JPEG или WebP размером до 5 МиБ.', 'Sube una captura PNG, JPEG o WebP válida de hasta 5 MiB.'],
+  ['Open Google Play link', 'Відкрити посилання Google Play', 'Открыть ссылку Google Play', 'Abrir enlace de Google Play'],
+  ['Preferred contact', 'Зручний спосіб зв’язку', 'Удобный способ связи', 'Contacto preferido'],
+  ['Contact email', 'Email для зв’язку', 'Email для связи', 'Email de contacto'],
+  ['Telegram username', 'Ім’я користувача Telegram', 'Имя пользователя Telegram', 'Usuario de Telegram'],
+  ['WhatsApp number', 'Номер WhatsApp', 'Номер WhatsApp', 'Número de WhatsApp'],
+  ['We will use this email to discuss your submission.', 'Використаємо цей email для обговорення вашої заявки.', 'Используем этот email для обсуждения вашей заявки.', 'Usaremos este email para hablar sobre tu solicitud.'],
+  ['Your @username or https://t.me/username.', 'Ваш @username або https://t.me/username.', 'Ваш @username или https://t.me/username.', 'Tu @usuario o https://t.me/usuario.'],
+  ['Include the country code, for example +380 67 123 45 67.', 'Вкажіть код країни, наприклад +380 67 123 45 67.', 'Укажите код страны, например +380 67 123 45 67.', 'Incluye el código de país, por ejemplo +34 612 345 678.'],
+  ['Cooperation contact', 'Контакт для співпраці', 'Контакт для сотрудничества', 'Contacto para la colaboración'],
+  ['Choose WhatsApp, Telegram or email.', 'Виберіть WhatsApp, Telegram або email.', 'Выберите WhatsApp, Telegram или email.', 'Elige WhatsApp, Telegram o email.'],
+  ['Enter an international WhatsApp number, for example +380501234567.', 'Вкажіть номер WhatsApp із кодом країни, наприклад +380501234567.', 'Укажите номер WhatsApp с кодом страны, например +380501234567.', 'Introduce un número internacional de WhatsApp, por ejemplo +34612345678.'],
+  ['Enter a Telegram username or a t.me profile link.', 'Вкажіть ім’я користувача Telegram або посилання на профіль t.me.', 'Укажите имя пользователя Telegram или ссылку на профиль t.me.', 'Introduce un usuario de Telegram o un enlace a un perfil t.me.'],
+  ['View screenshots & files', 'Переглянути скріншоти й файли', 'Посмотреть скриншоты и файлы', 'Ver capturas y archivos']
+];
+export const submissionTranslations = {
+  uk: Object.fromEntries(entries.map(([source, uk]) => [source, uk])),
+  ru: Object.fromEntries(entries.map(([source, , ru]) => [source, ru])),
+  es: Object.fromEntries(entries.map(([source, , , es]) => [source, es]))
+};

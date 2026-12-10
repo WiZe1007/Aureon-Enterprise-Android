@@ -54,8 +54,9 @@ export function telegramReviewMessage(row, config) {
     '',
     '<b>Деталі заявки</b>',
     `Співпраця · ${row.deal_type === 'rent' ? 'Оренда' : 'Купівля'}`,
-    `Тип акаунту · ${row.account_type === 'organization' ? 'Організація' : 'Фізична особа'}`,
-    `Країна · ${field(row.country, 80)}`,
+    ...(row.account_type_provided !== 0 && ['personal', 'organization'].includes(row.account_type)
+      ? [`Тип акаунту · ${row.account_type === 'organization' ? 'Організація' : 'Фізична особа'}`] : []),
+    ...(typeof row.country === 'string' && row.country.trim() ? [`Країна · ${field(row.country, 80)}`] : []),
     '',
     '<b>Статус подання</b> · <code>Account Review</code>',
     `Подано · ${submitted} (Київ)`
@@ -119,7 +120,7 @@ export function createTelegramNotificationDrain({ fetchImpl = globalThis.fetch, 
     try {
       const db = env.DB.withSession ? env.DB.withSession('first-primary') : env.DB;
       const rows = (await db.prepare(`SELECT a.id AS event_id,a.kind,a.created_at AS event_at,
-        c.id AS console_id,c.name AS console_name,c.country,c.account_type,c.deal_type,client.name AS client_name
+        c.id AS console_id,c.name AS console_name,c.country,c.account_type,c.account_type_provided,c.deal_type,client.name AS client_name
         FROM activity a JOIN consoles c ON c.id=a.console_id AND c.client_id=a.client_id
         JOIN users client ON client.id=a.client_id JOIN users actor ON actor.id=a.actor_id
         LEFT JOIN telegram_notification_deliveries d ON d.activity_id=a.id

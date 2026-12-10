@@ -105,7 +105,7 @@ export function ApplicationsView({ data, query = '', onClearQuery, onOpen }) {
   const rows = data.applications.filter(app => {
     const record = maps.consoles.get(app.consoleId), client = maps.clients.get(record?.clientId);
     return record && archiveMatches(record, archive) && (status === 'all' || app.status === status)
-      && matchesSearch([app.name, app.packageName, app.version, app.storeUrl, record.name, record.googlePlayId, record.accountEmail, client?.name, client?.email], query);
+      && matchesSearch([app.name, app.packageName, app.version, app.storeUrl, record.name, record.googlePlayId, record.consoleUrl, record.accountEmail, client?.name, client?.email], query);
   });
   const table = useRecordTable(rows, { name: app => app.name, console: app => maps.consoles.get(app.consoleId)?.name,
     status: app => t(statusLabel(app.status)), reviewDate: app => app.reviewDate, liveDate: app => app.liveDate,
@@ -150,7 +150,7 @@ export function PaymentsView({ data, query = '', onClearQuery, onOpen, initialSt
     const record = maps.consoles.get(payment.consoleId), client = maps.clients.get(payment.clientId);
     const statusMatches = status === 'overdue' ? payment.status === 'pending' && payment.dueDate && payment.dueDate < dateToday() : status === 'all' || payment.status === status;
     return record && archiveMatches(record, archive) && statusMatches
-      && matchesSearch([record.name, record.googlePlayId, record.accountEmail, client?.name, client?.email, payment.method, payment.currency, payment.amount, payment.recipient, payment.reference, payment.note], query);
+      && matchesSearch([record.name, record.googlePlayId, record.consoleUrl, record.accountEmail, client?.name, client?.email, payment.method, payment.currency, payment.amount, payment.recipient, payment.reference, payment.note], query);
   });
   const table = useRecordTable(rows, { console: payment => maps.consoles.get(payment.consoleId)?.name, amount: payment => payment.amount,
     method: payment => payment.method, status: payment => payment.status, dueDate: payment => payment.dueDate,
@@ -213,7 +213,7 @@ export function ClientDetail({ client, data, user, onClose, onViewConsoles, onOp
     <section className="client-payment-summary"><div><span>{t('Total paid')}</span><strong>{formatPayment(totals('paid', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('paid', 'USD'), 'USD', locale)} PayPal</small></div><div><span>{t('Scheduled payouts')}</span><strong>{formatPayment(totals('pending', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('pending', 'USD'), 'USD', locale)} PayPal</small></div></section>
     <section className="detail-section"><div className="detail-section-heading"><h3>{t('Consoles')} <span className="count-label">{records.length}</span></h3><button className="text-link" disabled={accessBusy || accessDirty} title={accessDirty ? t('Save or cancel access changes before leaving this client.') : undefined} onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div>
       {accessDirty && <p className="muted client-navigation-hint" role="status">{t('Save or cancel access changes before leaving this client.')}</p>}
-      <div className="client-console-list">{records.map(record => <button key={record.id} disabled={accessBusy || accessDirty} title={accessDirty ? t('Save or cancel access changes before leaving this client.') : undefined} onClick={() => onOpen(record.id)}><span><strong>{record.name}</strong><small>{record.googlePlayId || record.accountEmail}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span><StatusBadge status={record.status} /><Icon name="chevron-right" size={17} /></button>)}{!records.length && <p className="muted">{t('No consoles yet')}</p>}</div>
+      <div className="client-console-list">{records.map(record => <button key={record.id} disabled={accessBusy || accessDirty} title={accessDirty ? t('Save or cancel access changes before leaving this client.') : undefined} onClick={() => onOpen(record.id)}><span><strong>{record.name}</strong><small>{record.googlePlayId || record.accountEmail || record.id.slice(0, 8)}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span><StatusBadge status={record.status} /><Icon name="chevron-right" size={17} /></button>)}{!records.length && <p className="muted">{t('No consoles yet')}</p>}</div>
     </section>
   </ModalFrame>;
 }

@@ -209,11 +209,12 @@ test('version-one databases migrate without losing records and future schema ver
   const filename = join(directory, 'legacy.sqlite');
   const old = openStore(filename); await seedDemo(old);
   const originalId = old.prepare('SELECT id FROM consoles LIMIT 1').get().id;
-  old.exec('DROP TABLE attachments; DROP TABLE notification_reads; ALTER TABLE consoles DROP COLUMN archived_at; PRAGMA user_version=1;'); old.close();
+  old.exec('DROP TABLE attachments; DROP TABLE notification_reads; ALTER TABLE consoles DROP COLUMN archived_at; ALTER TABLE consoles DROP COLUMN account_type_provided; ALTER TABLE consoles DROP COLUMN contact_method; ALTER TABLE consoles DROP COLUMN contact_value; PRAGMA user_version=1;'); old.close();
   const migrated = openStore(filename);
-  assert.equal(migrated.prepare('PRAGMA user_version').get().user_version, 2);
+  assert.equal(migrated.prepare('PRAGMA user_version').get().user_version, 3);
   assert.equal(migrated.prepare('SELECT COUNT(*) AS count FROM consoles').get().count, 8);
   assert.equal(migrated.prepare('SELECT archived_at FROM consoles WHERE id=?').get(originalId).archived_at, null);
+  assert.deepEqual({ ...migrated.prepare('SELECT account_type_provided,contact_method,contact_value FROM consoles WHERE id=?').get(originalId) }, { account_type_provided: 1, contact_method: '', contact_value: '' });
   assert.equal(migrated.prepare('SELECT COUNT(*) AS count FROM payments').get().count, 6);
   migrated.exec('PRAGMA user_version=99'); migrated.close();
   assert.throws(() => openStore(filename), /newer Aureon CRM server/);
@@ -276,4 +277,53 @@ test('uploads, notes and application creation recheck archive state after the en
     assert.equal(result.status, 409, kind); assert.equal(result.data.error.code, 'console_archived', kind);
     assert.equal((await owner.request(`/consoles/${row.id}`)).data[kind].length, 0, kind);
   }
+});
+
+test('minimal console submission accepts a public Google Play link or a private screenshot without invented account details', async t => {
+  const { db, owner, other, team } = await workspace(t);
+  const missing = await owner.request('/consoles', 'POST', { dealType: 'rent', contactMethod: 'telegram', contactValue: '@AureonClient' });
+  assert.equal(missing.status, 422);
+  assert.ok(missing.data.error.fields.submissionScreenshot);
+  assert.ok(missing.data.error.fields.consoleUrl);
+  assert.equal(db.prepare('SELECT COUNT(*) AS total FROM consoles').get().total, 0);
+  const link = 'https://play.google.com/store/apps/developer?id=Sankaram+IT+Consultant+Services';
+  const submitted = await owner.request('/consoles', 'POST', { dealType: 'rent', consoleUrl: link, contactMethod: 'telegram', contactValue: 'https://t.me/AureonClient' });
+  assert.equal(submitted.status, 201, JSON.stringify(submitted.data));
+  const row = submitted.data.console;
+  assert.equal(row.googlePlayId, ''); assert.equal(row.accountEmail, ''); assert.equal(row.country, ''); assert.equal(row.accountType, null);
+  assert.equal(row.contactMethod, 'telegram'); assert.equal(row.contactValue, '@AureonClient');
+  assert.match(row.name, /^Google Play Console · /);
+  const duplicate = await other.request('/consoles', 'POST', { dealType: 'purchase', consoleUrl: `${link.replaceAll('+', '%20')}&hl=en#apps` });
+  assert.equal(duplicate.status, 409);
+  const imageResult = await owner.request('/consoles', 'POST', { dealType: 'purchase', submissionScreenshot: file('Console homepage.png'), contactMethod: 'whatsapp', contactValue: '+380 (50) 123-45-67' });
+  assert.equal(imageResult.status, 201, JSON.stringify(imageResult.data));
+  const imageRow = imageResult.data.console;
+  assert.equal(imageRow.consoleUrl, ''); assert.equal(imageRow.contactValue, '+380501234567');
+  const detail = await team.request(`/consoles/${imageRow.id}`);
+  assert.equal(detail.data.attachments.length, 1);
+  const download = detail.data.attachments[0].downloadUrl.replace(/^\/api/, '');
+  assert.deepEqual((await team.request(download)).bytes, png);
+  assert.equal((await other.request(download)).status, 404);
+  assert.equal((await owner.request(`/consoles/${imageRow.id}/submission`, 'PATCH', { createdDate: '2024-01-01', updatedAt: imageRow.updatedAt })).status, 200, 'The saved screenshot remains valid evidence when editing.');
+  for (const override of [
+    { submissionScreenshot: { name: 'Fake.png', mime: 'image/png', dataBase64: Buffer.from('not an image').toString('base64') } },
+    { submissionScreenshot: { name: 'Document.pdf', mime: 'application/pdf', dataBase64: Buffer.from('%PDF-1.7\n%%EOF').toString('base64') } },
+    { consoleUrl: 'https://example.com/store/apps/details?id=com.example' },
+    { consoleUrl: 'https://play.google.com/store/apps/' }
+  ]) assert.equal((await owner.request('/consoles', 'POST', { dealType: 'rent', ...override })).status, 422);
+});
+
+test('console collaboration contacts normalize valid channels and reject invalid values before saving', async t => {
+  const { owner, team } = await workspace(t);
+  for (const [contactMethod, contactValue] of [['email', 'missing-at'], ['whatsapp', '0501234567'], ['telegram', 'https://evil.example/AureonClient'], ['telegram', 'https://t.me/AureonClient?start=secret'], ['telegram', 'ab'], ['sms', '+380501234567']]) {
+    const response = await owner.request('/consoles', 'POST', { dealType: 'rent', submissionScreenshot: file(), contactMethod, contactValue });
+    assert.equal(response.status, 422, `${contactMethod}: ${contactValue}`);
+  }
+  const defaultContact = await owner.request('/consoles', 'POST', { dealType: 'rent', submissionScreenshot: file() });
+  assert.equal(defaultContact.status, 201, JSON.stringify(defaultContact.data));
+  assert.equal(defaultContact.data.console.contactValue, owner.user.email);
+  assert.equal(defaultContact.data.console.accountEmail, '', 'A collaboration email is not the private Google account email.');
+  const onBehalf = await team.request('/consoles', 'POST', { clientId: owner.user.id, dealType: 'rent', submissionScreenshot: file() });
+  assert.equal(onBehalf.status, 201, JSON.stringify(onBehalf.data));
+  assert.equal(onBehalf.data.console.contactValue, owner.user.email, 'A team-created submission defaults to the client email.');
 });

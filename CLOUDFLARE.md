@@ -212,3 +212,19 @@ The additive journal is included in subsequent typed backups. The restore import
 recognizes its trusted local schema while continuing to support older backups.
 Do not delete delivery receipts during routine releases. Notification migrations
 and secrets are operator setup steps; GitHub Actions continues deploying code only.
+
+## Console submissions and cooperation contacts
+
+On 10 December 2026, `cloudflare/migrations/console-submission-evidence.sql`
+was applied to the production `aureon-platform` database after checking
+`PRAGMA table_info(consoles)`. It adds `account_type_provided`, `contact_method`
+and `contact_value` without replacing tables or changing existing submissions.
+Do not replay these three ALTER statements on an already upgraded database.
+Fresh installations use the updated trusted schema; routine Actions releases
+continue deploying code without running database migrations.
+
+New submissions accept a private screenshot or a specific Google Play link and
+one cooperation contact. Screenshots commit with the submission before its
+notification event. Contact details remain behind CRM authentication and are
+not included in Telegram channel notifications. Unspecified Google account
+metadata remains unknown; existing account types retain their prior values.

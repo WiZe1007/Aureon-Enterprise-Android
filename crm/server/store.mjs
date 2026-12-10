@@ -16,7 +16,7 @@ export function openStore(filename = process.env.AUREON_DB_PATH || defaultDbPath
   if (filename !== ':memory:') mkdirSync(dirname(resolve(filename)), { recursive: true });
   const db = new DatabaseSync(filename);
   const version = db.prepare('PRAGMA user_version').get().user_version;
-  if (version > 2) { db.close(); throw new Error('This database requires a newer Aureon CRM server.'); }
+  if (version > 3) { db.close(); throw new Error('This database requires a newer Aureon CRM server.'); }
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -72,6 +72,8 @@ export function openStore(filename = process.env.AUREON_DB_PATH || defaultDbPath
   `);
   transaction(db, () => {
     if (!db.prepare('PRAGMA table_info(consoles)').all().some(column => column.name === 'archived_at')) db.exec('ALTER TABLE consoles ADD COLUMN archived_at TEXT');
+    if (!db.prepare('PRAGMA table_info(consoles)').all().some(column => column.name === 'account_type_provided')) db.exec('ALTER TABLE consoles ADD COLUMN account_type_provided INTEGER NOT NULL DEFAULT 1 CHECK(account_type_provided IN (0,1))');
+    for (const column of ['contact_method', 'contact_value']) if (!db.prepare('PRAGMA table_info(consoles)').all().some(item => item.name === column)) db.exec(`ALTER TABLE consoles ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
     db.exec(`
       CREATE TABLE IF NOT EXISTS attachments (
         id TEXT PRIMARY KEY, console_id TEXT NOT NULL REFERENCES consoles(id) ON DELETE CASCADE,
@@ -85,7 +87,7 @@ export function openStore(filename = process.env.AUREON_DB_PATH || defaultDbPath
         activity_id TEXT NOT NULL REFERENCES activity(id) ON DELETE CASCADE,
         read_at TEXT NOT NULL, PRIMARY KEY(user_id, activity_id)
       ) STRICT;
-      PRAGMA user_version = 2;
+      PRAGMA user_version = 3;
     `);
   });
   return db;
@@ -109,7 +111,7 @@ export function publicUser(row) {
 
 export function publicConsole(row) {
   return { id: row.id, clientId: row.client_id, name: row.name, googlePlayId: row.google_play_id,
-    consoleUrl: row.console_url, accountEmail: row.account_email, country: row.country, accountType: row.account_type,
+    consoleUrl: row.console_url, contactMethod: row.contact_method || '', contactValue: row.contact_value || '', accountEmail: row.account_email, country: row.country, accountType: row.account_type_provided === 0 ? null : row.account_type,
     createdDate: row.created_date, dealType: row.deal_type, status: row.status,
     price: row.price_cents === null ? null : row.price_cents / 100, pricePeriod: row.price_period,
     reviewNote: row.review_note, submittedAt: row.submitted_at, reviewedAt: row.reviewed_at, updatedAt: row.updated_at,

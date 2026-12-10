@@ -30,7 +30,7 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
     const owner = clients.get(record.clientId);
     const apps = appsByConsole.get(record.id) || [];
     const payments = data.payments.filter(payment => payment.consoleId === record.id);
-    const text = [record.name, record.id, record.googlePlayId, record.accountEmail, record.country,
+    const text = [record.name, record.id, record.googlePlayId, record.consoleUrl, record.accountEmail, record.country,
       record.dealType, owner?.name, owner?.email, ...apps.flatMap(app => [app.name, app.packageName]),
       ...payments.flatMap(payment => [payment.reference, payment.recipient])];
     return (!clientId || record.clientId === clientId)

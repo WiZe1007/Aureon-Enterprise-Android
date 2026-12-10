@@ -5,6 +5,7 @@ import { dateToday, statusLabel } from './utils.js';
 import { useI18n } from './i18n.jsx';
 import { Select } from './Select.jsx';
 import DatePicker from './DatePicker.jsx';
+import './console-submission.css';
 
 let openFrames = 0;
 let originalOverflow = '';
@@ -14,10 +15,6 @@ const focusableControls = root => Array.from(root?.querySelectorAll('a[href], bu
 const localToday = dateToday;
 const focusFirstInvalid = element => requestAnimationFrame(() => { if (element?.isConnected) element.querySelector('[aria-invalid="true"]')?.focus(); });
 const emailValid = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-const urlValid = value => {
-  if (!value.trim()) return true;
-  try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
-};
 
 export function ModalDismissButton({ onClick, ...props }) {
   const dismiss = useContext(ModalDismissContext);
@@ -149,60 +146,137 @@ function FormFeedback({ error }) {
   return error ? <p className="form-error" role="alert">{t(error)}</p> : null;
 }
 
-export function SubmitConsoleForm({ user, clients = [], record = null, onClose, onSaved, notify }) {
-  const { t } = useI18n();
+const screenshotTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const screenshotMimeByExtension = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const evidenceRequired = 'Add a Console screenshot or a Google Play link.';
+const googlePlayLinkValid = value => {
+  if (!value.trim()) return true;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.hostname !== 'play.google.com' || url.port || url.username || url.password) return false;
+    return /^\/console(?:\/u\/\d+)?\/developers\/[^/]+(?:\/|$)/.test(url.pathname)
+      || /^\/store\/apps\/(?:developer|dev|details)\/?$/.test(url.pathname) && Boolean(url.searchParams.get('id')?.trim());
+  } catch { return false; }
+};
+async function encodeScreenshot(file) {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (let index = 0; index < bytes.length; index += 32768) binary += String.fromCharCode(...bytes.subarray(index, index + 32768));
+    return btoa(binary);
+  } catch { throw new Error('The file could not be read. Please choose it again.'); }
+}
+
+export function SubmitConsoleForm({ user, clients = [], record = null, existingAttachments = [], clientEmail = '', onClose, onSaved, notify }) {
+  const { t, locale } = useI18n();
   const editing = Boolean(record);
   const resubmitting = editing && user.role === 'client' && record.status === 'account_rejected';
-  const form = useDraft(() => ({ name: record?.name || '', googlePlayId: record?.googlePlayId || '', consoleUrl: record?.consoleUrl || '', accountEmail: record?.accountEmail || user.email || '', country: record?.country || '', accountType: record?.accountType || 'personal', createdDate: record?.createdDate || '', dealType: record?.dealType || 'rent', clientId: record?.clientId || '' }));
+  const form = useDraft(() => ({ consoleUrl: record?.consoleUrl || '', createdDate: record?.createdDate || '', dealType: record?.dealType || 'rent', clientId: record?.clientId || '', contactMethod: record?.contactMethod || 'email', contactValue: record?.contactValue || (record ? clientEmail || (user.role === 'client' ? user.email : '') : user.role === 'client' ? user.email : '') || '' }));
+  const [screenshot, setScreenshot] = useState(null);
+  const [preview, setPreview] = useState('');
+  const screenshotInput = useRef(null);
+  const existingScreenshot = existingAttachments.some(file => screenshotTypes.has(file.mime));
   const v = form.values;
-  const changeIdentifier = (name, value) => {
-    form.change(name, value);
-    if (value.trim()) form.setErrors(current => {
+  useEffect(() => {
+    setPreview('');
+    if (!screenshot) return;
+    const reader = new FileReader();
+    let active = true;
+    reader.onload = () => { if (active && typeof reader.result === 'string') setPreview(reader.result); };
+    reader.readAsDataURL(screenshot.source);
+    return () => { active = false; if (reader.readyState === FileReader.LOADING) reader.abort(); };
+  }, [screenshot]);
+  const clearEvidenceError = () => {
+    form.setErrors(current => {
       const next = { ...current };
-      const identifierErrors = ['Enter a Google Play developer ID or console URL.', 'Enter a Google Play developer ID or a console URL for a specific developer account.'];
-      for (const key of ['googlePlayId', 'consoleUrl']) if (identifierErrors.includes(next[key])) delete next[key];
+      for (const key of ['submissionScreenshot', 'consoleUrl']) if (next[key] === evidenceRequired) delete next[key];
       return next;
     });
+  };
+  const clearScreenshot = () => {
+    setScreenshot(null);
+    if (screenshotInput.current) screenshotInput.current.value = '';
+    form.setErrors(current => { const next = { ...current }; delete next.submissionScreenshot; return next; });
+    form.setError('');
+  };
+  const chooseScreenshot = event => {
+    const chosen = event.target.files?.[0];
+    form.setError('');
+    if (!chosen) { clearScreenshot(); return; }
+    const mime = chosen.type || screenshotMimeByExtension[chosen.name.split('.').pop().toLowerCase()];
+    let error = '';
+    if (!screenshotTypes.has(mime)) error = 'Choose a PNG, JPEG or WebP screenshot.';
+    else if (!chosen.size || chosen.size > 5 * 1024 * 1024) error = 'Choose a file between 1 byte and 5 MB.';
+    if (error) {
+      clearScreenshot();
+      form.setErrors(current => ({ ...current, submissionScreenshot: error }));
+      return;
+    }
+    setScreenshot({ source: chosen, mime });
+    form.setErrors(current => { const next = { ...current }; delete next.submissionScreenshot; return next; });
+    clearEvidenceError();
+  };
+  const selectClient = clientId => {
+    form.setValues(current => {
+      const previousEmail = clients.find(client => client.id === current.clientId)?.email || '';
+      const selectedEmail = clients.find(client => client.id === clientId)?.email || '';
+      return { ...current, clientId, contactValue: current.contactMethod === 'email' && (!current.contactValue || current.contactValue === previousEmail) ? selectedEmail : current.contactValue };
+    });
+    form.setErrors(current => { const next = { ...current }; delete next.clientId; delete next.contactValue; return next; });
+    form.setError('');
   };
   const submit = async event => {
     event.preventDefault();
     if (form.busy) return;
     const errors = {};
-    if (v.name.trim().length < 2) errors.name = 'Enter a console name with at least 2 characters.';
-    if (!emailValid(v.accountEmail)) errors.accountEmail = 'Enter a valid email address.';
-    if (!v.country.trim()) errors.country = 'Enter the registration country.';
-    if (!v.googlePlayId.trim() && !v.consoleUrl.trim()) {
-      errors.googlePlayId = 'Enter a Google Play developer ID or console URL.';
-      errors.consoleUrl = 'Enter a Google Play developer ID or console URL.';
+    if (!screenshot && !v.consoleUrl.trim() && !existingScreenshot && !(editing && record.googlePlayId)) {
+      errors.submissionScreenshot = evidenceRequired;
+      errors.consoleUrl = evidenceRequired;
     }
-    if (!urlValid(v.consoleUrl)) errors.consoleUrl = 'Enter a valid http or https URL.';
+    if (!googlePlayLinkValid(v.consoleUrl) && !(editing && record.googlePlayId && v.consoleUrl.trim() === (record.consoleUrl || '').trim())) errors.consoleUrl = 'Use a Google Play developer, app or Console link.';
+    if (v.contactMethod === 'email' && !emailValid(v.contactValue)) errors.contactValue = 'Enter a valid email address.';
+    if (v.contactMethod === 'whatsapp' && !/^\+[1-9]\d{6,14}$/.test(v.contactValue.replace(/[\s().-]/g, ''))) errors.contactValue = 'Enter an international WhatsApp number, for example +380501234567.';
+    if (v.contactMethod === 'telegram' && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v.contactValue.trim().replace(/^https:\/\/t\.me\//i, '').replace(/^@/, '').replace(/\/$/, ''))) errors.contactValue = 'Enter a Telegram username or a t.me profile link.';
     if (v.createdDate && v.createdDate > localToday()) errors.createdDate = 'The creation date cannot be in the future.';
     if (user.role === 'team' && !editing && !v.clientId) errors.clientId = 'Choose a client for this console.';
     form.setErrors(errors);
     if (Object.keys(errors).length) { form.setError('Please check the highlighted fields.'); focusFirstInvalid(event.currentTarget); return; }
     form.setBusy(true); form.setError('');
     try {
-      const payload = { name: v.name.trim(), googlePlayId: v.googlePlayId.trim(), consoleUrl: v.consoleUrl.trim(), accountEmail: v.accountEmail.trim(), country: v.country.trim(), accountType: v.accountType, createdDate: v.createdDate || null, dealType: v.dealType };
+      const payload = { consoleUrl: v.consoleUrl.trim(), createdDate: v.createdDate || null, dealType: v.dealType, contactMethod: v.contactMethod, contactValue: v.contactValue.trim() };
+      if (screenshot) payload.submissionScreenshot = { name: screenshot.source.name, mime: screenshot.mime, dataBase64: await encodeScreenshot(screenshot.source) };
       if (!editing && user.role === 'team') payload.clientId = v.clientId;
       if (editing) payload.updatedAt = record.updatedAt;
-      const result = await api(editing ? `/consoles/${encodeURIComponent(record.id)}/submission` : '/consoles', { method: editing ? 'PATCH' : 'POST', body: payload });
+      const result = await api(editing ? `/consoles/${encodeURIComponent(record.id)}/submission` : '/consoles', { method: editing ? 'PATCH' : 'POST', body: payload, timeoutMs: 30000 });
       onSaved?.(result); onClose?.(); notify?.(t(editing ? resubmitting ? 'Console resubmitted for review.' : 'Submission updated.' : 'Console submitted for review.'));
     } catch (error) { form.fail(error); } finally { form.setBusy(false); }
   };
-  return <ModalFrame title={t(editing ? resubmitting ? 'Edit & resubmit console' : 'Edit submission' : 'Submit a console')} onClose={onClose} busy={form.busy} dirty={form.dirty} wide>
-    <p className="form-intro">{t(editing ? resubmitting ? 'Update the details and resubmit this console for review.' : 'Update the saved information for this console.' : 'Add your Google Play Console details. Our team will review your submission. Do not share your password or recovery codes.')}</p>
+  return <ModalFrame title={t(editing ? resubmitting ? 'Edit & resubmit console' : 'Edit submission' : 'Submit a console')} onClose={onClose} busy={form.busy} dirty={form.dirty || Boolean(screenshot)} wide>
+    <p className="form-intro">{t(editing ? resubmitting ? 'Update the details and resubmit this console for review.' : 'Update the saved information for this console.' : 'Choose a cooperation model and add a screenshot or Google Play link. Our team will review your submission.')}</p>
     <form ref={form.ref} onSubmit={submit} noValidate>
       <FormFeedback error={form.error} />
       <div className="form-grid">
-        {user.role === 'team' && !editing ? <Field label={t('Client')} error={form.errors.clientId} wide><Select className="select" value={v.clientId} onChange={event => form.change('clientId', event.target.value)} disabled={form.busy}><option value="">{t('Choose a client')}</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name} · {client.email}</option>)}</Select></Field> : null}
-        <Field label={t('Console name')} error={form.errors.name} wide><input className="input" value={v.name} onChange={event => form.change('name', event.target.value)} disabled={form.busy} maxLength={120} autoComplete="off" placeholder={t('e.g. Studio Android Console')} required /></Field>
-        <Field label={t('Account email')} error={form.errors.accountEmail}><input className="input" type="email" value={v.accountEmail} onChange={event => form.change('accountEmail', event.target.value)} disabled={form.busy} maxLength={254} autoComplete="email" required /></Field>
-        <Field label={t('Registration country')} error={form.errors.country}><input className="input" value={v.country} onChange={event => form.change('country', event.target.value)} disabled={form.busy} maxLength={80} placeholder={t('e.g. Portugal')} required /></Field>
-        <Field label={t('Google Play developer ID')} error={form.errors.googlePlayId}><input className="input" value={v.googlePlayId} onChange={event => changeIdentifier('googlePlayId', event.target.value)} disabled={form.busy} maxLength={100} autoComplete="off" /></Field>
-        <Field label={t('Creation date')} error={form.errors.createdDate}><DatePicker className="input" value={v.createdDate} max={localToday()} onChange={event => form.change('createdDate', event.target.value)} disabled={form.busy} /></Field>
-        <Field label={t('Console URL')} error={form.errors.consoleUrl} wide><input className="input" type="url" value={v.consoleUrl} onChange={event => changeIdentifier('consoleUrl', event.target.value)} disabled={form.busy} maxLength={500} placeholder="https://play.google.com/console/…" /></Field>
-        <Field label={t('Account type')} error={form.errors.accountType}><Select className="select" value={v.accountType} onChange={event => form.change('accountType', event.target.value)} disabled={form.busy}><option value="personal">{t('Personal')}</option><option value="organization">{t('Organization')}</option></Select></Field>
+        {user.role === 'team' && !editing ? <Field label={t('Client')} error={form.errors.clientId} wide><Select className="select" value={v.clientId} onChange={event => selectClient(event.target.value)} disabled={form.busy}><option value="">{t('Choose a client')}</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name} · {client.email}</option>)}</Select></Field> : null}
         <Field label={t('Cooperation model')} error={form.errors.dealType}><Select className="select" value={v.dealType} onChange={event => form.change('dealType', event.target.value)} disabled={form.busy}><option value="rent">{t('Rental')}</option><option value="purchase">{t('Purchase')}</option></Select></Field>
+        <Field label={t('Creation date (optional)')} error={form.errors.createdDate}><DatePicker className="input" value={v.createdDate} max={localToday()} onChange={event => form.change('createdDate', event.target.value)} disabled={form.busy} /></Field>
+        <Field label={t('Preferred contact')} error={form.errors.contactMethod}><Select className="select" value={v.contactMethod} onChange={event => { form.change('contactMethod', event.target.value); form.change('contactValue', event.target.value === 'email' ? clientEmail || (user.role === 'client' ? user.email : '') || '' : ''); }} disabled={form.busy}><option value="email">{t('Email')}</option><option value="telegram">Telegram</option><option value="whatsapp">WhatsApp</option></Select></Field>
+        <Field label={t(v.contactMethod === 'email' ? 'Contact email' : v.contactMethod === 'telegram' ? 'Telegram username' : 'WhatsApp number')} error={form.errors.contactValue} hint={t(v.contactMethod === 'email' ? 'We will use this email to discuss your submission.' : v.contactMethod === 'telegram' ? 'Your @username or https://t.me/username.' : 'Include the country code, for example +380 67 123 45 67.')}><input className="input" type={v.contactMethod === 'email' ? 'email' : v.contactMethod === 'whatsapp' ? 'tel' : 'text'} value={v.contactValue} onChange={event => form.change('contactValue', event.target.value)} disabled={form.busy} maxLength={254} autoComplete={v.contactMethod === 'email' ? 'email' : v.contactMethod === 'whatsapp' ? 'tel' : 'off'} placeholder={v.contactMethod === 'email' ? 'you@company.com' : v.contactMethod === 'telegram' ? '@username' : '+380 67 123 45 67'} required /></Field>
+        <section className="submission-evidence field-wide" aria-label={t('Review material')}>
+          <div className="submission-evidence-heading"><Icon name="file" size={19} /><div><h3>{t('Review material')}</h3><p>{t('A screenshot or a link is enough. You can add both.')}</p></div></div>
+          {existingScreenshot ? <p className="submission-existing-evidence"><Icon name="check" size={16} />{t('A screenshot is already attached. You can keep it or add a newer one.')}</p> : null}
+          <Field label={t('Console screenshot')} error={form.errors.submissionScreenshot} hint={t('Show the Google Play Console homepage with all apps, or the empty app list. PNG, JPEG or WebP, up to 5 MB.')}>
+            <input ref={screenshotInput} className="input submission-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onChange={chooseScreenshot} disabled={form.busy} />
+          </Field>
+          {screenshot ? <div className="submission-screenshot-selection">
+            {preview ? <img src={preview} alt={t('Selected Console screenshot')} className="submission-screenshot-preview" /> : <span className="submission-screenshot-placeholder"><Icon name="file" size={28} /></span>}
+            <div className="submission-screenshot-copy"><strong>{screenshot.source.name}</strong><span>{new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(screenshot.source.size / 1024)} KB</span></div>
+            <button type="button" className="btn btn-secondary icon-btn" onClick={clearScreenshot} disabled={form.busy} aria-label={t('Remove screenshot')}><Icon name="close" /></button>
+          </div> : null}
+          <div className="submission-evidence-divider"><span>{t('or add a link')}</span></div>
+          <Field label={t('Google Play link')} error={form.errors.consoleUrl} hint={t('Paste a public developer page, an app link or a specific Console link. Optional if you add a screenshot.')}>
+            <input className="input" type="url" value={v.consoleUrl} onChange={event => { form.change('consoleUrl', event.target.value); if (event.target.value.trim()) clearEvidenceError(); }} disabled={form.busy} maxLength={600} placeholder="https://play.google.com/store/apps/developer?id=…" autoComplete="url" />
+          </Field>
+        </section>
       </div>
       <div className="modal-footer"><ModalDismissButton type="button" className="btn btn-secondary" disabled={form.busy}>{t('Cancel')}</ModalDismissButton><button className="btn btn-primary" type="submit" disabled={form.busy}><Icon name={form.busy ? 'clock' : 'arrow-right'} />{t(form.busy ? editing ? 'Saving…' : 'Submitting…' : editing ? resubmitting ? 'Save & resubmit' : 'Save changes' : 'Submit for review')}</button></div>
     </form>

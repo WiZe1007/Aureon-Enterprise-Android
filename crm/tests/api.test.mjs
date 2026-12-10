@@ -194,7 +194,7 @@ test('calendar dates, status dates, URLs, package names and monetary precision a
   const standard = { name: 'Studio', accountEmail: 'play@example.com', country: 'UK', googlePlayId: '123456789' };
   const missingIdentifiers = await owner.request('/api/consoles', { method: 'POST', body: { ...standard, googlePlayId: '', consoleUrl: '' } });
   assert.equal(missingIdentifiers.status, 422);
-  assert.ok(missingIdentifiers.body.error.fields.googlePlayId);
+  assert.ok(missingIdentifiers.body.error.fields.submissionScreenshot);
   assert.ok(missingIdentifiers.body.error.fields.consoleUrl);
   assert.equal((await owner.request('/api/consoles', { method: 'POST', body: { ...standard, googlePlayId: '', consoleUrl: 'https://play.google.com/console/u/0/developers/123' } })).status, 201);
   for (const extra of [ { createdDate: '2025-02-30' }, { createdDate: '2099-01-01' }, { consoleUrl: 'https://attacker.example/console' }, { consoleUrl: 'http://play.google.com/console' }, { consoleUrl: 'https://play.google.com/console-evil' }, { googlePassword: 'never collect passwords' } ]) {

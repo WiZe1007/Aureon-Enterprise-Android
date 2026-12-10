@@ -275,3 +275,67 @@ test('default schema restores Telegram delivery receipts without replaying sent 
     assert.ok(restored.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='activity_telegram_review_events'").get());
   } finally { restored.close(); }
 });
+
+test('default repository restores both pre-contact snapshots and production ALTER upgrades with exact column order', async t => {
+  const root = await setup(t);
+  const coreSchema = await readFile(new URL('../../drizzle/0000_aureon.sql', import.meta.url), 'utf8');
+  const submissionMigration = await readFile(new URL('../../cloudflare/migrations/console-submission-evidence.sql', import.meta.url), 'utf8');
+  const newColumns = ['account_type_provided', 'contact_method', 'contact_value'];
+  const legacySchema = `${coreSchema}\n${newColumns.map(name => `ALTER TABLE consoles DROP COLUMN ${name};`).join('\n')}`;
+  const stamp = '2026-12-10T10:00:00.000Z';
+  for (const upgraded of [false, true]) {
+    // The upgraded fixture follows the real deployment order: legacy CREATE,
+    // then the repository's fixed additive ALTERs, never the rewritten CREATE.
+    const sourceSchema = upgraded ? `${legacySchema}\n${submissionMigration}` : legacySchema;
+    const data = fixture(db => {
+      db.prepare('INSERT INTO users(id,role,name,email,password_hash,created_at) VALUES(?,?,?,?,?,?)')
+        .run('client-restored', 'client', 'Partner', 'restore@example.test', 'retained-hash', stamp);
+      db.prepare(`INSERT INTO consoles(id,client_id,name,account_email,country,account_type,deal_type,status,price_period,submitted_at,updated_at)
+        VALUES(?,?,?,?,?,'organization','rent','account_review','weekly',?,?)`)
+        .run('console-restored', 'client-restored', 'Real preserved console', '', '', stamp, stamp);
+      if (upgraded) db.prepare('UPDATE consoles SET account_type_provided=0,contact_method=?,contact_value=? WHERE id=?')
+        .run('telegram', '@RestorePartner', 'console-restored');
+    }, sourceSchema);
+    const configuration = options(root, data, upgraded ? 'upgraded-backup' : 'legacy-backup'); delete configuration.schemaSql;
+    const backup = await createCloudflareMigrationBackup(configuration);
+    const db = new DatabaseSync(backup.databasePath);
+    const replayed = new DatabaseSync(':memory:');
+    try {
+      const expectedColumns = data.manifest.tables.find(table => table.name === 'consoles').columns;
+      assert.equal(JSON.stringify(db.prepare('PRAGMA table_info(consoles)').all()), JSON.stringify(expectedColumns));
+      assert.equal(db.prepare('SELECT name FROM consoles').get().name, 'Real preserved console');
+      const savedSchema = await readFile(backup.schemaPath, 'utf8');
+      replayed.exec(`PRAGMA foreign_keys=ON; ${savedSchema}`);
+      replayed.exec(await readFile(backup.dataPath, 'utf8'));
+      assert.equal(JSON.stringify(replayed.prepare('PRAGMA table_info(consoles)').all()), JSON.stringify(expectedColumns));
+      assert.deepEqual(replayed.prepare('PRAGMA foreign_key_check').all(), []);
+      if (upgraded) {
+        assert.deepEqual(expectedColumns.slice(-3).map(column => column.name), newColumns);
+        for (const restored of [db, replayed]) assert.deepEqual({ ...restored.prepare('SELECT account_type_provided,contact_method,contact_value FROM consoles').get() },
+          { account_type_provided: 0, contact_method: 'telegram', contact_value: '@RestorePartner' });
+        const fresh = new DatabaseSync(':memory:');
+        try {
+          fresh.exec(coreSchema);
+          assert.equal(JSON.stringify(fresh.prepare('PRAGMA table_info(consoles)').all()), JSON.stringify(expectedColumns), 'A fresh database matches production ALTER column order.');
+        } finally { fresh.close(); }
+      } else {
+        assert.ok(!expectedColumns.some(column => newColumns.includes(column.name)));
+        assert.equal(db.prepare('SELECT account_type FROM consoles').get().account_type, 'organization');
+      }
+    } finally { db.close(); replayed.close(); }
+  }
+});
+
+test('default repository schema variants still reject unexpected console columns and altered trusted definitions', async t => {
+  const root = await setup(t);
+  const coreSchema = await readFile(new URL('../../drizzle/0000_aureon.sql', import.meta.url), 'utf8');
+  for (const trustedSchema of [
+    `${coreSchema}\nALTER TABLE consoles ADD COLUMN unexpected_private_sql TEXT;`,
+    `${coreSchema}\nALTER TABLE consoles DROP COLUMN contact_value; ALTER TABLE consoles ADD COLUMN contact_value INTEGER NOT NULL DEFAULT 0;`
+  ]) {
+    const data = fixture(() => {}, trustedSchema);
+    const configuration = options(root, data); delete configuration.schemaSql;
+    await assert.rejects(createCloudflareMigrationBackup(configuration), /source columns differ from the trusted repository schema/);
+    await assertNoPartial(root);
+  }
+});

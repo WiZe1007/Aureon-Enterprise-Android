@@ -9,6 +9,7 @@ import {settingsTranslations} from '../src/settings-translations.js';
 import {serverTranslations} from '../src/server-translations.js';
 import {datePickerTranslations} from '../src/date-picker-translations.js';
 import {clientAccessTranslations} from '../src/client-access-translations.js';
+import {submissionTranslations} from '../src/submission-translations.js';
 import {formatDate, money} from '../src/utils.js';
 
 const placeholders = text => [...text.matchAll(/\{[a-zA-Z][\w]*\}/g)].map(match => match[0]).sort();
@@ -37,12 +38,27 @@ function staticDictionary(source, name) {
 }
 
 test('every CRM dictionary has complete Spanish copy and preserves interpolation fields', () => {
-  for (const [name, dictionary] of Object.entries({translations, detailTranslations, workspaceTranslations, settingsTranslations, serverTranslations, datePickerTranslations, clientAccessTranslations})) {
+  for (const [name, dictionary] of Object.entries({translations, detailTranslations, workspaceTranslations, settingsTranslations, serverTranslations, datePickerTranslations, clientAccessTranslations, submissionTranslations})) {
     assert.ok(dictionary.es, `${name} has no Spanish dictionary`);
     for (const source of Object.keys(dictionary.uk)) checkCopy(source, dictionary.es[source], `${name}.${source}`);
   }
   for (const status of ['Account Review', 'Account approved', 'Account rejected', 'App preparing', 'App moderation', 'App live', 'App rejected', 'App banned']) {
     assert.ok(translations.es[status], `Missing Spanish workflow status: ${status}`);
+  }
+});
+
+test('screenshot-or-link submission guidance and validation are localized in every CRM language', () => {
+  const messages = [
+    'A screenshot or a link is enough. You can add both.',
+    'Add a Console screenshot or a Google Play link.',
+    'Use a Google Play developer, app or Console link.',
+    'Choose a PNG, JPEG or WebP screenshot.',
+    'Upload a valid PNG, JPEG or WebP screenshot up to 5 MiB.',
+    'Paste a public developer page, an app link or a specific Console link. Optional if you add a screenshot.'
+  ];
+  for (const language of ['uk', 'ru', 'es']) for (const message of messages) {
+    assert.ok(submissionTranslations[language][message]?.trim(), `${language}: ${message}`);
+    assert.notEqual(submissionTranslations[language][message], message);
   }
 });
 

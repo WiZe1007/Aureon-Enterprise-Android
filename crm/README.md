@@ -146,7 +146,7 @@ Requests and responses use JSON with camelCase fields. Errors use `{ "error": { 
 | PATCH | `/api/clients/:id/access` | Team only; own `currentPassword` plus changed `email` and/or `newPassword`; `{ client, sessionsRevoked: true }` |
 | GET | `/api/dashboard` | `{ user, consoles, applications, payments, activity, demo }`; team also receives `clients` |
 | POST | `/api/consoles` | Client submits own console; team must supply an existing `clientId`; returns `{ console }` |
-| GET | `/api/consoles/:id` | Own client or team; `{ console, client, applications, payments, notes, activity }` |
+| GET | `/api/consoles/:id` | Own client or team; `{ console, client, applications, payments, notes, attachments, activity }` |
 | PATCH | `/api/consoles/:id` | Team review, price and review note; `{ console }` |
 | PATCH | `/api/consoles/:id/submission` | Correct submission fields; rejected client submissions return to review |
 | POST | `/api/consoles/:id/archive` | Team `{ archived: boolean }`; archive or restore without deleting history |
@@ -161,7 +161,11 @@ Requests and responses use JSON with camelCase fields. Errors use `{ "error": { 
 | PATCH | `/api/payments/:id` | Team updates a record; cannot move it to another client or console |
 | PATCH | `/api/notifications/read` | `{ ids: [...] }` or `{ all: true }`; marks own visible notifications as read |
 
-Console fields: `name`, `googlePlayId`, `consoleUrl`, `accountEmail`, `country`, `accountType` (`personal` / `organization`), `createdDate`, `dealType` (`rent` / `purchase`). At least one of `googlePlayId` or `consoleUrl` is required. New consoles start in `account_review`. Team review accepts `status` (`account_review` / `account_approved` / `account_rejected`), `price`, `pricePeriod` (`once` / `weekly` / `monthly`) and `reviewNote`. Console URLs must use `https://play.google.com/console`.
+The client submission form asks for `dealType` (`rent` / `purchase`), one cooperation contact (`contactMethod`: `whatsapp` / `telegram` / `email`, with `contactValue`), and either `consoleUrl` or `submissionScreenshot`; both evidence fields may be included. The contact is editable and separate from Google account credentials. A developer ID, console name, Google account email, registration country and account type are not required in the client form. The title is generated for the submitted record, and missing account details remain unknown rather than being inferred from the client's profile. Existing metadata fields (`name`, `googlePlayId`, `accountEmail`, `country`, `accountType`, `createdDate`) remain supported for compatibility and team corrections.
+
+`consoleUrl` accepts a public Google Play developer or application page, or a developer-specific Google Play Console URL. A generic Google Play home or Console landing page does not identify a submission. `submissionScreenshot` uses `{ name, mime, dataBase64 }`: PNG, JPEG or WebP, up to 5 MiB. The screenshot should show the Console home page with all existing applications; an empty account can show its empty application list. Screenshots are stored as private console attachments, available only to the submitting client and the Aureon team. A screenshot and the console are saved together before a submission notification is created. Existing image attachments can support a corrected submission without requiring the client to upload them again.
+
+New consoles start in `account_review`. Team review accepts `status` (`account_review` / `account_approved` / `account_rejected`), `price`, `pricePeriod` (`once` / `weekly` / `monthly`) and `reviewNote`.
 
 Console identities are checked across submissions, including developer IDs embedded in console URLs. Duplicate errors do not disclose another client's information. Clients may correct pending or rejected submissions until applications or payment records exist. Resubmission clears the previous review decision and returns the account to review. Team members may correct other active submissions. Archived consoles remain available in the Archive filter and retain all records; restore before adding or changing publishing records. Existing payment records can still be reconciled.
 

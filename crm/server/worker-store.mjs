@@ -18,7 +18,7 @@ export function publicUser(row) {
 
 export function publicConsole(row) {
   return { id: row.id, clientId: row.client_id, name: row.name, googlePlayId: row.google_play_id,
-    consoleUrl: row.console_url, accountEmail: row.account_email, country: row.country, accountType: row.account_type,
+    consoleUrl: row.console_url, contactMethod: row.contact_method || '', contactValue: row.contact_value || '', accountEmail: row.account_email, country: row.country, accountType: row.account_type_provided === 0 ? null : row.account_type,
     createdDate: row.created_date, dealType: row.deal_type, status: row.status,
     price: row.price_cents === null ? null : row.price_cents / 100, pricePeriod: row.price_period,
     reviewNote: row.review_note, submittedAt: row.submitted_at, reviewedAt: row.reviewed_at, updatedAt: row.updated_at,

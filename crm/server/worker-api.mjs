@@ -2,6 +2,7 @@ import { transaction, activity, newId, nowIso, businessDate, publicUser, publicC
 import { ApiError, invalid, text, email, choice, date, money, safeUrl, tronAddress, hashPassword, verifyPassword, token, digest, equals, readJson, allowFields, attachmentData } from './worker-security.mjs';
 import { verifiedProxyIp } from './worker-proxy.mjs';
 import { telegramFailureCode } from './telegram-notifications.mjs';
+import { submissionUrl, submissionScreenshot, requireSubmissionEvidence, submissionContact, consoleIdentityKeys as identityKeys } from './submission-evidence.mjs';
 
 const accountStatuses = ['account_review', 'account_approved', 'account_rejected'];
 const appStatuses = ['app_preparing', 'app_moderation', 'app_live', 'app_rejected', 'app_banned'];
@@ -9,26 +10,10 @@ const paymentMethods = ['usdt_trc20', 'paypal'];
 const cookieName = 'aureon_crm_session';
 const has = (object, key) => Object.hasOwn(object, key);
 const notFound = () => { throw new ApiError(404, 'not_found', 'The requested record was not found.'); };
-const submissionFields = ['name', 'googlePlayId', 'consoleUrl', 'accountEmail', 'country', 'accountType', 'createdDate', 'dealType'];
+const submissionFields = ['name', 'googlePlayId', 'consoleUrl', 'accountEmail', 'country', 'accountType', 'createdDate', 'dealType', 'submissionScreenshot', 'contactMethod', 'contactValue'];
 const applicationFields = ['name', 'packageName', 'storeUrl', 'version', 'status', 'reviewDate', 'liveDate', 'updateDate', 'bannedDate', 'reviewNote', 'updatedAt'];
 const nextStamp = previous => { const stamp = nowIso(); return previous && stamp <= previous ? new Date(Date.parse(previous) + 1).toISOString() : stamp; };
 
-function identityKeys(id, address) {
-  const keys = new Set();
-  if (id?.trim()) keys.add(`id:${id.trim().toLowerCase()}`);
-  if (address) {
-    const url = new URL(address);
-    const path = url.pathname.replace(/\/u\/\d+(?=\/)/, '').replace(/\/+$/, '') || '/';
-    const developer = path.match(/\/developers\/([^/]+)/)?.[1];
-    if (developer) {
-      keys.add(`id:${decodeDeveloper(developer).toLowerCase()}`);
-      keys.add(`url:${url.hostname.toLowerCase()}/console/developers/${developer.toLowerCase()}`);
-    }
-    // The generic Console landing URL is shared by every Google account. Only
-    // a developer-specific URL can establish duplicate account ownership.
-  }
-  return keys;
-}
 function decodeDeveloper(value) { try { return decodeURIComponent(value); } catch { invalid('consoleUrl', 'Enter a valid console URL.'); } }
 
 export function createWorkerApi(options = {}) {
@@ -145,21 +130,19 @@ export function createWorkerApi(options = {}) {
     if (result && result > today()) invalid(field, 'This recorded event cannot be in the future.');
     return result;
   }
-  function submissionData(body, row = null) {
+  function submissionData(body, row = null, contactEmail = '') {
     const get = (key, dbKey = key) => has(body, key) ? body[key] : row?.[dbKey];
     const result = {
-      name: text(get('name'), 'name', 120, true), googlePlayId: text(get('googlePlayId', 'google_play_id'), 'googlePlayId', 100),
-      consoleUrl: safeUrl(get('consoleUrl', 'console_url'), 'consoleUrl', 'play.google.com', '/console'),
-      accountEmail: email(get('accountEmail', 'account_email'), 'accountEmail'), country: text(get('country'), 'country', 100, true),
+      ...submissionContact(body, row, contactEmail, { text, email, invalid }),
+      name: text(get('name'), 'name', 120) || `Google Play Console · ${newId().slice(0, 8)}`, googlePlayId: text(get('googlePlayId', 'google_play_id'), 'googlePlayId', 100),
+      consoleUrl: submissionUrl(get('consoleUrl', 'console_url'), get('googlePlayId', 'google_play_id'), { safeUrl, invalid }),
+      accountEmail: text(get('accountEmail', 'account_email'), 'accountEmail', 254) ? email(get('accountEmail', 'account_email'), 'accountEmail') : '', country: text(get('country'), 'country', 100),
       accountType: choice(get('accountType', 'account_type'), ['personal', 'organization'], 'accountType', 'personal'),
+      accountTypeProvided: has(body, 'accountType') ? 1 : row ? Number(row.account_type_provided !== 0) : 0,
       createdDate: actualDate(get('createdDate', 'created_date'), 'createdDate'),
       dealType: choice(get('dealType', 'deal_type'), ['rent', 'purchase'], 'dealType', 'rent')
     };
-    if (!result.googlePlayId && !result.consoleUrl) throw new ApiError(422, 'validation_error', 'Please check the form details.', {
-      googlePlayId: 'Enter a Google Play developer ID or console URL.', consoleUrl: 'Enter a Google Play developer ID or console URL.'
-    });
     const developer = result.consoleUrl ? new URL(result.consoleUrl).pathname.match(/\/developers\/([^/]+)/)?.[1] : null;
-    if (!result.googlePlayId && !developer) invalid('consoleUrl', 'Enter a Google Play developer ID or a console URL for a specific developer account.');
     if (developer && result.googlePlayId && decodeDeveloper(developer).toLowerCase() !== result.googlePlayId.toLowerCase()) invalid('consoleUrl', 'The console URL and developer ID must identify the same account.');
     return result;
   }
@@ -246,6 +229,20 @@ export function createWorkerApi(options = {}) {
       if (!freshUser || freshUser.is_demo || freshUser.role !== user.role) throw new ApiError(401, 'auth_required', 'Please sign in to continue.');
       return callback();
     });
+    async function withSubmissionScreenshot(body, callback) {
+      const screenshot = submissionScreenshot(body, { attachmentData, ApiError, invalid });
+      if (!screenshot) return callback(null);
+      await limit(`upload:${user.id}`, 60, 3600000);
+      if (!bucket) throw new ApiError(503, 'storage_unavailable', 'Attachment storage is temporarily unavailable.');
+      const id = newId();
+      const objectKey = `attachments/${id}`;
+      await sweepAttachments();
+      await db.prepare('INSERT INTO attachment_cleanup(object_key,created_at) VALUES(?,?)').run(objectKey, nowIso());
+      try {
+        await bucket.put(objectKey, screenshot.bytes, { httpMetadata: { contentType: screenshot.mime } });
+        return await callback({ ...screenshot, id, objectKey });
+      } catch (error) { await cleanObject(objectKey); throw error; }
+    }
     const telegramConnectionTest = method === 'POST' && pathname === '/api/admin/telegram/test';
     const telegramConnectionStatus = method === 'GET' && pathname === '/api/admin/telegram/status';
     if (telegramConnectionTest || telegramConnectionStatus) {
@@ -409,23 +406,34 @@ export function createWorkerApi(options = {}) {
       return json(200, { user: publicUser(await db.prepare('SELECT * FROM users WHERE id=?').get(updatedUser)) });
     }
     if (method === 'POST' && pathname === '/api/consoles') {
-      const body = await readJson(request);
+      const body = await readJson(request, 7 * 1024 * 1024);
       if (['password', 'googlePassword', 'accountPassword'].some(key => has(body, key))) invalid('accountEmail', 'Never submit your Google account password.');
       allowFields(body, [...submissionFields, 'clientId']);
       let clientId = user.id;
+      let clientEmail = user.email;
       if (user.role === 'team') {
         clientId = text(body.clientId, 'clientId', 100, true);
-        if (!(await db.prepare("SELECT id FROM users WHERE id=? AND role='client'").get(clientId))) invalid('clientId', 'Choose an existing client.');
+        const selectedClient = await db.prepare("SELECT id,email FROM users WHERE id=? AND role='client'").get(clientId);
+        if (!selectedClient) invalid('clientId', 'Choose an existing client.');
+        clientEmail = selectedClient.email;
       } else if (has(body, 'clientId') && body.clientId !== user.id) throw new ApiError(403, 'ownership_rejected', 'You can submit consoles for your account only.');
-      const data = submissionData(body);
-      const { name, googlePlayId, consoleUrl, accountEmail, country, accountType, createdDate, dealType } = data;
+      const data = submissionData(body, null, clientEmail);
+      const { name, googlePlayId, consoleUrl, accountEmail, country, accountType, accountTypeProvided, createdDate, dealType, contactMethod, contactValue } = data;
       const id = newId();
       const stamp = nowIso();
-      (await mutate(async () => {
+      await withSubmissionScreenshot(body, async screenshot => {
+      requireSubmissionEvidence(data, screenshot, false, { ApiError });
+      await mutate(async () => {
         (await uniqueConsole(data));
-        (await db.prepare('INSERT INTO consoles (id,client_id,name,google_play_id,console_url,account_email,country,account_type,created_date,deal_type,status,price_period,submitted_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, clientId, name, googlePlayId, consoleUrl, accountEmail, country, accountType, createdDate, dealType, 'account_review', dealType === 'rent' ? 'weekly' : 'once', stamp, stamp));
+        (await db.prepare('INSERT INTO consoles (id,client_id,name,google_play_id,console_url,account_email,country,account_type,account_type_provided,created_date,deal_type,status,price_period,submitted_at,updated_at,contact_method,contact_value) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, clientId, name, googlePlayId, consoleUrl, accountEmail, country, accountType, accountTypeProvided, createdDate, dealType, 'account_review', dealType === 'rent' ? 'weekly' : 'once', stamp, stamp, contactMethod, contactValue));
+        if (screenshot) {
+          await db.prepare('INSERT INTO attachments (id,console_id,author_id,name,mime,size,object_key,created_at) VALUES (?,?,?,?,?,?,?,?)').run(screenshot.id, id, user.id, screenshot.name, screenshot.mime, screenshot.bytes.length, screenshot.objectKey, stamp);
+          await activity(db, clientId, id, user.id, 'attachment_added', `${screenshot.name} attached to ${name}.`);
+          await db.prepare('DELETE FROM attachment_cleanup WHERE object_key=?').run(screenshot.objectKey);
+        }
         (await activity(db, clientId, id, user.id, 'console_created', `${name} submitted for account review.`));
-      }));
+      });
+      });
       return json(201, { console: publicConsole((await db.prepare('SELECT * FROM consoles WHERE id=?').get(id))) });
     }
     let match = pathname.match(/^\/api\/consoles\/([^/]+)$/);
@@ -459,8 +467,13 @@ export function createWorkerApi(options = {}) {
     }
     match = pathname.match(/^\/api\/consoles\/([^/]+)\/submission$/);
     if (match && method === 'PATCH') {
-      const body = allowFields(await readJson(request), [...submissionFields, 'updatedAt']);
-      const updatedConsole = (await mutate(async () => {
+      const body = allowFields(await readJson(request, 7 * 1024 * 1024), [...submissionFields, 'updatedAt']);
+      // Avoid writing storage for an inaccessible console, then recheck inside
+      // the mutation after asynchronous R2 work.
+      const initial = await ownedConsole(match[1], user);
+      activeConsole(initial);
+      checkVersion(body, initial);
+      const updatedConsole = await withSubmissionScreenshot(body, screenshot => mutate(async () => {
       const row = (await ownedConsole(match[1], user));
       activeConsole(row);
       checkVersion(body, row);
@@ -468,12 +481,20 @@ export function createWorkerApi(options = {}) {
         || (await db.prepare('SELECT id FROM applications WHERE console_id=? LIMIT 1').get(row.id))
         || (await db.prepare('SELECT id FROM payments WHERE console_id=? LIMIT 1').get(row.id)))) throw new ApiError(403, 'submission_locked', 'Ask the Aureon team to update this console submission.');
       const data = submissionData(body, row);
+      const existingImage = await db.prepare("SELECT id FROM attachments WHERE console_id=? AND mime IN ('image/png','image/jpeg','image/webp') LIMIT 1").get(row.id);
+      requireSubmissionEvidence(data, screenshot, existingImage, { ApiError });
+      if (screenshot && (await db.prepare('SELECT COUNT(*) AS count FROM attachments WHERE console_id=?').get(row.id)).count >= 20) throw new ApiError(409, 'attachment_limit', 'Each console can have up to 20 attachments.');
       const resubmitted = user.role !== 'team' && row.status === 'account_rejected';
       const stamp = nextStamp(row.updated_at);
       (await uniqueConsole(data, row.id));
-      await db.prepare('UPDATE consoles SET name=?,google_play_id=?,console_url=?,account_email=?,country=?,account_type=?,created_date=?,deal_type=?,status=?,review_note=?,reviewed_at=?,updated_at=? WHERE id=?')
-          .run(data.name, data.googlePlayId, data.consoleUrl, data.accountEmail, data.country, data.accountType, data.createdDate, data.dealType,
-            resubmitted ? 'account_review' : row.status, resubmitted ? '' : row.review_note, resubmitted ? null : row.reviewed_at, stamp, row.id);
+      await db.prepare('UPDATE consoles SET name=?,google_play_id=?,console_url=?,account_email=?,country=?,account_type=?,account_type_provided=?,created_date=?,deal_type=?,status=?,review_note=?,reviewed_at=?,updated_at=?,contact_method=?,contact_value=? WHERE id=?')
+          .run(data.name, data.googlePlayId, data.consoleUrl, data.accountEmail, data.country, data.accountType, data.accountTypeProvided, data.createdDate, data.dealType,
+            resubmitted ? 'account_review' : row.status, resubmitted ? '' : row.review_note, resubmitted ? null : row.reviewed_at, stamp, data.contactMethod, data.contactValue, row.id);
+      if (screenshot) {
+        await db.prepare('INSERT INTO attachments (id,console_id,author_id,name,mime,size,object_key,created_at) VALUES (?,?,?,?,?,?,?,?)').run(screenshot.id, row.id, user.id, screenshot.name, screenshot.mime, screenshot.bytes.length, screenshot.objectKey, stamp);
+        await activity(db, row.client_id, row.id, user.id, 'attachment_added', `${screenshot.name} attached to ${data.name}.`);
+        await db.prepare('DELETE FROM attachment_cleanup WHERE object_key=?').run(screenshot.objectKey);
+      }
       (await activity(db, row.client_id, row.id, user.id, resubmitted ? 'console_resubmitted' : 'console_updated', `${row.name} submission ${resubmitted ? 'resubmitted for review' : 'updated'}.`));
       return row.id;
       }));
