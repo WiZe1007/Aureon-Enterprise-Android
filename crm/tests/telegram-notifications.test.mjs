@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { createHmac } from 'node:crypto';
-import { createTelegramNotificationDrain, createTelegramConnectionTest, telegramNotificationConfig, telegramReviewMessage } from '../server/telegram-notifications.mjs';
+import { createTelegramNotificationDrain, createTelegramConnectionTest, telegramFailureCode, telegramNotificationConfig, telegramReviewMessage } from '../server/telegram-notifications.mjs';
 import { createCloudflareApiWorker } from '../../cloudflare/api-worker.mjs';
+import { createWorkerApi } from '../server/worker-api.mjs';
+import { D1StoreAdapter } from '../server/worker-db.mjs';
 import { digest } from '../server/worker-security.mjs';
 
 const schema = await readFile(new URL('../../drizzle/0000_aureon.sql', import.meta.url), 'utf8');
@@ -181,6 +183,7 @@ test('missing notification schema and a timed out Telegram call cannot alter con
       signal.addEventListener('abort', () => reject(new Error('private-token-bearing-network-error')), { once: true });
     }) });
   assert.equal((await drain({ ...settings, DB })).deferred, 1);
+  assert.equal(DB.sqlite.prepare('SELECT last_error_code FROM telegram_notification_deliveries').get().last_error_code, 'telegram_timeout');
   assert.deepEqual(DB.sqlite.prepare('SELECT * FROM consoles').all(), before);
   DB.sqlite.exec('DROP TABLE telegram_notification_deliveries');
   const unavailable = await drain({ ...settings, DB });
@@ -201,8 +204,56 @@ test('connection checks send only a static message and sanitize Telegram failure
   } });
   assert.deepEqual(await connectionTest({}), { status: 'notconfigured' });
   assert.deepEqual(await connectionTest(settings), { status: 'sent' });
-  assert.deepEqual(await connectionTest(settings), { status: 'failed' });
+  assert.deepEqual(await connectionTest(settings), { status: 'failed', errorCode: 'telegram_network_failure' });
   assert.equal(calls, 2);
+});
+
+test('connection diagnostics use a fixed vocabulary for provider errors, malformed results and deadlines', async () => {
+  const cases = [
+    [400, 'Bad Request: chat not found', 'telegram_chat_not_found'],
+    [403, 'Forbidden: bot is not a member of the channel chat', 'telegram_bot_not_member'],
+    [400, 'Bad Request: not enough rights to send text messages to the chat', 'telegram_send_forbidden'],
+    [401, 'Never return the token or any response description', 'telegram_unauthorized'],
+    [403, 'Private channel membership details', 'telegram_forbidden'],
+    [429, 'An opaque private response', 'telegram_rate_limited'],
+    [400, `A response containing ${token}`, 'telegram_bad_request'],
+    [503, 'Proxy details must remain private', 'telegram_unavailable']
+  ];
+  for (const [status, description, expected] of cases) {
+    const testConnection = createTelegramConnectionTest({ fetchImpl: async () => Response.json({
+      ok: false, error_code: status, description
+    }, { status }) });
+    assert.deepEqual(await testConnection(settings), { status: 'failed', errorCode: expected });
+  }
+  for (const response of [() => new Response('private invalid response'), () => Response.json({ ok: true, result: { message_id: 'private-invalid-id' } })]) {
+    assert.deepEqual(await createTelegramConnectionTest({ fetchImpl: async () => response() })(settings),
+      { status: 'failed', errorCode: 'telegram_response_invalid' });
+  }
+  const timeout = createTelegramConnectionTest({ timeoutMilliseconds: 5, fetchImpl: async (_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error(`Never return ${token}`)), { once: true });
+  }) });
+  assert.deepEqual(await timeout(settings), { status: 'failed', errorCode: 'telegram_timeout' });
+  assert.equal(telegramFailureCode(`Never expose ${token}`), 'telegram_response_invalid');
+  assert.equal(telegramFailureCode({ toString() { throw new Error('Do not inspect arbitrary values'); } }), 'telegram_response_invalid');
+});
+
+test('authenticated diagnostic API strips unexpected callback properties and arbitrary error codes', async t => {
+  for (const [name, callback, expected] of [
+    ['unknown code', async () => ({ status: 'failed', errorCode: `Private ${token}`, token, chatId: settings.AUREON_TELEGRAM_CHAT_ID }), { status: 'failed', errorCode: 'telegram_response_invalid' }],
+    ['known code', async () => ({ status: 'failed', errorCode: 'telegram_chat_not_found', raw: token }), { status: 'failed', errorCode: 'telegram_chat_not_found' }],
+    ['success', async () => ({ status: 'sent', errorCode: token, raw: token }), { status: 'sent' }],
+    ['throw', async () => { throw new Error(`Private ${token}`); }, { status: 'failed', errorCode: 'telegram_unavailable' }]
+  ]) await t.test(name, async t => {
+    const DB = database(t), raw = 's'.repeat(43), csrf = 'c'.repeat(43);
+    DB.sqlite.prepare('INSERT INTO sessions(cookie_hash,csrf_token,user_id,expires_at,created_at) VALUES(?,?,?,?,?)')
+      .run(digest(raw), csrf, 'admin', Date.now() + 3600000, Date.now());
+    const handle = createWorkerApi({ createDb: () => new D1StoreAdapter(DB), publicOrigin: origin,
+      telegramTestAdminEmails: 'admin@example.test', telegramConnectionTest: callback });
+    const response = await handle(new Request(`${origin}/api/admin/telegram/test`, { method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json', Cookie: `aureon_crm_session=${raw}`, 'X-CSRF-Token': csrf }, body: '{}' }));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), expected);
+  });
 });
 
 test('connection test endpoint requires an allowlisted non-demo team account, CSRF, and durable cooldown', async t => {
@@ -283,7 +334,7 @@ test('connection endpoint reports failed or notconfigured without leaking creden
       body: '{}' }), env);
     assert.equal(response.status, 200);
     const result = await response.json();
-    assert.deepEqual(result, { status: configured ? 'failed' : 'notconfigured' });
+    assert.deepEqual(result, configured ? { status: 'failed', errorCode: 'telegram_network_failure' } : { status: 'notconfigured' });
     assert.doesNotMatch(JSON.stringify(result), /Never expose|local_test_token/);
   });
 });

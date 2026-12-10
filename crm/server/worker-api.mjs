@@ -1,6 +1,7 @@
 import { transaction, activity, newId, nowIso, businessDate, publicUser, publicConsole, publicApplication, publicPayment, listActivity, listNotes, listAttachments, notifications, notificationScope } from './worker-store.mjs';
 import { ApiError, invalid, text, email, choice, date, money, safeUrl, tronAddress, hashPassword, verifyPassword, token, digest, equals, readJson, allowFields, attachmentData } from './worker-security.mjs';
 import { verifiedProxyIp } from './worker-proxy.mjs';
+import { telegramFailureCode } from './telegram-notifications.mjs';
 
 const accountStatuses = ['account_review', 'account_approved', 'account_rejected'];
 const appStatuses = ['app_preparing', 'app_moderation', 'app_live', 'app_rejected', 'app_banned'];
@@ -267,14 +268,15 @@ export function createWorkerApi(options = {}) {
         return json(200, { enabled });
       }
       await limit(`telegram-test:${freshUser.id}`, 1, 60000);
-      let status = 'notconfigured';
+      let result = { status: 'notconfigured' };
       try {
         if (typeof options.telegramConnectionTest === 'function') {
-          const result = await options.telegramConnectionTest();
-          status = ['sent', 'failed', 'notconfigured'].includes(result?.status) ? result.status : 'failed';
+          const sent = await options.telegramConnectionTest();
+          result = ['sent', 'notconfigured'].includes(sent?.status) ? { status: sent.status }
+            : { status: 'failed', errorCode: telegramFailureCode(sent?.errorCode) };
         }
-      } catch { status = 'failed'; }
-      return json(200, { status });
+      } catch { result = { status: 'failed', errorCode: 'telegram_unavailable' }; }
+      return json(200, result);
     }
     if (method === 'GET' && pathname === '/api/auth/sessions') {
       const rows = (await db.prepare('SELECT * FROM sessions WHERE user_id=? AND expires_at>? ORDER BY created_at DESC').all(user.id, Date.now()));

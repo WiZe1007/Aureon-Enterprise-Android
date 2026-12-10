@@ -4,6 +4,17 @@ const reviewKinds = ['console_created', 'console_resubmitted'];
 const leaseMilliseconds = 30_000;
 const bodyPath = '/crm/';
 const revisionSql = 'INSERT INTO crm_revision(id,version) VALUES(1,1) ON CONFLICT(id) DO UPDATE SET version=version+1';
+const failureCodes = new Set([
+  'telegram_bad_request', 'telegram_unauthorized', 'telegram_forbidden', 'telegram_rate_limited',
+  'telegram_unavailable', 'telegram_response_invalid', 'telegram_network_failure', 'telegram_timeout',
+  'telegram_chat_not_found', 'telegram_bot_not_member', 'telegram_send_forbidden'
+]);
+
+// Only this fixed vocabulary can cross the API boundary. Raw Telegram errors
+// can contain identifiers or token-bearing URLs and must never be returned.
+export function telegramFailureCode(value) {
+  return failureCodes.has(value) ? value : 'telegram_response_invalid';
+}
 
 export function telegramNotificationConfig(env = {}) {
   if (env.AUREON_MAINTENANCE === '1' || env.AUREON_MIGRATION_FREEZE === '1') return null;
@@ -53,7 +64,8 @@ export function telegramReviewMessage(row, config) {
 }
 
 function retryDelay(attempt, result) {
-  const base = result.code === 'telegram_unauthorized' || result.code === 'telegram_forbidden' || result.code === 'telegram_bad_request'
+  const base = ['telegram_unauthorized', 'telegram_forbidden', 'telegram_bad_request', 'telegram_chat_not_found',
+    'telegram_bot_not_member', 'telegram_send_forbidden'].includes(result.code)
     ? 30 * 60_000 : Math.min(60 * 60_000, 30_000 * 2 ** Math.min(7, Math.max(0, attempt - 1)));
   return Math.max(base, result.retryAfterMilliseconds || 0);
 }
@@ -73,14 +85,23 @@ async function send(config, message, fetchImpl, timeoutMilliseconds) {
     }
     const status = Number.isInteger(payload?.error_code) ? payload.error_code : response.status;
     const codes = { 400: 'telegram_bad_request', 401: 'telegram_unauthorized', 403: 'telegram_forbidden', 429: 'telegram_rate_limited' };
+    let code = codes[status] || (status >= 500 ? 'telegram_unavailable' : 'telegram_response_invalid');
+    const description = typeof payload?.description === 'string' ? payload.description.toLowerCase() : '';
+    if (status === 400 && description === 'bad request: chat not found') code = 'telegram_chat_not_found';
+    if (status === 403 && ['forbidden: bot is not a member of the channel chat',
+      'forbidden: bot was kicked from the channel chat', 'forbidden: bot was kicked from the supergroup chat',
+      'forbidden: bot is not a member of the supergroup chat'].includes(description)) code = 'telegram_bot_not_member';
+    if ([400, 403].includes(status) && ['bad request: not enough rights to send text messages to the chat',
+      'forbidden: bot cannot send messages to the chat', 'forbidden: bot is not an administrator in the channel chat',
+      'bad request: chat_write_forbidden'].includes(description)) code = 'telegram_send_forbidden';
     const seconds = payload?.parameters?.retry_after;
     const retryAfterMilliseconds = status === 429 && Number.isSafeInteger(seconds) && seconds > 0
       && Number.isSafeInteger(seconds * 1000) ? seconds * 1000 : 0;
-    return { ok: false, code: codes[status] || (status >= 500 ? 'telegram_unavailable' : 'telegram_response_invalid'), retryAfterMilliseconds };
+    return { ok: false, code, retryAfterMilliseconds };
   } catch {
     // Fetch errors can contain the token-bearing URL. Never propagate or log
     // the original exception, response payload, message or request URL.
-    return { ok: false, code: 'telegram_network_failure' };
+    return { ok: false, code: controller.signal.aborted ? 'telegram_timeout' : 'telegram_network_failure' };
   } finally { clearTimeout(timer); }
 }
 
@@ -155,6 +176,6 @@ export function createTelegramConnectionTest({ fetchImpl = globalThis.fetch, tim
       link_preview_options: { is_disabled: true },
       reply_markup: { inline_keyboard: [[{ text: 'Відкрити Aureon Platform', url: `${config.origin}${bodyPath}` }]] }
     }, fetchImpl, timeoutMilliseconds);
-    return { status: result.ok ? 'sent' : 'failed' };
+    return result.ok ? { status: 'sent' } : { status: 'failed', errorCode: telegramFailureCode(result.code) };
   };
 }

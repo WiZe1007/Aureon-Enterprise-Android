@@ -91,7 +91,18 @@ function TelegramConnection() {
       const data = await api('/admin/telegram/test', {method: 'POST', body: {}, signal: request.signal});
       if (!request.signal.aborted) {
         const sent = data.status === 'sent';
-        setResult({sent, message: sent ? 'Test notification sent. Check your Telegram channel.' : 'The test could not be delivered. Check the bot and channel configuration.'});
+        const failures = {
+          telegram_chat_not_found: 'Telegram could not find the channel. Check its configuration.',
+          telegram_unauthorized: 'Telegram rejected the bot token. Update the bot configuration.',
+          telegram_bot_not_member: 'Add the bot to your Telegram channel as an administrator.',
+          telegram_send_forbidden: 'Allow the bot to post messages in your Telegram channel.',
+          telegram_forbidden: 'Allow the bot to post messages in your Telegram channel.',
+          telegram_rate_limited: 'Telegram is limiting messages. Try again in a few minutes.',
+          telegram_network_failure: 'Telegram could not be reached. Try again shortly.',
+          telegram_timeout: 'Telegram could not be reached. Try again shortly.',
+          telegram_unavailable: 'Telegram could not be reached. Try again shortly.'
+        };
+        setResult({sent, message: sent ? 'Test notification sent. Check your Telegram channel.' : failures[data.errorCode] || 'The test could not be delivered. Check the bot and channel configuration.'});
       }
     } catch (error) {
       if (!request.signal.aborted) setResult({sent: false, message: error.message});
