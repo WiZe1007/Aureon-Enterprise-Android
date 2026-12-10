@@ -8,7 +8,7 @@
     language: ['Change language', 'Змінити мову', 'Изменить язык', 'Alterar idioma', 'Cambiar idioma'],
     menuOpen: ['Open menu', 'Відкрити меню', 'Открыть меню', 'Abrir menu', 'Abrir menú'],
     menuClose: ['Close menu', 'Закрити меню', 'Закрыть меню', 'Fechar menu', 'Cerrar menú'],
-    navExperience: ['The platform', 'Про платформу', 'О платформе', 'A plataforma', 'La plataforma'],
+    backWebsite: ['Back to website', 'На головний сайт', 'На основной сайт', 'Voltar ao site', 'Volver al sitio'],
     navWorkflow: ['How it works', 'Як це працює', 'Как это работает', 'Como funciona', 'Cómo funciona'],
     navInside: ['Features', 'Можливості', 'Возможности', 'Funcionalidades', 'Funciones'],
     contact: ['Contact us', 'Зв’язатися', 'Связаться', 'Contacte-nos', 'Contáctanos'],
