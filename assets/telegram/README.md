@@ -36,9 +36,12 @@ Do not change all of the owner's chat backgrounds as a substitute. Check the cha
 Appearance screen before applying, and do not purchase boosts or subscriptions
 without the owner's authorization.
 
-The channel was Level 0 at verification; its shared wallpaper remains unset. The
-current documented minimum for a custom channel wallpaper is Level 10. The generated
-PNG files are ready for application once the required channel level is available.
+On 10 December 2026 the channel reached Level 12. The portrait artwork
+`aureon-chat-wallpaper-mobile-v1.png` was applied through the channel's Appearance →
+Channel Wallpaper settings, with blur off. Telegram confirmed "Вы установили новые
+обои в этом чате" after the final Appearance save. The channel profile color was
+also saved as green to coordinate with the original logo and lime wallpaper details.
+The landscape original remains available for desktop use.
 
 Official documentation: https://core.telegram.org/api/wallpapers and
 https://telegram.org/blog/posts-in-stories-and-more.
