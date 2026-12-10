@@ -8,6 +8,7 @@ const minimumInteger = -(1n << 63n);
 const maximumInteger = (1n << 63n) - 1n;
 const identifier = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 const defaultSchema = new URL('../drizzle/0000_aureon.sql', import.meta.url);
+const telegramSchema = new URL('../cloudflare/migrations/telegram-notifications.sql', import.meta.url);
 const maximumD1StatementBytes = 100000;
 const fail = message => { throw new Error(`Migration backup validation failed: ${message}`); };
 
@@ -144,6 +145,16 @@ async function absent(pathname) {
   fail('output directory already exists');
 }
 
+async function repositorySchema(manifest) {
+  const schema = await readFile(defaultSchema, 'utf8');
+  // Keep pre-Telegram backups restorable. A source table name can select only
+  // this fixed, trusted local migration; remote SQL is never used. The exact
+  // table and column checks below still reject any unrecognized schema.
+  const hasTelegramJournal = Array.isArray(manifest?.tables)
+    && manifest.tables.some(table => table?.name === 'telegram_notification_deliveries');
+  return hasTelegramJournal ? `${schema}\n${await readFile(telegramSchema, 'utf8')}` : schema;
+}
+
 /**
  * Build a private, complete LOCAL backup from the export bridge's version-1
  * manifest and table pages. No network requests or Cloudflare writes occur.
@@ -168,7 +179,7 @@ export async function createCloudflareMigrationBackup({ manifest, foreignKeyChec
   catch { fail('manifest must be structured data'); }
   const target = resolve(outputDirectory);
   await absent(target);
-  const trustedSchema = schemaSql === undefined ? await readFile(defaultSchema, 'utf8') : schemaSql;
+  const trustedSchema = schemaSql === undefined ? await repositorySchema(manifest) : schemaSql;
   if (typeof trustedSchema !== 'string' || !trustedSchema.trim()) fail('trusted repository schema is required');
   await mkdir(dirname(target), { recursive: true, mode: 0o700 });
   const staging = await mkdtemp(join(dirname(target), '.aureon-migration-'));

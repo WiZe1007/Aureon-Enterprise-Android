@@ -1,6 +1,7 @@
 import { createWorkerApi } from '../crm/server/worker-api.mjs';
 import { D1StoreAdapter } from '../crm/server/worker-db.mjs';
 import { verifiedProxyIp } from '../crm/server/worker-proxy.mjs';
+import { createTelegramNotificationDrain, createTelegramConnectionTest, telegramNotificationConfig } from '../crm/server/telegram-notifications.mjs';
 
 // This is an API-only origin. Browser requests reach it through the trusted
 // Pages proxy; the proxy signature supplements the existing session, Origin and
@@ -35,10 +36,12 @@ function failure(status, code, message, additionalHeaders) {
   return reply(status, { error: { code, message } }, additionalHeaders);
 }
 
-export function createCloudflareApiWorker({ now = Date.now } = {}) {
+export function createCloudflareApiWorker({ now = Date.now, fetchImpl = globalThis.fetch } = {}) {
   const handlers = new WeakMap();
+  const drainTelegram = createTelegramNotificationDrain({ now, fetchImpl });
+  const testTelegram = createTelegramConnectionTest({ fetchImpl });
   return {
-    async fetch(request, env = {}) {
+    async fetch(request, env = {}, ctx) {
       const url = new URL(request.url);
       if (!url.pathname.startsWith('/api/') || url.pathname === '/api/auth/setup-team') {
         return failure(404, 'not_found', 'The requested record was not found.');
@@ -76,13 +79,32 @@ export function createCloudflareApiWorker({ now = Date.now } = {}) {
         }
       }
       let record = handlers.get(env.DB);
-      if (!record || record.bucket !== env.BUCKET || record.secret !== secret || record.origin !== origins.join(',')) {
-        record = { bucket: env.BUCKET, secret, origin: origins.join(','),
+      if (!record || record.bucket !== env.BUCKET || record.secret !== secret || record.origin !== origins.join(',') || record.env !== env) {
+        record = { bucket: env.BUCKET, secret, origin: origins.join(','), env,
           handle: createWorkerApi({ createDb: () => new D1StoreAdapter(env.DB), bucket: env.BUCKET,
-            publicOrigin: origins.join(','), timeZone: 'Europe/Kyiv', proxySecret: secret }) };
+            publicOrigin: origins.join(','), timeZone: 'Europe/Kyiv', proxySecret: secret,
+            telegramTestAdminEmails: env.AUREON_TELEGRAM_ADMIN_EMAILS,
+            telegramConnectionStatus: () => ({ enabled: Boolean(telegramNotificationConfig(env)) }),
+            telegramConnectionTest: () => testTelegram(env) }) };
         handlers.set(env.DB, record);
       }
-      return record.handle(request);
+      const response = await record.handle(request);
+      const submitted = request.method === 'POST' && url.pathname === '/api/consoles' && response.status === 201;
+      const resubmitted = request.method === 'PATCH' && /^\/api\/consoles\/[^/]+\/submission$/.test(url.pathname) && response.status === 200;
+      if ((submitted || resubmitted) && typeof ctx?.waitUntil === 'function') {
+        // The activity event is already committed. Network delivery never
+        // delays or changes a successful console submission response.
+        try { ctx.waitUntil(drainTelegram(env, { limit: 1 })); } catch {
+          // If the request lifetime is already closed, cron still owns the
+          // committed activity and will pick it up independently.
+        }
+      }
+      return response;
+    },
+    async scheduled(_controller, env = {}) {
+      const result = await drainTelegram(env, { limit: 3 });
+      if (result.error) console.warn('Aureon Telegram queue unavailable.');
+      return result;
     }
   };
 }

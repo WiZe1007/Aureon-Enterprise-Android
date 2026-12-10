@@ -65,7 +65,48 @@ export default function WorkspaceSettings({user, onEditProfile, notify}) {
         <button className="btn btn-secondary" disabled={revoking || !sessions.some(session => !session.current)} onClick={() => revoke()}>{t(revoking ? 'Saving…' : 'Sign out other sessions')}</button>
       </div>
     </section>
+    {user.role === 'team' && !user.isDemo && <TelegramConnection/>}
   </div>;
+}
+
+function TelegramConnection() {
+  const {t} = useI18n();
+  const [connection, setConnection] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const controller = useRef(null);
+  useEffect(() => {
+    const request = new AbortController();
+    api('/admin/telegram/status', {signal: request.signal})
+      .then(data => { if (!request.signal.aborted) setConnection(data); })
+      .catch(() => {}); // This section is available only to configured administrators.
+    return () => { request.abort(); controller.current?.abort(); };
+  }, []);
+  async function sendTest() {
+    if (busy || !connection?.enabled) return;
+    const request = new AbortController();
+    controller.current = request;
+    setBusy(true); setResult(null);
+    try {
+      const data = await api('/admin/telegram/test', {method: 'POST', body: {}, signal: request.signal});
+      if (!request.signal.aborted) {
+        const sent = data.status === 'sent';
+        setResult({sent, message: sent ? 'Test notification sent. Check your Telegram channel.' : 'The test could not be delivered. Check the bot and channel configuration.'});
+      }
+    } catch (error) {
+      if (!request.signal.aborted) setResult({sent: false, message: error.message});
+    } finally { if (!request.signal.aborted) setBusy(false); }
+  }
+  if (!connection) return null;
+  return <section className="panel telegram-panel">
+    <div className="section-toolbar"><h2>{t('Telegram notifications')}</h2><Icon name="bell" size={21}/></div>
+    <div className="security-content">
+      <p>{t('New and resubmitted consoles are sent to your private team channel.')}</p>
+      {!connection.enabled && <p className="form-error" role="status">{t('Telegram notifications are not configured.')}</p>}
+      <button className="btn btn-secondary" disabled={busy || !connection.enabled} onClick={sendTest} aria-busy={busy}>{t(busy ? 'Sending…' : 'Send test notification')}</button>
+      {result && <p className={result.sent ? 'telegram-test-success' : 'form-error'} role={result.sent ? 'status' : 'alert'}>{t(result.message)}</p>}
+    </div>
+  </section>;
 }
 
 function ChangePassword({onCancel, onSaved}) {

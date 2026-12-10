@@ -8,6 +8,9 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = false
 
+[triggers]
+crons = ["* * * * *"]
+
 [limits]
 # Paid Workers is required. Bound a single request's CPU while allowing scrypt
 # sign-in and registration headroom; this is not an account-wide spending cap.
@@ -17,8 +20,14 @@ cpu_ms = 1000
 # Keep the original Pages hostname available while the custom domain propagates.
 AUREON_PUBLIC_ORIGIN = "https://aureonenterprise-global.com,https://www.aureonenterprise-global.com,https://aureon-enterprise-wize1007.pages.dev"
 AUREON_MAINTENANCE = "0"
+AUREON_TELEGRAM_PLATFORM_ORIGIN = "https://aureonenterprise-global.com"
 # AUREON_PROXY_SECRET is a runtime secret. Set it with Wrangler secret put;
 # never place its value in this file or browser-facing VITE_ variables.
+# Telegram remains inactive until AUREON_TELEGRAM_BOT_TOKEN,
+# AUREON_TELEGRAM_CHAT_ID and the once-set AUREON_TELEGRAM_STARTED_AT are stored
+# as runtime secrets. Apply migrations/telegram-notifications.sql first.
+# Optional AUREON_TELEGRAM_ADMIN_EMAILS secret allows only listed team accounts
+# to send a static connection test; it grants no new business permissions.
 
 [[d1_databases]]
 binding = "DB"

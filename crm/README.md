@@ -62,6 +62,7 @@ copy local sample accounts into production.
 - Shared notes and private review attachments: PDF, PNG, JPEG or WebP; up to 5 MiB each and 20 per console.
 - Payment agreements and ledger entries in USDT TRC20 or USD through PayPal, recipient snapshots, due dates, references and recorded paid dates.
 - Persistent personal notifications and read state, activity history, automatic refresh and conflict detection when editing stale records.
+- Hosted Telegram alerts for new and resubmitted consoles, with durable retry delivery to a private team channel and an administrator connection test in Settings. See `CLOUDFLARE.md` for activation and secret configuration; this integration runs in the production Cloudflare Worker.
 - Sign-in changes synchronize across browser tabs: account changes clear cached drawers, editors and filters, refresh roles and CSRF, and ignore responses from the previous session.
 - Profile and payout preferences, password changes, active session management, operator account recovery and consistent database backups.
 

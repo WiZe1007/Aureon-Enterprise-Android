@@ -241,3 +241,37 @@ test('default repository schema retains imported CRM credentials, revision and s
     assert.equal(backup.summary.tables.length, data.manifest.tables.length);
   } finally { db.close(); }
 });
+
+test('default schema restores Telegram delivery receipts without replaying sent events and preserves foreign keys across D1 chunks', async t => {
+  const root = await setup(t);
+  const coreSchema = await readFile(new URL('../../drizzle/0000_aureon.sql', import.meta.url), 'utf8');
+  const telegramSchema = await readFile(new URL('../../cloudflare/migrations/telegram-notifications.sql', import.meta.url), 'utf8');
+  const stamp = '2026-12-10T10:00:00.000Z';
+  const data = fixture(db => {
+    db.prepare('INSERT INTO users(id,role,name,email,password_hash,created_at) VALUES(?,?,?,?,?,?)')
+      .run('client-retained', 'client', 'Partner', 'local-test@example.test', 'retained-test-hash', stamp);
+    db.prepare(`INSERT INTO consoles(id,client_id,name,account_email,country,account_type,deal_type,status,price_period,submitted_at,updated_at)
+      VALUES(?,?,?,?,?,'organization','rent','account_review','weekly',?,?)`)
+      .run('console-retained', 'client-retained', 'Studio', 'console@example.test', 'Ukraine', stamp, stamp);
+    db.prepare('INSERT INTO activity(id,client_id,console_id,actor_id,kind,message,created_at) VALUES(?,?,?,?,?,?,?)')
+      .run('event-retained', 'client-retained', 'console-retained', 'client-retained', 'console_created', 'Submitted for review.', stamp);
+    db.prepare(`INSERT INTO telegram_notification_deliveries(activity_id,state,attempt_count,sent_at,telegram_message_id,created_at,updated_at)
+      VALUES(?,'sent',1,?,?,?,?)`).run('event-retained', stamp, 31, stamp, stamp);
+  }, `${coreSchema}\n${telegramSchema}`);
+  const configuration = options(root, data); delete configuration.schemaSql;
+  const backup = await createCloudflareMigrationBackup(configuration);
+  const savedSchema = await readFile(backup.schemaPath, 'utf8');
+  assert.match(savedSchema, /CREATE TABLE IF NOT EXISTS telegram_notification_deliveries/);
+  const restored = new DatabaseSync(':memory:');
+  try {
+    restored.exec(`PRAGMA foreign_keys=ON; ${savedSchema}`);
+    const statements = (await readFile(backup.dataPath, 'utf8')).replace(/^--.*$/gm, '').split(';').map(sql => sql.trim()).filter(Boolean);
+    for (const statement of statements) {
+      restored.exec('BEGIN IMMEDIATE;'); restored.exec(statement); restored.exec('COMMIT;');
+    }
+    assert.deepEqual({ ...restored.prepare('SELECT activity_id,state,attempt_count,telegram_message_id FROM telegram_notification_deliveries').get() },
+      { activity_id: 'event-retained', state: 'sent', attempt_count: 1, telegram_message_id: 31 });
+    assert.deepEqual(restored.prepare('PRAGMA foreign_key_check').all(), []);
+    assert.ok(restored.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='activity_telegram_review_events'").get());
+  } finally { restored.close(); }
+});

@@ -1,12 +1,14 @@
 .settings-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .settings-layout .settings-panel { max-width: none; }
-.security-panel .section-toolbar, .sessions-panel .section-toolbar { padding: 18px 23px; }
+.security-panel .section-toolbar, .sessions-panel .section-toolbar, .telegram-panel .section-toolbar { padding: 18px 23px; }
 .security-content { padding: 23px; display: flex; flex-direction: column; gap: 18px; }
 .security-content h3 { font-size: 24px; }
 .security-content > p { color: var(--muted); font-size: 12px; line-height: 1.75; max-width: 600px; }
 .security-content > .btn { align-self: flex-start; }
 .security-content .settings-callout { padding: 12px; border-left: 2px solid #a6be7470; background: #bdd69408; color: #becba9; }
 .sessions-panel { grid-column: 1 / -1; }
+.telegram-panel { grid-column: 1 / -1; }
+.security-content > .telegram-test-success { color: var(--text); }
 .password-change-form { display: grid; gap: 18px; }
 .session-list { padding: 0; margin: 0; list-style: none; }
 .session-list li { display: flex; align-items: center; gap: 15px; padding: 18px 0; border-top: 1px solid var(--line); }

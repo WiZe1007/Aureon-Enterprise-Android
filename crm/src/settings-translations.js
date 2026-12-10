@@ -1,4 +1,11 @@
 const entries = [
+  ['Telegram notifications', 'Сповіщення Telegram', 'Уведомления Telegram', 'Notificaciones de Telegram'],
+  ['New and resubmitted consoles are sent to your private team channel.', 'Нові та повторні заявки консолей надходять у приватний канал команди.', 'Новые и повторные заявки консолей поступают в приватный канал команды.', 'Las consolas nuevas y reenviadas se notifican en el canal privado del equipo.'],
+  ['Telegram notifications are not configured.', 'Сповіщення Telegram не налаштовано.', 'Уведомления Telegram не настроены.', 'Las notificaciones de Telegram no están configuradas.'],
+  ['Send test notification', 'Надіслати тестове сповіщення', 'Отправить тестовое уведомление', 'Enviar notificación de prueba'],
+  ['Sending…', 'Надсилання…', 'Отправка…', 'Enviando…'],
+  ['Test notification sent. Check your Telegram channel.', 'Тестове сповіщення надіслано. Перевірте канал Telegram.', 'Тестовое уведомление отправлено. Проверьте канал Telegram.', 'Notificación de prueba enviada. Revisa tu canal de Telegram.'],
+  ['The test could not be delivered. Check the bot and channel configuration.', 'Не вдалося доставити тестове сповіщення. Перевірте налаштування бота й каналу.', 'Не удалось доставить тестовое уведомление. Проверьте настройки бота и канала.', 'No se pudo entregar la prueba. Revisa la configuración del bot y del canal.'],
   ['Security', 'Безпека', 'Безопасность', 'Seguridad'],
   ['Use a unique password to keep your workspace private.', 'Використовуйте унікальний пароль для захисту робочого простору.', 'Используйте уникальный пароль для защиты рабочего пространства.', 'Usa una contraseña única para proteger tu espacio de trabajo.'],
   ['Demo account passwords cannot be changed.', 'Паролі демонстраційних акаунтів не можна змінювати.', 'Пароли демонстрационных аккаунтов нельзя изменять.', 'No se pueden cambiar las contraseñas de las cuentas de demostración.'],

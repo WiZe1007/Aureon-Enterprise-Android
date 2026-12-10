@@ -7,6 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = false
 
+[triggers]
+crons = ["* * * * *"]
+
 [limits]
 # Paid Workers is required. Bound a single request's CPU while allowing scrypt
 # sign-in and registration headroom; this is not an account-wide spending cap.
@@ -15,8 +18,14 @@ cpu_ms = 1000
 [vars]
 AUREON_PUBLIC_ORIGIN = "https://REPLACE_WITH_OWNER_PAGES_PROJECT.pages.dev"
 AUREON_MAINTENANCE = "1"
+AUREON_TELEGRAM_PLATFORM_ORIGIN = "https://REPLACE_WITH_OWNER_PLATFORM_DOMAIN"
 # AUREON_PROXY_SECRET is a runtime secret. Set it with Wrangler secret put;
 # never place its value in this file or browser-facing VITE_ variables.
+# Apply migrations/telegram-notifications.sql, then set runtime secrets:
+# AUREON_TELEGRAM_BOT_TOKEN, AUREON_TELEGRAM_CHAT_ID and a once-set ISO UTC
+# AUREON_TELEGRAM_STARTED_AT. Without all settings the notifier does nothing.
+# Optional AUREON_TELEGRAM_ADMIN_EMAILS secret restricts the static connection
+# test to explicitly listed, authenticated team accounts.
 
 [[d1_databases]]
 binding = "DB"

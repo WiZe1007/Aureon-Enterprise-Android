@@ -164,3 +164,48 @@ owner's Mac, which must be awake and online. The local search-runner integration
 is not implemented in this CRM yet. Use an authenticated outbound job/result
 connection; never expose an unauthenticated local port or browser-side runner key.
 Concurrency, caching and deduplication remain subject to source limits.
+
+## Telegram console-review notifications
+
+The production API Worker sends a Ukrainian summary to a private Telegram channel
+when a real console is submitted or a rejected console is resubmitted. The message
+includes the console/client names, partnership and account type, country, submission
+time in Kyiv, and an authenticated console link. It excludes Google credentials,
+account email, payment details, attachments and notes. Demo events are excluded.
+
+Before first activation, apply the additive delivery-journal schema explicitly:
+
+```sh
+wrangler d1 execute aureon-platform --remote --config cloudflare/wrangler-api.toml --file cloudflare/migrations/telegram-notifications.sql
+```
+
+Keep these API Worker runtime secrets in Cloudflare, outside GitHub and browser
+bundles: `AUREON_TELEGRAM_BOT_TOKEN`, `AUREON_TELEGRAM_CHAT_ID`,
+`AUREON_TELEGRAM_STARTED_AT`, and optional `AUREON_TELEGRAM_ADMIN_EMAILS`.
+The activation cutoff must be a UTC ISO timestamp including milliseconds, set
+once. Redeployments must preserve it; moving it forward can skip pending events,
+and moving it backward can replay historical submissions. The canonical
+`AUREON_TELEGRAM_PLATFORM_ORIGIN` is tracked in Wrangler configuration. Missing or
+invalid settings disable delivery. Give the bot only the channel's Post Messages
+permission. Do not publish the private channel invite or bot token in this repo.
+
+The committed activity log is the durable event source. Successful submissions
+start a bounded background delivery, while an every-minute Cron Trigger recovers
+pending events and retries failures. Telegram latency or outages never roll back a
+submitted console. A lease, delivery receipt and retry timestamp prevent ordinary
+concurrent duplicate sends. As Telegram provides no sendMessage idempotency key,
+a timeout or crash after acceptance can occasionally cause a duplicate on retry.
+Maintenance and migration freeze pause notification processing too.
+
+Configured administrators can use Settings → Telegram notifications → Send test
+notification. Authorization requires a non-demo team account whose current email
+is in the server-only admin allowlist. The status endpoint returns only an enabled
+flag; the test endpoint requires Origin, session and CSRF checks, accepts no custom
+message or recipient, and limits tests to one per minute per account. A test posts
+only a fixed connection notice and creates no client or console. Other accounts
+do not see the settings card. Telegram output errors are sanitized before logging.
+
+The additive journal is included in subsequent typed backups. The restore importer
+recognizes its trusted local schema while continuing to support older backups.
+Do not delete delivery receipts during routine releases. Notification migrations
+and secrets are operator setup steps; GitHub Actions continues deploying code only.

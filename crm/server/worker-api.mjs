@@ -245,6 +245,37 @@ export function createWorkerApi(options = {}) {
       if (!freshUser || freshUser.is_demo || freshUser.role !== user.role) throw new ApiError(401, 'auth_required', 'Please sign in to continue.');
       return callback();
     });
+    const telegramConnectionTest = method === 'POST' && pathname === '/api/admin/telegram/test';
+    const telegramConnectionStatus = method === 'GET' && pathname === '/api/admin/telegram/status';
+    if (telegramConnectionTest || telegramConnectionStatus) {
+      const administrators = typeof options.telegramTestAdminEmails === 'string'
+        ? options.telegramTestAdminEmails.split(',').map(value => value.trim().toLowerCase()).filter(Boolean) : [];
+      const administrator = account => {
+        if (account.role !== 'team' || !administrators.includes(account.email.trim().toLowerCase())) {
+          throw new ApiError(403, 'admin_required', 'This action is available to an authorized administrator only.');
+        }
+      };
+      administrator(user);
+      if (telegramConnectionTest) allowFields(await readJson(request), []);
+      const freshSession = await getSession(request);
+      if (telegramConnectionTest) csrf(request, freshSession);
+      const freshUser = await auth(freshSession, request);
+      administrator(freshUser);
+      if (telegramConnectionStatus) {
+        let enabled = false;
+        try { enabled = (await options.telegramConnectionStatus?.())?.enabled === true; } catch {}
+        return json(200, { enabled });
+      }
+      await limit(`telegram-test:${freshUser.id}`, 1, 60000);
+      let status = 'notconfigured';
+      try {
+        if (typeof options.telegramConnectionTest === 'function') {
+          const result = await options.telegramConnectionTest();
+          status = ['sent', 'failed', 'notconfigured'].includes(result?.status) ? result.status : 'failed';
+        }
+      } catch { status = 'failed'; }
+      return json(200, { status });
+    }
     if (method === 'GET' && pathname === '/api/auth/sessions') {
       const rows = (await db.prepare('SELECT * FROM sessions WHERE user_id=? AND expires_at>? ORDER BY created_at DESC').all(user.id, Date.now()));
       return json(200, { sessions: rows.map(row => ({ id: digest(row.cookie_hash), current: row.cookie_hash === session.cookie_hash,
