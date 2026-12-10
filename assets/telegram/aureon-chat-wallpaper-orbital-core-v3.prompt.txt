@@ -1,0 +1,26 @@
+Generated with built-in image_gen, using inspected website assets as image references.
+Date: 10 December 2026
+Website: https://aureonenterprise-global.com/
+Reference 1: ../../hero-android-motion-poster.jpg
+Reference 2: ../../favicon-512x512.png
+
+Use case: compositing / style-transfer.
+Edit and recompose the supplied Aureon website assets into ONE finished, beautiful 4:5 portrait Telegram chat wallpaper. Deliver wallpaper artwork only, not a screenshot or mockup.
+
+INPUT ROLES:
+Image 1 (hero-android-motion-poster.jpg): source material and visual style reference. Recompose its smoked black optical glass, precise polished chrome, raised silver Android symbol, fine elliptical orbits and occasional blue/lime orbital nodes.
+Image 2 (favicon-512x512.png): exact Aureon brand mark to INSERT. Preserve its actual silhouette and internal cutouts: three-part triangular upward A/arrow, central black-outlined hexagonal crest, small A and horizontal dash inside. Do not redesign, reinterpret, simplify, duplicate or replace this emblem.
+
+ART DIRECTION — AUREON ORBITAL CORE:
+Build a considered, site-specific composition around an impressive optical-glass orbital core on the middle-right. Its center lies around 69% width and 43% height. A substantial smoked-black circular medallion with precisely machined chrome bevels carries the original acid-lime Aureon emblem as a clean, exact flat inlay. Several graceful thin elliptical orbit paths pass behind and in front at different inclinations, giving the same celestial-engineering impression as the website. A smaller silver Android badge in a rounded smoky glass tile sits lower-right around 70% width and 69% height, integrated with the same orbital structure. No extra icons. Keep both symbols refined and clearly recognizable, with no lettering. The logo is a brand asset, not a newly invented symbol.
+
+BACKGROUND AND CHAT USABILITY:
+Fill the frame with an intentionally designed, subtly visible graphite field, very fine large-scale etched orbital arcs and softly illuminated black-glass planes. Use near-black #050505, graphite #111714, true acid lime #c7ff00, silver edge highlights and only two or three small electric-blue #154cff nodes. Bring enough lime into the glass rims and orbital edges that the identity is obvious. The earlier wallpapers were rejected because they looked like empty black space with decoration in corners, or generic chrome ribbons: do not repeat either approach.
+The main core must be large enough to remain recognizable beside LEFT-ALIGNED white Telegram message bubbles that cover the left 60–65% of a desktop chat. Keep the left half lower contrast but still visibly designed with broad orbital paths and faint geometrical relief. All essential identity stays inside the central 70% width for a narrow mobile crop. The top and bottom 10% remain calmer for chat controls. This is a background, not an advertisement: no giant central headline or overpowering glare.
+
+RENDERING:
+Premium editorial 3D product photography, sophisticated macro materials, crisp glass refraction, controlled reflections, brushed silver, satin graphite, architectural precision, elegant negative space, layered depth. Rich but disciplined contrast, restrained localized lime illumination, no excessive bloom. The result should look like an exclusive wallpaper designed by the same studio that made the referenced website.
+
+STRICT AVOIDS:
+No text whatsoever, no company name, no status labels, no numbers, no website navigation, no buttons, no chat bubbles, no full smartphone UI, no border, no watermark. No liquid-metal ribbons, folded fabric, giant green waves, generic circuitry, honeycomb grid, city, galaxy nebula, particle storm, lens flare or purple gradients. Preserve the Aureon logo geometry; do not turn the A into a triangle or an unrelated monogram.
+
