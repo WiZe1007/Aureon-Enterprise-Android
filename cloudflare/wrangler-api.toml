@@ -4,7 +4,8 @@ name = "aureon-platform-api"
 account_id = "d9ec8eb70087476dbb8a966ac5c5d5b5"
 main = "./api-worker.mjs"
 compatibility_date = "2026-12-07"
-compatibility_flags = ["nodejs_compat"]
+# Telegram requests fail closed on redirects; older runtime dates need this opt-in.
+compatibility_flags = ["nodejs_compat", "fetch_redirect_error"]
 workers_dev = true
 preview_urls = false
 

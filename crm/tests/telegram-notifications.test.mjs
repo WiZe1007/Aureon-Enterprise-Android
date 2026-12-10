@@ -14,6 +14,13 @@ const migration = await readFile(new URL('../../cloudflare/migrations/telegram-n
 const origin = 'https://platform.aureon.example';
 const token = '123456789:local_test_token_not_a_real_secret_12345';
 const stamp = '2026-12-10T10:00:00.000Z';
+test('Cloudflare deployment opts into the redirect rejection mode required by Telegram delivery', async () => {
+  for (const file of ['../../cloudflare/wrangler-api.toml', '../../cloudflare/wrangler-api.toml.template']) {
+    const config = await readFile(new URL(file, import.meta.url), 'utf8');
+    const flags = config.match(/^compatibility_flags\s*=\s*\[([^\]]*)\]/m)?.[1];
+    assert.match(flags || '', /"fetch_redirect_error"/);
+  }
+});
 const settings = {
   AUREON_TELEGRAM_BOT_TOKEN: token, AUREON_TELEGRAM_CHAT_ID: '-1001234567890',
   AUREON_TELEGRAM_STARTED_AT: stamp, AUREON_TELEGRAM_PLATFORM_ORIGIN: origin

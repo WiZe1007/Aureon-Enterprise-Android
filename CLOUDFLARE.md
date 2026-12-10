@@ -196,6 +196,9 @@ submitted console. A lease, delivery receipt and retry timestamp prevent ordinar
 concurrent duplicate sends. As Telegram provides no sendMessage idempotency key,
 a timeout or crash after acceptance can occasionally cause a duplicate on retry.
 Maintenance and migration freeze pause notification processing too.
+The API configuration explicitly enables `fetch_redirect_error` for its pinned
+runtime date; without that flag, Workers rejects the sender's `redirect: "error"`
+before making a network request. Keep it in both production and template configs.
 
 Configured administrators can use Settings → Telegram notifications → Send test
 notification. Authorization requires a non-demo team account whose current email
