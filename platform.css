@@ -7,7 +7,10 @@
 .platform-page .px-reading-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 11000; background: var(--lime); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 .platform-page .px-header-inner { gap: 26px; }
 .platform-page .px-header-tools { gap: 10px; }
-.platform-page .px-nav { margin-inline: auto; gap: 28px; }
+.platform-page .px-nav { display: flex; margin-inline: auto; gap: 28px; }
+.platform-page .px-nav a { padding-block: 16px; font-size: 12px; }
+.platform-page .px-menu-toggle { display: none; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; background: transparent; border: 1px solid var(--line); border-radius: 6px; }
+.platform-page .px-menu-toggle svg { width: 20px; height: 20px; }
 .platform-page .px-language { position: relative; }
 .platform-page .px-language-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 64px; height: 44px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; font-weight: 600; transition: border-color .2s; }
 .platform-page .px-language-toggle:hover, .platform-page .px-language-toggle[aria-expanded='true'] { border-color: var(--lime); }
@@ -18,8 +21,8 @@
 .platform-page .px-language-list button span { color: var(--muted); font-size: 10px; }
 .platform-page .px-language-list button:hover { background: var(--surface-2); }
 .platform-page .px-language-list button[aria-pressed='true'] { color: var(--lime); background: color-mix(in srgb, var(--lime) 7%, transparent); }
-.platform-page .px-mobile-nav { margin-top: 8px; padding: 12px 20px; border: 1px solid var(--line); background: var(--bg); box-shadow: var(--px-shadow); }
-.platform-page .px-mobile-nav a { display: flex; align-items: center; min-height: 46px; padding: 10px 0; color: var(--muted); font-size: 14px; }
+.platform-page .px-mobile-nav { display: grid; margin-top: 0; padding: 12px 0 20px; border: 0; border-top: 1px solid var(--line-soft); background: var(--bg); box-shadow: none; max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+.platform-page .px-mobile-nav a { display: flex; align-items: center; min-height: 46px; padding: 13px 4px; color: var(--muted); font-size: 14px; }
 .platform-page .px-mobile-nav a:hover { color: var(--lime); }
 .platform-page .px-hero { position: relative; padding-block: 166px 86px; }
 .platform-page .px-hero-intro { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: end; gap: 72px; margin-bottom: 65px; }
@@ -159,7 +162,11 @@
 @media (hover: hover) and (pointer: fine) and (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   .platform-page .px-screenshot-frame:hover { transform: rotateX(.5deg) translateY(-3px); border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); }
 }
-@media (max-width: 1400px) { .platform-page .px-nav { display: none; } }
+@media (max-width: 880px) {
+  .platform-page .px-nav { display: none; }
+  .platform-page .px-header-tools { margin-left: auto; }
+  .platform-page .px-menu-toggle { display: grid; }
+}
 @media (max-width: 1000px) {
   .platform-page .px-hero-intro { gap: 40px; }
   .platform-page h1 { font-size: clamp(65px, 8.2vw, 90px); }
@@ -193,6 +200,7 @@
   .platform-page .px-header-inner { gap: 8px; }
   .platform-page .px-header-tools { gap: 6px; }
   .platform-page .px-language-toggle { min-width: 54px; padding-inline: 7px; }
+  .platform-page .px-menu-toggle { border-color: transparent; }
   .platform-page .px-contact { display: none; }
   .platform-page .px-hero { padding-top: 128px; padding-bottom: 49px; }
   .platform-page .px-eyebrow { font-size: 10px; margin-bottom: 18px; letter-spacing: .1em; }

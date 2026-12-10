@@ -154,7 +154,7 @@
     if (!event.target.closest('.px-language')) setLanguageMenu(false);
     if (!event.target.closest('.px-header')) setMobileMenu(false);
   });
-  const desktop = window.matchMedia('(min-width: 1401px)');
+  const desktop = window.matchMedia('(min-width: 881px)');
   desktop.addEventListener('change', event => { if (event.matches) setMobileMenu(false); });
   window.addEventListener('storage', event => { if (event.key === 'aureon_lang' || event.key === null) applyLanguage(readLanguage()); });
   window.addEventListener('pageshow', () => { applyLanguage(readLanguage()); applyScreenshotTheme(); queueProgress(); });
