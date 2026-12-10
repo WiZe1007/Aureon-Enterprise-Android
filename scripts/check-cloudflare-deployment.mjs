@@ -45,10 +45,27 @@ async function verify() {
   assert.doesNotMatch(platformInfo.headers.get('x-robots-tag') || '', /noindex/i, 'The platform introduction must be indexable');
   assert.doesNotMatch(platformInfoHtml, /<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i);
   assert.match(platformInfoHtml, /href="\/crm\/"/, 'The introduction must provide a direct platform entry');
+  assert.doesNotMatch(platformInfoHtml, /data-px-view|px-team-tab|Team view/i, 'The public platform page must show only the client experience');
+  assert.match(platformInfoHtml, /platform-client-dark\.jpg/, 'The page must display an actual client dashboard capture');
   for (const path of ['/platform.css', '/platform.js', '/brand-cursor.css', '/brand-cursor.js']) {
     const asset = await get(`${origin}${path}`);
     assert.equal(asset.status, 200, `${path} must load`);
     assert.match(asset.headers.get('content-type') || '', path.endsWith('.css') ? /text\/css/i : /(?:java|ecma)script/i);
+  }
+  for (const name of ['platform-client-dark.jpg', 'platform-client-light.jpg', 'platform-client-mobile-dark.jpg', 'platform-client-mobile-light.jpg']) {
+    const capture = await get(`${origin}/${name}`);
+    assert.equal(capture.status, 200, `${name} must load`);
+    assert.match(capture.headers.get('content-type') || '', /image\/jpeg/i);
+    const bytes = new Uint8Array(await capture.arrayBuffer());
+    assert.ok(bytes.length > 10000 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255, `${name} must contain a JPEG screenshot`);
+  }
+  for (const name of ['paypal-mark.svg', 'tether-mark.svg']) {
+    const mark = await get(`${origin}/${name}`);
+    assert.equal(mark.status, 200, `${name} must load`);
+    assert.match(mark.headers.get('content-type') || '', /image\/svg\+xml/i);
+    const svg = await mark.text();
+    assert.match(svg, /<svg\b/);
+    assert.doesNotMatch(svg, /<script\b|\bonload\s*=/i);
   }
 
   const privacy = await get(`${origin}/privacy-policy`);

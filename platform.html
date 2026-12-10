@@ -23,23 +23,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=20261203-site-review">
   <link rel="stylesheet" href="/light-theme.css?v=20261203-site-review">
-  <link rel="stylesheet" href="/platform.css?v=20261210-platform">
-  <link rel="stylesheet" href="/brand-cursor.css?v=20261210-cursor-selection">
+  <link rel="stylesheet" href="/platform.css?v=20261210-client-motion">
+  <link rel="stylesheet" href="/brand-cursor.css?v=20261210-cursor-dialog">
 </head>
 <body class="platform-page">
+  <div class="px-reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main" data-px="skip">Skip to content</a>
-  <header class="px-header">
-    <div class="px-shell px-header-inner">
+  <header class="site-header px-header" data-header>
+    <div class="shell header-inner px-header-inner">
       <a class="brand" href="/" aria-label="Aureon Enterprise — home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z"></path><path d="M10.5 18.5 16 8l5.5 10.5M12.8 21h6.4"></path></svg></span>
         <span>Aureon Enterprise</span>
       </a>
-      <nav class="px-nav" aria-label="Page navigation" data-px-aria="navigation">
+      <nav class="desktop-nav px-nav" aria-label="Page navigation" data-px-aria="navigation">
         <a href="#experience" data-px="navExperience">The platform</a>
         <a href="#workflow" data-px="navWorkflow">How it works</a>
         <a href="#inside" data-px="navInside">Features</a>
       </nav>
-      <div class="px-header-tools">
+      <div class="header-actions px-header-tools">
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme"><svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></button>
         <div class="px-language">
           <button class="px-language-toggle" type="button" aria-expanded="false" aria-controls="px-language-list" aria-label="Change language" data-px-aria="language"><span data-px-language-label>EN</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button>
@@ -51,8 +52,8 @@
             <button type="button" data-px-lang="es" lang="es">Español<span>ES</span></button>
           </div>
         </div>
-        <a class="px-contact" href="/#contact" data-px="contact">Contact us</a>
-        <button class="px-menu-toggle" type="button" aria-expanded="false" aria-controls="px-mobile-nav" aria-label="Open menu" data-px-aria="menuOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        <a class="button button-small px-contact" href="/#contact" data-px="contact">Contact us</a>
+        <button class="menu-toggle px-menu-toggle" type="button" aria-expanded="false" aria-controls="px-mobile-nav" aria-label="Open menu" data-px-aria="menuOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
       </div>
     </div>
     <nav class="px-mobile-nav px-shell" id="px-mobile-nav" aria-label="Page navigation" hidden>
@@ -68,32 +69,23 @@
         </div>
         <div class="px-hero-copy" data-px-reveal>
           <p data-px="heroText">From your first console submission to app milestones and payment records. A dedicated workspace for your partnership with Aureon Enterprise.</p>
-          <div class="px-hero-actions"><a class="px-button px-button-primary" href="/crm/"><span data-px="open">Open platform</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a><a class="px-text-link" href="#workflow"><span data-px="seeWorkflow">See how it works</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"></path></svg></a></div>
+          <div class="px-hero-actions"><a class="button px-button px-button-primary" href="/crm/"><span data-px="open">Open platform</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a><a class="button button-ghost px-text-link" href="#workflow"><span data-px="seeWorkflow">See how it works</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"></path></svg></a></div>
           <p class="px-quiet-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span data-px="privateNote">Your account. Your consoles. Your partnership.</span></p>
         </div>
       </div>
-      <div class="px-preview-wrap" data-px-reveal>
-        <div class="px-preview-toolbar"><p data-px="previewTitle">A closer look at your workspace</p><div class="px-view-tabs" role="tablist" aria-label="Workspace preview" data-px-aria="previewLabel"><button type="button" id="px-client-tab" role="tab" aria-selected="true" aria-controls="px-workspace-preview" tabindex="0" data-px-view="client" data-px="clientView">Client view</button><button type="button" id="px-team-tab" role="tab" aria-selected="false" aria-controls="px-workspace-preview" tabindex="-1" data-px-view="team" data-px="teamView">Team view</button></div></div>
-        <div class="px-product" id="px-workspace-preview" role="tabpanel" aria-labelledby="px-client-tab" tabindex="0">
-          <aside class="px-product-sidebar" aria-hidden="true">
-            <div class="px-product-brand"><img src="/aureon-developer-logo-clean.png" alt="" width="34" height="34"><span>AUREON<small>PLATFORM</small></span></div>
-            <div class="px-product-nav"><span class="is-active"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z"></path><path d="M9 20v-7h6v7"></path></svg><b data-px="overview">Overview</b></span><span><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Z"></path><path d="m2 13 10 5 10-5M2 18l10 5 10-5"></path></svg><b data-px="consoles">Consoles</b></span><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg><b data-px="applications">Applications</b></span><span><svg viewBox="0 0 24 24"><path d="M21 8H3V4h16v4M3 8v13h18V8M17 12h4v5h-4Z"></path></svg><b data-px="payments">Payments</b></span><span class="px-team-only" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8m2 4a5 5 0 0 1 3 5"></path></svg><b data-px="clients">Clients</b></span></div>
-            <div class="px-product-profile"><span>A</span><div><strong data-px="partnerAccount">Partner account</strong><small data-px="previewAccount">Illustrative workspace</small></div></div>
-          </aside>
-          <div class="px-product-main">
-            <div class="px-product-topbar"><span data-px="overview">Overview</span><span class="px-preview-label" data-px="previewOnly">Product preview</span></div>
-            <div class="px-product-body">
-              <div class="px-product-greeting"><div><p data-px-dynamic="eyebrow">YOUR PARTNERSHIP</p><h2 data-px-dynamic="heading">Everything in its place.</h2></div><span class="px-product-dot" aria-hidden="true"></span></div>
-              <div class="px-summary-strip"><div><span data-px-dynamic="summary1">Consoles & decisions</span><strong data-px="trackStatus">Track every status</strong></div><div><span data-px="applications">Applications</span><strong data-px="followProgress">Follow the progress</strong></div><div><span data-px="payments">Payments</span><strong>USDT <small>/ PayPal</small></strong></div></div>
-              <div class="px-preview-content">
-                <section class="px-console-list" aria-labelledby="px-console-list-title"><div class="px-list-heading"><h3 id="px-console-list-title" data-px-dynamic="listTitle">Your consoles</h3><span>Google Play</span></div><div class="px-list-columns" aria-hidden="true"><span data-px="console">Console</span><span data-px="status">Status</span></div><div class="px-console-row"><span><i class="px-console-icon" aria-hidden="true">01</i><strong data-px="consoleOne">Console 01</strong></span><span class="px-status px-status-review" data-px-dynamic="status1">Account Review</span></div><div class="px-console-row"><span><i class="px-console-icon" aria-hidden="true">02</i><strong data-px="consoleTwo">Console 02</strong></span><span class="px-status px-status-live" data-px-dynamic="status2">App live</span></div><div class="px-console-row"><span><i class="px-console-icon" aria-hidden="true">03</i><strong data-px="consoleThree">Console 03</strong></span><span class="px-status" data-px-dynamic="status3">App preparing</span></div><p class="px-preview-footnote" data-px="sampleNote">Example records. Your workspace shows your own submissions.</p></section>
-                <aside class="px-review-preview"><span class="px-review-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 12 2 2 4-4"></path><path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6Z"></path></svg></span><p data-px-dynamic="detailKicker">CONSOLE 01</p><h3 data-px-dynamic="detailTitle">Review in progress</h3><p class="px-review-description" data-px-dynamic="detailText">Your submission and the team's decision stay together.</p><div class="px-review-step is-complete"><i aria-hidden="true">✓</i><span data-px="submitted">Submitted for review</span></div><div class="px-review-step is-current"><i aria-hidden="true"></i><span data-px="accountReview">Account Review</span></div><div class="px-review-step"><i aria-hidden="true"></i><span data-px="decisionRecorded">Decision recorded</span></div></aside>
-              </div>
-            </div>
+      <figure class="px-preview-wrap" data-px-reveal>
+        <div class="px-preview-atmosphere" aria-hidden="true"><span class="px-orbit px-orbit-one"></span><span class="px-orbit px-orbit-two"></span><span class="px-orbit-point"></span></div>
+        <div class="px-preview-toolbar"><p><span class="px-preview-indicator" aria-hidden="true"></span><span data-px="previewTitle">Your Aureon workspace</span></p><button class="px-preview-open" type="button" data-px-open-preview aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg><span data-px="expandPreview">Explore the interface</span></button></div>
+        <div class="px-screenshot-stage">
+          <div class="px-screenshot-frame">
+            <picture>
+              <source media="(max-width: 600px)" width="375" height="812" srcset="/platform-client-mobile-dark.jpg" data-px-dark-src="/platform-client-mobile-dark.jpg" data-px-light-src="/platform-client-mobile-light.jpg">
+              <img class="px-real-screenshot" src="/platform-client-dark.jpg" data-theme-dark-src="/platform-client-dark.jpg" data-theme-light-src="/platform-client-light.jpg" width="1425" height="990" alt="Aureon Platform client dashboard with console statuses, applications and payment records." data-px-alt="screenshotAlt" fetchpriority="high" decoding="async">
+            </picture>
           </div>
         </div>
-        <p class="px-preview-caption" aria-live="polite" data-px-dynamic="caption">For clients: submit consoles and follow your own records, applications and payments.</p>
-      </div>
+        <figcaption class="px-preview-caption"><span data-px="screenshotCaption">Real Aureon Platform interface with sample data.</span><span class="px-preview-platform">AUREON PLATFORM</span></figcaption>
+      </figure>
     </section>
     <section class="px-workflow px-section" id="workflow" aria-labelledby="px-workflow-title">
       <div class="px-shell"><div class="px-section-heading" data-px-reveal><p class="px-eyebrow" data-px="workflowEyebrow">FROM FIRST CONTACT TO EVERY NEXT STEP</p><h2 id="px-workflow-title" data-px="workflowTitle">A simpler way to work together.</h2><p data-px="workflowIntro">A clear place for the details that matter, without losing them across conversations.</p></div>
@@ -106,15 +98,20 @@
     </section>
     <section class="px-features px-section" id="inside" aria-labelledby="px-features-title"><div class="px-shell">
       <div class="px-section-heading" data-px-reveal><p class="px-eyebrow" data-px="featuresEyebrow">THE DETAILS, CONNECTED</p><h2 id="px-features-title" data-px="featuresTitle">Built around your partnership.</h2></div>
-      <div class="px-feature-layout"><article class="px-payment-feature" data-px-reveal><div class="px-feature-number">01 /</div><h3 data-px="paymentTitle">Payments you can follow.</h3><p data-px="paymentText">See the agreed amount, payout method, scheduled and paid dates, and transaction reference in one payment record.</p><div class="px-payment-methods"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7 7h10M12 7v11m-5-7c0 2 10 2 10 0M7 11c0-2 10-2 10 0"></path></svg><strong>USDT <small>TRC20</small></strong></span><span><b class="px-paypal-symbol" aria-hidden="true">P</b><strong>PayPal <small>USD</small></strong></span></div><p class="px-feature-note" data-px="paymentNote">Payment details and references stay linked to the agreed terms.</p></article>
-        <div class="px-feature-stack"><article data-px-reveal><span class="px-feature-number">02 /</span><div><h3 data-px="datesTitle">The dates that matter.</h3><p data-px="datesText">Review, publication, updates and bans: application milestones stay linked to the right console and appear in the calendar.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"></path></svg></article><article data-px-reveal><span class="px-feature-number">03 /</span><div><h3 data-px="historyTitle">A history you can return to.</h3><p data-px="historyText">Keep console details, supporting files, notes and activity together. Review the context before the next step.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v6l4 2"></path></svg></article><article data-px-reveal><span class="px-feature-number">04 /</span><div><h3 data-px="accessTitle">A workspace for each side.</h3><p data-px="accessText">Clients follow their own partnership. The Aureon team manages reviews, client records, application stages and payment records.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6Z"></path><path d="m9 12 2 2 4-4"></path></svg></article></div>
+      <div class="px-feature-layout"><article class="px-payment-feature" data-px-reveal><div class="px-feature-number">01 /</div><h3 data-px="paymentTitle">Payments you can follow.</h3><p data-px="paymentText">See the agreed amount, payout method, scheduled and paid dates, and transaction reference in one payment record.</p><div class="px-payment-methods"><span><span class="px-payment-mark"><img src="/tether-mark.svg" alt="Tether" width="34" height="34" loading="lazy"></span><strong>USDT <small>TRC20</small></strong></span><span><span class="px-payment-mark px-paypal-mark"><img src="/paypal-mark.svg" alt="PayPal" width="34" height="34" loading="lazy"></span><strong>PayPal <small>USD</small></strong></span></div><p class="px-feature-note" data-px="paymentNote">Payment details and references stay linked to the agreed terms.</p></article>
+        <div class="px-feature-stack"><article data-px-reveal><span class="px-feature-number">02 /</span><div><h3 data-px="datesTitle">The dates that matter.</h3><p data-px="datesText">Review, publication, updates and bans: application milestones stay linked to the right console and appear in the calendar.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"></path></svg></article><article data-px-reveal><span class="px-feature-number">03 /</span><div><h3 data-px="historyTitle">A history you can return to.</h3><p data-px="historyText">Keep console details, supporting files, notes and activity together. Review the context before the next step.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v6l4 2"></path></svg></article><article data-px-reveal><span class="px-feature-number">04 /</span><div><h3 data-px="accessTitle">Your partnership, in one place.</h3><p data-px="accessText">See your own consoles, review decisions, application stages and payment details in a dedicated client account.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6Z"></path><path d="m9 12 2 2 4-4"></path></svg></article></div>
       </div>
     </div></section>
-    <section class="px-final px-section px-shell" aria-labelledby="px-final-title"><div data-px-reveal><p class="px-eyebrow">AUREON PLATFORM</p><h2 id="px-final-title" data-px="finalTitle">The next step is yours.</h2><p data-px="finalText">Already a partner? Sign in. Getting started? Create an account or talk to our team about your console.</p></div><div class="px-final-actions" data-px-reveal><a class="px-button px-button-primary" href="/crm/"><span data-px="open">Open platform</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a><a class="px-text-link" href="/#contact"><span data-px="contact">Contact us</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a></div></section>
+    <section class="px-final px-section px-shell" aria-labelledby="px-final-title"><div data-px-reveal><p class="px-eyebrow">AUREON PLATFORM</p><h2 id="px-final-title" data-px="finalTitle">The next step is yours.</h2><p data-px="finalText">Already a partner? Sign in. Getting started? Create an account or talk to our team about your console.</p></div><div class="px-final-actions" data-px-reveal><a class="button px-button px-button-primary" href="/crm/"><span data-px="open">Open platform</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a><a class="button button-ghost px-text-link" href="/#contact"><span data-px="contact">Contact us</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a></div></section>
   </main>
-  <footer class="px-footer"><div class="px-shell px-footer-main"><a class="px-footer-brand" href="/">AUREON <span>ENTERPRISE</span></a><nav aria-label="Footer" data-px-aria="footerNavigation"><a href="/" data-px="website">Visit website</a><a href="/crm/" data-px="open">Open platform</a><a href="/#contact" data-px="contact">Contact us</a><a href="/privacy-policy" data-px="privacy">Privacy policy</a></nav></div><div class="px-shell px-footer-bottom"><span>© <span data-px-year>2026</span> Aureon Enterprise</span><span data-px="footerNote">A clearer connection.</span></div></footer>
-  <script src="/platform.js?v=20261210-platform" defer></script>
+  <footer class="site-footer px-footer"><div class="px-shell px-footer-main"><a class="brand px-footer-brand" href="/" aria-label="Aureon Enterprise"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z"></path><path d="M10.5 18.5 16 8l5.5 10.5M12.8 21h6.4"></path></svg></span><span>Aureon Enterprise</span></a><nav aria-label="Footer" data-px-aria="footerNavigation"><a href="/" data-px="website">Visit website</a><a href="/crm/" data-px="open">Open platform</a><a href="/#contact" data-px="contact">Contact us</a><a href="/privacy-policy" data-px="privacy">Privacy policy</a></nav></div><div class="px-shell px-footer-bottom"><span>© <span data-px-year>2026</span> Aureon Enterprise</span><span data-px="footerNote">A clearer connection.</span></div></footer>
+  <dialog class="px-preview-dialog" id="px-preview-dialog" aria-labelledby="px-preview-dialog-title">
+    <div class="px-dialog-heading"><h2 id="px-preview-dialog-title" data-px="previewTitle">Your Aureon workspace</h2><form method="dialog"><button class="px-preview-close" type="submit" aria-label="Close screenshot" data-px-aria="closePreview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></form></div>
+    <picture><source media="(max-width: 600px)" width="375" height="812" srcset="/platform-client-mobile-dark.jpg" data-px-dark-src="/platform-client-mobile-dark.jpg" data-px-light-src="/platform-client-mobile-light.jpg"><img src="/platform-client-dark.jpg" data-theme-dark-src="/platform-client-dark.jpg" data-theme-light-src="/platform-client-light.jpg" width="1425" height="990" alt="Aureon Platform client dashboard with console statuses, applications and payment records." data-px-alt="screenshotAlt" loading="lazy" decoding="async"></picture>
+    <p data-px="screenshotCaption">Real Aureon Platform interface with sample data.</p>
+  </dialog>
+  <script src="/platform.js?v=20261210-client-motion" defer></script>
   <script src="/theme.js?v=20261203-site-review" defer></script>
-  <script src="/brand-cursor.js?v=20261210-cursor-selection" defer></script>
+  <script src="/brand-cursor.js?v=20261210-cursor-dialog" defer></script>
 </body>
 </html>

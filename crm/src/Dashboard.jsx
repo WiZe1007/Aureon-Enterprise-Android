@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import paypalMark from '../../paypal-mark.svg';
+import tetherMark from '../../tether-mark.svg';
 import { Select } from './Select.jsx';
 import { Icon, BrandMark } from './icons.jsx';
 import { useI18n } from './i18n.jsx';
@@ -158,7 +160,7 @@ export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigat
       <section className="panel"><div className="section-toolbar"><h2>{t('Upcoming payouts')}</h2><button className="text-link" onClick={() => onNavigate('payments')} aria-label={t('View payments')}><Icon name="arrow-right" size={17} /></button></div>
         <div className="payout-list">{pending.slice().sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).slice(0, 3).map(payment =>
           <button key={payment.id} onClick={() => onOpen(payment.consoleId, 'payments')} className="payout-row">
-            <span className={`payment-icon ${payment.method === 'paypal' ? 'paypal' : ''}`}>{payment.method === 'paypal' ? 'P' : '₮'}</span>
+            <span className={`payment-icon ${payment.method === 'paypal' ? 'paypal' : ''}`} aria-hidden="true"><img src={payment.method === 'paypal' ? paypalMark : tetherMark} alt="" width="24" height="24" /></span>
             <span><strong>{formatPayment(payment.amount, payment.currency, locale)}</strong><small>{payment.method === 'paypal' ? 'PayPal' : 'USDT TRC20'}</small></span>
             <span className="payout-date">{formatDate(payment.dueDate)}<small>{data.consoles.find(record => record.id === payment.consoleId)?.name}</small></span>
           </button>)}{!pending.length && <p className="empty-inline">{t('No scheduled payouts yet.')}</p>}</div>

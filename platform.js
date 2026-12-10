@@ -18,32 +18,14 @@
     heroText: ['From your first console submission to app milestones and payment records. A dedicated workspace for your partnership with Aureon Enterprise.', 'Від першої заявки на перевірку консолі до етапів роботи з додатками та записів про виплати. Окремий робочий простір для вашої співпраці з Aureon Enterprise.', 'От первой заявки на проверку консоли до этапов работы с приложениями и записей о выплатах. Отдельное рабочее пространство для вашего партнёрства с Aureon Enterprise.', 'Da primeira consola enviada às etapas das aplicações e aos registos de pagamentos. Um espaço dedicado à sua parceria com a Aureon Enterprise.', 'Desde el envío de tu primera consola hasta las etapas de las aplicaciones y los registros de pago. Un espacio dedicado a tu colaboración con Aureon Enterprise.'],
     seeWorkflow: ['See how it works', 'Дізнатися, як це працює', 'Узнать, как это работает', 'Veja como funciona', 'Descubre cómo funciona'],
     privateNote: ['Your account. Your consoles. Your partnership.', 'Ваш акаунт. Ваші консолі. Ваша співпраця.', 'Ваш аккаунт. Ваши консоли. Ваше партнёрство.', 'A sua conta. As suas consolas. A sua parceria.', 'Tu cuenta. Tus consolas. Tu colaboración.'],
-    previewTitle: ['A closer look at your workspace', 'Зазирніть у робочий простір', 'Загляните в рабочее пространство', 'Conheça o seu espaço de trabalho', 'Conoce tu espacio de trabajo'],
-    previewLabel: ['Workspace preview', 'Приклад робочого простору', 'Пример рабочего пространства', 'Pré-visualização do espaço', 'Vista previa del espacio'],
-    clientView: ['Client view', 'Для клієнтів', 'Для клиентов', 'Para clientes', 'Para clientes'],
-    teamView: ['Team view', 'Для команди', 'Для команды', 'Para a equipa', 'Para el equipo'],
-    overview: ['Overview', 'Огляд', 'Обзор', 'Visão geral', 'Resumen'],
-    consoles: ['Consoles', 'Консолі', 'Консоли', 'Consolas', 'Consolas'],
-    applications: ['Applications', 'Додатки', 'Приложения', 'Aplicações', 'Aplicaciones'],
-    payments: ['Payments', 'Виплати', 'Выплаты', 'Pagamentos', 'Pagos'],
-    clients: ['Clients', 'Клієнти', 'Клиенты', 'Clientes', 'Clientes'],
-    partnerAccount: ['Partner account', 'Акаунт партнера', 'Аккаунт партнёра', 'Conta de parceiro', 'Cuenta de colaborador'],
-    teamAccount: ['Aureon team', 'Команда Aureon', 'Команда Aureon', 'Equipa Aureon', 'Equipo Aureon'],
-    previewAccount: ['Illustrative workspace', 'Приклад простору', 'Пример пространства', 'Espaço ilustrativo', 'Espacio ilustrativo'],
-    previewOnly: ['Product preview', 'Приклад інтерфейсу', 'Пример интерфейса', 'Pré-visualização', 'Vista del producto'],
-    trackStatus: ['Track every status', 'Статуси під контролем', 'Статусы под контролем', 'Acompanhe os estados', 'Sigue cada estado'],
-    followProgress: ['Follow the progress', 'Слідкуйте за етапами', 'Следите за этапами', 'Siga o progresso', 'Sigue el progreso'],
-    console: ['Console', 'Консоль', 'Консоль', 'Consola', 'Consola'],
-    status: ['Status', 'Статус', 'Статус', 'Estado', 'Estado'],
-    consoleOne: ['Console 01', 'Консоль 01', 'Консоль 01', 'Consola 01', 'Consola 01'],
-    consoleTwo: ['Console 02', 'Консоль 02', 'Консоль 02', 'Consola 02', 'Consola 02'],
-    consoleThree: ['Console 03', 'Консоль 03', 'Консоль 03', 'Consola 03', 'Consola 03'],
-    sampleNote: ['Example records. Your workspace shows your own submissions.', 'Приклади записів. У вашому просторі будуть ваші заявки.', 'Примеры записей. В вашем пространстве будут ваши заявки.', 'Registos de exemplo. O seu espaço apresenta os seus próprios envios.', 'Registros de ejemplo. Tu espacio muestra tus propios envíos.'],
-    submitted: ['Submitted for review', 'Надіслано на перевірку', 'Отправлено на проверку', 'Enviada para análise', 'Enviada a revisión'],
+    previewTitle: ['Your Aureon workspace', 'Ваш робочий простір Aureon', 'Ваше рабочее пространство Aureon', 'O seu espaço Aureon', 'Tu espacio Aureon'],
+    expandPreview: ['Explore the interface', 'Роздивитися інтерфейс', 'Рассмотреть интерфейс', 'Explorar a interface', 'Explorar la interfaz'],
+    closePreview: ['Close screenshot', 'Закрити скріншот', 'Закрыть скриншот', 'Fechar captura de ecrã', 'Cerrar captura de pantalla'],
+    screenshotAlt: ['Aureon Platform client dashboard with console statuses, applications and payment records.', 'Клієнтська панель Aureon Platform зі статусами консолей, додатками та записами про виплати.', 'Клиентская панель Aureon Platform со статусами консолей, приложениями и записями о выплатах.', 'Painel de cliente da Aureon Platform com estados de consolas, aplicações e registos de pagamentos.', 'Panel de cliente de Aureon Platform con estados de consolas, aplicaciones y registros de pago.'],
+    screenshotCaption: ['Real Aureon Platform interface with sample data.', 'Реальний інтерфейс Aureon Platform із демонстраційними даними.', 'Реальный интерфейс Aureon Platform с демонстрационными данными.', 'Interface real da Aureon Platform com dados de demonstração.', 'Interfaz real de Aureon Platform con datos de demostración.'],
     accountReview: ['Account Review', 'Перевірка акаунта', 'Проверка аккаунта', 'Análise da conta', 'Revisión de cuenta'],
     accountApproved: ['Account approved', 'Акаунт схвалено', 'Аккаунт одобрен', 'Conta aprovada', 'Cuenta aprobada'],
     accountRejected: ['Account rejected', 'Акаунт відхилено', 'Аккаунт отклонён', 'Conta rejeitada', 'Cuenta rechazada'],
-    decisionRecorded: ['Decision recorded', 'Рішення зафіксовано', 'Решение зафиксировано', 'Decisão registada', 'Decisión registrada'],
     appPreparing: ['App preparing', 'Підготовка додатка', 'Подготовка приложения', 'Aplicação em preparação', 'Aplicación en preparación'],
     appModeration: ['App moderation', 'Модерація додатка', 'Модерация приложения', 'Aplicação em análise', 'Aplicación en revisión'],
     appLive: ['App live', 'Додаток опубліковано', 'Приложение опубликовано', 'Aplicação publicada', 'Aplicación publicada'],
@@ -78,8 +60,8 @@
     datesText: ['Review, publication, updates and bans: application milestones stay linked to the right console and appear in the calendar.', 'Перевірка, публікація, оновлення та блокування: події додатків пов’язані з відповідною консоллю й відображаються в календарі.', 'Проверка, публикация, обновления и блокировки: события приложений связаны с нужной консолью и отображаются в календаре.', 'Análise, publicação, atualizações e bloqueios: as etapas das aplicações ficam ligadas à consola certa e aparecem no calendário.', 'Revisión, publicación, actualizaciones y suspensiones: los hitos de cada aplicación están vinculados a su consola y aparecen en el calendario.'],
     historyTitle: ['A history you can return to.', 'Історія, до якої можна повернутися.', 'История, к которой можно вернуться.', 'Um histórico que pode consultar.', 'Un historial al que volver.'],
     historyText: ['Keep console details, supporting files, notes and activity together. Review the context before the next step.', 'Дані консолі, додані файли, нотатки та активність зберігаються разом. Переглядайте контекст перед наступним кроком.', 'Данные консоли, прикреплённые файлы, заметки и активность хранятся вместе. Смотрите контекст перед следующим шагом.', 'Mantenha os detalhes da consola, ficheiros, notas e atividade juntos. Reveja o contexto antes do próximo passo.', 'Reúne los datos de la consola, archivos, notas y actividad. Consulta el contexto antes del siguiente paso.'],
-    accessTitle: ['A workspace for each side.', 'Свій простір для кожної сторони.', 'Своё пространство для каждой стороны.', 'Um espaço para cada lado.', 'Un espacio para cada parte.'],
-    accessText: ['Clients follow their own partnership. The Aureon team manages reviews, client records, application stages and payment records.', 'Клієнти бачать власну співпрацю. Команда Aureon керує перевірками, даними клієнтів, етапами додатків і записами про виплати.', 'Клиенты видят своё партнёрство. Команда Aureon управляет проверками, данными клиентов, этапами приложений и записями о выплатах.', 'Os clientes acompanham a sua própria parceria. A equipa Aureon gere análises, registos de clientes, etapas das aplicações e pagamentos.', 'Los clientes siguen su propia colaboración. El equipo Aureon gestiona las revisiones, los datos de clientes, las etapas de las aplicaciones y los registros de pago.'],
+    accessTitle: ['Your partnership, in one place.', 'Ваша співпраця — в одному місці.', 'Ваше партнёрство — в одном месте.', 'A sua parceria, num só lugar.', 'Tu colaboración, en un solo lugar.'],
+    accessText: ['See your own consoles, review decisions, application stages and payment details in a dedicated client account.', 'Переглядайте власні консолі, рішення щодо перевірок, етапи додатків і деталі виплат в окремому клієнтському акаунті.', 'Просматривайте свои консоли, решения по проверкам, этапы приложений и детали выплат в отдельном клиентском аккаунте.', 'Consulte as suas consolas, decisões de análise, etapas das aplicações e detalhes de pagamentos numa conta de cliente dedicada.', 'Consulta tus consolas, decisiones de revisión, etapas de aplicaciones y detalles de pago en tu propia cuenta de cliente.'],
     finalTitle: ['The next step is yours.', 'Наступний крок — за вами.', 'Следующий шаг — за вами.', 'O próximo passo é seu.', 'El siguiente paso es tuyo.'],
     finalText: ['Already a partner? Sign in. Getting started? Create an account or talk to our team about your console.', 'Уже співпрацюєте з нами? Увійдіть в акаунт. Тільки починаєте? Зареєструйтеся або обговоріть свою консоль із командою.', 'Уже работаете с нами? Войдите в аккаунт. Только начинаете? Зарегистрируйтесь или обсудите свою консоль с командой.', 'Já é parceiro? Inicie sessão. Está a começar? Crie uma conta ou fale com a nossa equipa sobre a sua consola.', '¿Ya colaboras con nosotros? Inicia sesión. ¿Estás empezando? Crea una cuenta o habla con nuestro equipo sobre tu consola.'],
     website: ['Visit website', 'На головний сайт', 'На основной сайт', 'Visitar o site', 'Visitar el sitio'],
@@ -88,28 +70,20 @@
     title: ['Aureon Platform | Your Google Play Partnership Workspace', 'Aureon Platform | Робочий простір вашої співпраці', 'Aureon Platform | Рабочее пространство вашего партнёрства', 'Aureon Platform | O espaço da sua parceria Google Play', 'Aureon Platform | El espacio de tu colaboración Google Play'],
     description: ['Meet Aureon Platform: submit Google Play consoles for review and follow account decisions, applications, payment records and partnership milestones in one workspace.', 'Aureon Platform: надсилайте консолі Google Play на перевірку та слідкуйте за рішеннями, додатками, записами про виплати й етапами співпраці в одному просторі.', 'Aureon Platform: отправляйте консоли Google Play на проверку и следите за решениями, приложениями, записями о выплатах и этапами партнёрства в одном пространстве.', 'Conheça a Aureon Platform: envie consolas Google Play para análise e acompanhe decisões, aplicações, pagamentos e etapas da parceria num só espaço.', 'Conoce Aureon Platform: envía consolas Google Play a revisión y sigue las decisiones, aplicaciones, registros de pago y etapas de la colaboración en un solo espacio.']
   };
-  const previewRows = {
-    eyebrow: [['YOUR PARTNERSHIP', 'ВАША СПІВПРАЦЯ', 'ВАШЕ ПАРТНЁРСТВО', 'A SUA PARCERIA', 'TU COLABORACIÓN'], ['AUREON WORKSPACE', 'РОБОЧИЙ ПРОСТІР AUREON', 'РАБОЧЕЕ ПРОСТРАНСТВО AUREON', 'ESPAÇO AUREON', 'ESPACIO AUREON']],
-    heading: [['Everything in its place.', 'Усе на своєму місці.', 'Всё на своём месте.', 'Tudo no seu lugar.', 'Cada cosa en su lugar.'], ['The next review, in focus.', 'Наступна перевірка — у фокусі.', 'Следующая проверка — в фокусе.', 'A próxima análise, em foco.', 'La próxima revisión, en foco.']],
-    summary1: [['Consoles & decisions', 'Консолі та рішення', 'Консоли и решения', 'Consolas e decisões', 'Consolas y decisiones'], ['Review queue', 'Черга перевірок', 'Очередь проверок', 'Fila de análise', 'Cola de revisión']],
-    listTitle: [['Your consoles', 'Ваші консолі', 'Ваши консоли', 'As suas consolas', 'Tus consolas'], ['Console review queue', 'Консолі на перевірці', 'Консоли на проверке', 'Consolas para análise', 'Consolas en revisión']],
-    detailKicker: [['CONSOLE 01', 'КОНСОЛЬ 01', 'КОНСОЛЬ 01', 'CONSOLA 01', 'CONSOLA 01'], ['TEAM REVIEW', 'ПЕРЕВІРКА КОМАНДОЮ', 'ПРОВЕРКА КОМАНДОЙ', 'ANÁLISE DA EQUIPA', 'REVISIÓN DEL EQUIPO']],
-    detailTitle: [['Review in progress', 'Перевірка триває', 'Проверка идёт', 'Análise em curso', 'Revisión en curso'], ['The context, together.', 'Увесь контекст разом.', 'Весь контекст вместе.', 'Todo o contexto junto.', 'Todo el contexto junto.']],
-    detailText: [['Your submission and the team’s decision stay together.', 'Ваша заявка та рішення команди зберігаються разом.', 'Ваша заявка и решение команды хранятся вместе.', 'O seu envio e a decisão da equipa ficam juntos.', 'Tu envío y la decisión del equipo, en un mismo lugar.'], ['Review details and supporting files before recording the outcome.', 'Перевірте дані та додані файли перед тим, як зафіксувати рішення.', 'Проверьте данные и прикреплённые файлы перед фиксацией решения.', 'Consulte os detalhes e ficheiros antes de registar o resultado.', 'Consulta los datos y archivos antes de registrar el resultado.']],
-    caption: [['For clients: submit consoles and follow your own records, applications and payments.', 'Для клієнтів: надсилайте консолі та слідкуйте за власними заявками, додатками й виплатами.', 'Для клиентов: отправляйте консоли и следите за своими заявками, приложениями и выплатами.', 'Para clientes: envie consolas e acompanhe os seus registos, aplicações e pagamentos.', 'Para clientes: envía consolas y sigue tus propios registros, aplicaciones y pagos.'], ['For the Aureon team: review submissions, manage client records and keep partnership details up to date.', 'Для команди Aureon: перевіряйте заявки, керуйте даними клієнтів і оновлюйте деталі співпраці.', 'Для команды Aureon: проверяйте заявки, управляйте данными клиентов и обновляйте детали партнёрства.', 'Para a equipa Aureon: analise envios, gira registos de clientes e mantenha os detalhes da parceria atualizados.', 'Para el equipo Aureon: revisa envíos, gestiona datos de clientes y mantén actualizados los detalles de la colaboración.']]
-  };
   const root = document.documentElement;
   const languageToggle = document.querySelector('.px-language-toggle');
   const languageList = document.querySelector('.px-language-list');
   const languageButtons = [...document.querySelectorAll('[data-px-lang]')];
   const menuToggle = document.querySelector('.px-menu-toggle');
   const mobileNav = document.querySelector('.px-mobile-nav');
-  const viewButtons = [...document.querySelectorAll('[data-px-view]')];
-  const preview = document.querySelector('#px-workspace-preview');
-  const product = document.querySelector('.px-product');
+  const dialog = document.querySelector('.px-preview-dialog');
+  const previewButton = document.querySelector('[data-px-open-preview]');
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = document.querySelector('.px-reading-progress');
   let language = 'en';
-  let view = 'client';
-  let animationTimer = 0;
+  let progressFrame = 0;
+  let revealObserver;
+  let activityObserver;
   const readLanguage = () => { try { const saved = localStorage.getItem('aureon_lang'); return languages.includes(saved) ? saved : 'en'; } catch { return 'en'; } };
   const t = key => rows[key]?.[languages.indexOf(language)] ?? rows[key]?.[0] ?? key;
 
@@ -124,37 +98,22 @@
     mobileNav.hidden = !open;
     if (focusTrigger) menuToggle.focus();
   }
-  function renderPreview(animate = false) {
-    const index = view === 'team' ? 1 : 0;
-    document.querySelectorAll('[data-px-dynamic]').forEach(node => {
-      const key = node.dataset.pxDynamic;
-      const statusKeys = {status1: 'accountReview', status2: index ? 'accountApproved' : 'appLive', status3: index ? 'accountReview' : 'appPreparing'};
-      node.textContent = statusKeys[key] ? t(statusKeys[key]) : previewRows[key]?.[index]?.[languages.indexOf(language)] ?? '';
-      if (statusKeys[key]) {
-        node.classList.toggle('px-status-review', statusKeys[key] === 'accountReview');
-        node.classList.toggle('px-status-live', ['accountApproved', 'appLive'].includes(statusKeys[key]));
-      }
+  function applyScreenshotTheme() {
+    const light = root.dataset.theme === 'light';
+    document.querySelectorAll('source[data-px-dark-src]').forEach(source => {
+      source.srcset = light ? source.dataset.pxLightSrc : source.dataset.pxDarkSrc;
     });
-    document.querySelectorAll('.px-team-only').forEach(node => { node.hidden = !index; });
-    document.querySelector('.px-product-profile strong').textContent = t(index ? 'teamAccount' : 'partnerAccount');
-    viewButtons.forEach(button => {
-      const active = button.dataset.pxView === view;
-      button.setAttribute('aria-selected', String(active));
-      button.tabIndex = active ? 0 : -1;
+    document.querySelectorAll('img[data-theme-dark-src]').forEach(image => {
+      const source = light ? image.dataset.themeLightSrc : image.dataset.themeDarkSrc;
+      if (image.getAttribute('src') !== source) image.setAttribute('src', source);
     });
-    preview.setAttribute('aria-labelledby', index ? 'px-team-tab' : 'px-client-tab');
-    if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      product.removeAttribute('data-switching');
-      window.clearTimeout(animationTimer);
-      requestAnimationFrame(() => { product.setAttribute('data-switching', ''); });
-      animationTimer = window.setTimeout(() => product.removeAttribute('data-switching'), 300);
-    }
   }
   function applyLanguage(next, persist = false) {
     language = languages.includes(next) ? next : 'en';
     root.lang = language;
     document.querySelectorAll('[data-px]').forEach(node => { node.textContent = t(node.dataset.px); });
     document.querySelectorAll('[data-px-aria]').forEach(node => { node.setAttribute('aria-label', t(node.dataset.pxAria)); });
+    document.querySelectorAll('[data-px-alt]').forEach(node => { node.setAttribute('alt', t(node.dataset.pxAlt)); });
     document.querySelector('[data-px-language-label]').textContent = language === 'uk' ? 'UA' : language.toUpperCase();
     languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pxLang === language)));
     document.title = t('title');
@@ -162,7 +121,6 @@
     document.querySelector('meta[property="og:title"]').setAttribute('content', t('title'));
     document.querySelector('meta[property="og:description"]').setAttribute('content', t('description'));
     menuToggle.setAttribute('aria-label', t(mobileNav.hidden ? 'menuOpen' : 'menuClose'));
-    renderPreview();
     if (persist) { try { localStorage.setItem('aureon_lang', language); } catch { /* Visible choice still works. */ } }
     document.dispatchEvent(new CustomEvent('aureon:languagechange', {detail: {language}}));
   }
@@ -196,29 +154,64 @@
     if (!event.target.closest('.px-language')) setLanguageMenu(false);
     if (!event.target.closest('.px-header')) setMobileMenu(false);
   });
-  viewButtons.forEach(button => {
-    button.addEventListener('click', () => { if (view !== button.dataset.pxView) { view = button.dataset.pxView; renderPreview(true); } });
-    button.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? viewButtons[0] : event.key === 'End' ? viewButtons[1] : viewButtons[view === 'client' ? 1 : 0];
-      view = next.dataset.pxView;
-      renderPreview(true);
-      next.focus();
-    });
-  });
-  const desktop = window.matchMedia('(min-width: 881px)');
+  const desktop = window.matchMedia('(min-width: 1401px)');
   desktop.addEventListener('change', event => { if (event.matches) setMobileMenu(false); });
   window.addEventListener('storage', event => { if (event.key === 'aureon_lang' || event.key === null) applyLanguage(readLanguage()); });
-  window.addEventListener('pageshow', () => applyLanguage(readLanguage()));
+  window.addEventListener('pageshow', () => { applyLanguage(readLanguage()); applyScreenshotTheme(); queueProgress(); });
+  document.addEventListener('aureon:themechange', applyScreenshotTheme);
   document.querySelectorAll('[data-px-year]').forEach(node => { node.textContent = String(new Date().getFullYear()); });
   applyLanguage(readLanguage());
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) { entry.target.classList.add('px-revealed'); observer.unobserve(entry.target); }
-    }), {threshold: .08, rootMargin: '0px 0px -10px 0px'});
-    document.body.classList.add('px-motion');
-    document.querySelectorAll('[data-px-reveal]').forEach(node => observer.observe(node));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') document.querySelectorAll('[data-px-reveal]').forEach(node => { if (node.getBoundingClientRect().top < window.innerHeight) node.classList.add('px-revealed'); }); });
+  applyScreenshotTheme();
+
+  previewButton.addEventListener('click', () => {
+    if (!dialog.open) dialog.showModal();
+  });
+  dialog.addEventListener('close', () => previewButton.focus({preventScroll: true}));
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+
+  function queueProgress() {
+    if (progressFrame) return;
+    progressFrame = requestAnimationFrame(() => {
+      progressFrame = 0;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0})`;
+    });
   }
+  window.addEventListener('scroll', queueProgress, {passive: true});
+  window.addEventListener('resize', queueProgress, {passive: true});
+  queueProgress();
+
+  function configureMotion() {
+    revealObserver?.disconnect();
+    activityObserver?.disconnect();
+    const enabled = !motionPreference.matches && 'IntersectionObserver' in window;
+    document.body.classList.toggle('px-motion', enabled);
+    const revealNodes = [...document.querySelectorAll('[data-px-reveal]')];
+    if (!enabled) {
+      revealNodes.forEach(node => node.classList.add('px-revealed'));
+      document.querySelectorAll('[data-px-active]').forEach(node => node.removeAttribute('data-px-active'));
+      return;
+    }
+    revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('px-revealed'); revealObserver.unobserve(entry.target); }
+    }), {threshold: .06, rootMargin: '0px 0px -12px 0px'});
+    revealNodes.forEach((node, index) => {
+      node.style.setProperty('--px-reveal-delay', `${Math.min(index % 3, 2) * 80}ms`);
+      revealObserver.observe(node);
+    });
+    activityObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      entry.target.dataset.pxActive = String(entry.isIntersecting && !document.hidden);
+    }), {threshold: 0});
+    document.querySelectorAll('.px-preview-wrap, .px-steps, .px-lifecycle-grid, .px-final').forEach(node => activityObserver.observe(node));
+  }
+  motionPreference.addEventListener('change', configureMotion);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) document.querySelectorAll('[data-px-active]').forEach(node => { node.dataset.pxActive = 'false'; });
+    else configureMotion();
+  });
+  configureMotion();
 })();

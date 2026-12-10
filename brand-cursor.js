@@ -3,7 +3,7 @@
   const hiddenClass = 'aureon-cursor-native-hidden';
   const selectionClass = 'aureon-cursor-selecting';
   const shape = 'M3 2 24 15.8 14.5 17.1 19.8 26.3 16.4 28.3 11.1 19.1 4.6 25.4Z';
-  const nativeControls = 'select, iframe, object, embed, input:is([type="range"], [type="file"], [type="color"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"])';
+  const nativeControls = 'select, iframe, object, embed, dialog[open], [popover], input:is([type="range"], [type="file"], [type="color"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"])';
   let dispose = () => {};
 
   function start() {
@@ -193,6 +193,15 @@
     on(document, 'dragend', reset);
     for (const name of ['click', 'change', 'focusin', 'focusout', 'aureon:themechange']) on(document, name, queueSample);
     on(document, 'load', queueSample, { capture: true });
+    const isTopLayerHost = target => target instanceof Element && (target.tagName === 'DIALOG' || target.getAttribute('popover') !== null);
+    const topLayerChange = event => {
+      if (!isTopLayerHost(event.target)) return;
+      // The body overlay cannot paint above the browser's top layer. Restore
+      // the themed native cursor before a modal/popover becomes visible.
+      hide();
+      queueSample();
+    };
+    for (const name of ['beforetoggle', 'toggle', 'close']) on(document, name, topLayerChange, { capture: true });
     on(document, 'keydown', reset);
     on(document, 'contextmenu', reset);
     // Keep the pointer at its viewport coordinates while the content moves.
@@ -212,9 +221,14 @@
         // endless sample/mutation loop even while the mouse stands still.
         if (record.attributeName === 'class' && normalizeClasses(record.oldValue) === normalizeClasses(record.target.getAttribute('class'))) return false;
         return true;
-      })) queueSample();
+      })) {
+        // showModal() changes `open` even in browsers without beforetoggle.
+        // Restore the native cursor in this microtask, before the next paint.
+        if (records.some(record => record.attributeName === 'open' && isTopLayerHost(record.target))) hide();
+        queueSample();
+      }
     });
-    observer.observe(document.documentElement, { attributes: true, subtree: true, childList: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'data-theme', 'disabled', 'aria-disabled', 'aria-busy', 'hidden'] });
+    observer.observe(document.documentElement, { attributes: true, subtree: true, childList: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'data-theme', 'disabled', 'aria-disabled', 'aria-busy', 'hidden', 'open', 'popover'] });
 
     return () => {
       controller.abort();

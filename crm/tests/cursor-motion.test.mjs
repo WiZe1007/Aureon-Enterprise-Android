@@ -41,14 +41,23 @@ class Node extends EventTarget {
   remove() { this.parent.children = this.parent.children.filter(node => node !== this); }
   closest(selector) {
     if (selector === 'textarea') return this.tagName === 'TEXTAREA' ? this : null;
-    return selector.startsWith('select') ? this.nativeControl ? this : null : this.unavailable ? this : null;
+    if (selector.startsWith('select')) {
+      let node = this;
+      while (node) {
+        if (node.nativeControl || (selector.includes('dialog[open]') && node.tagName === 'DIALOG' && node.open) || (selector.includes('[popover]') && node.getAttribute('popover') !== null)) return node;
+        node = node.parent;
+      }
+      return null;
+    }
+    return this.unavailable ? this : null;
   }
   getBoundingClientRect() { return { left: 0, top: 0, right: 300, bottom: 150 }; }
 }
 
-function emit(target, name, values = {}) {
+function emit(target, name, values = {}, eventTarget = target) {
   const event = new Event(name);
   Object.assign(event, values);
+  if (eventTarget !== target) Object.defineProperty(event, 'target', { value: eventTarget });
   target.dispatchEvent(event);
 }
 
@@ -346,6 +355,68 @@ test('focus, page lifecycle and preference changes restore fallback cursors and 
   assert.equal(app.frames.size, 0);
 });
 
+
+test('top-layer dialogs restore the themed native pointer before opening and recover on close', () => {
+  const app = setup();
+  app.pointer();
+  assert.equal(app.body.classes.has(hiddenClass), true);
+  const dialog = Object.assign(new Node(), { tagName: 'DIALOG', open: false });
+  const closeButton = Object.assign(new Node(), { action: '1' });
+  dialog.appendChild(closeButton);
+  emit(app.document, 'beforetoggle', { newState: 'open' }, dialog);
+  assert.equal(app.overlay.hidden, true, 'An opening modal must not leave the pointer hidden below its top layer');
+  assert.equal(app.body.classes.has(hiddenClass), false);
+  dialog.open = true;
+  app.hit(closeButton);
+  app.flush();
+  app.pointer();
+  assert.equal(app.overlay.hidden, true, 'Dialog children must keep their themed native pointer');
+  assert.equal(closeButton.classes.has(hiddenClass), false);
+  app.hit(dialog);
+  app.pointer();
+  assert.equal(app.overlay.hidden, true, 'The modal backdrop hit target must also yield to the native pointer');
+  dialog.open = false;
+  app.hit();
+  emit(app.document, 'close', {}, dialog);
+  app.flush();
+  assert.equal(app.overlay.hidden, false, 'The page arrow should resume after the dialog closes');
+  app.close();
+});
+
+test('open mutations and popover toggle events restore native cursors for a stationary mouse', () => {
+  const app = setup();
+  app.pointer();
+  const dialog = Object.assign(new Node(), { tagName: 'DIALOG', open: true });
+  app.hit(dialog);
+  app.mutate(dialog, { attributeName: 'open' });
+  assert.equal(app.overlay.hidden, true, 'showModal without beforetoggle must restore the pointer before the next frame');
+  assert.equal(app.body.classes.has(hiddenClass), false);
+  app.flush();
+  assert.equal(app.overlay.hidden, true);
+  app.hit();
+  dialog.open = false;
+  app.mutate(dialog, { attributeName: 'open' });
+  app.flush();
+  assert.equal(app.overlay.hidden, false);
+  const popover = new Node();
+  popover.setAttribute('popover', 'auto');
+  const child = new Node();
+  popover.appendChild(child);
+  emit(app.document, 'beforetoggle', { newState: 'open' }, popover);
+  assert.equal(app.overlay.hidden, true);
+  app.hit(child);
+  emit(app.document, 'toggle', { newState: 'open' }, popover);
+  app.flush();
+  app.pointer();
+  assert.equal(app.overlay.hidden, true);
+  assert.equal(child.classes.has(hiddenClass), false);
+  app.hit();
+  emit(app.document, 'toggle', { newState: 'closed' }, popover);
+  app.flush();
+  assert.equal(app.overlay.hidden, false);
+  app.close();
+});
+
 test('same-target movement updates coordinates without repeated style reads or class churn', () => {
   const app = setup();
   app.pointer();
@@ -372,6 +443,8 @@ test('CSS provides static themed beams and caret contrast outside the animation-
   assert.match(staticCss, /--aureon-caret-color: #c7ff00/);
   assert.match(staticCss, /--aureon-caret-color: #476500/);
   assert.match(staticCss, /aureon-cursor-selecting \*\s*\{\s*cursor: var\(--aureon-cursor-text\), text !important/);
+  assert.match(staticCss, /dialog::backdrop, :root \[popover\]::backdrop/);
+  assert.match(staticCss, /:is\(dialog\[open\], \[popover\]\)::backdrop \{ cursor: var\(--aureon-cursor\), default/);
   assert.doesNotMatch(staticCss, /prefers-reduced-motion/);
   assert.doesNotMatch(source, /aureon-cursor-text-/,'Only native text cursors should be visible during selection');
 });
