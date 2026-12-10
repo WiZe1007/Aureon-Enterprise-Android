@@ -1,5 +1,6 @@
 (() => {
-  const key = 'aureon-site-theme';
+  // The website and platform share a preference written only by their buttons.
+  const key = 'aureon-theme-choice';
   const root = document.documentElement;
   const toggles = Array.from(document.querySelectorAll('[data-theme-toggle]'));
   const labels = {
@@ -15,7 +16,7 @@
   function readTheme(fallback = 'dark') {
     try {
       const saved = localStorage.getItem(key);
-      return valid(saved) ? saved : 'dark';
+      return valid(saved) ? saved : fallback;
     } catch { return fallback; }
   }
 
@@ -55,5 +56,5 @@
     applyTheme(valid(event.newValue) ? event.newValue : 'dark');
   });
   window.addEventListener('pageshow', () => applyTheme(readTheme(current || 'dark')));
-  applyTheme(valid(root.dataset.theme) ? root.dataset.theme : readTheme());
+  applyTheme(readTheme());
 })();

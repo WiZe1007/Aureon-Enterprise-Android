@@ -1,35 +1,41 @@
-import React, {createContext, useCallback, useContext, useEffect, useMemo, useState} from 'react';
+import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {useI18n} from './i18n.jsx';
 
 const ThemeContext = createContext(null);
-const key = 'aureon.crm.theme';
+// Shared with the website; only an explicit theme-button choice writes this key.
+// Older automatic or independently saved preferences do not change the default.
+const key = 'aureon-theme-choice';
 const valid = value => value === 'light' || value === 'dark';
-const read = fallback => { try { const value = localStorage.getItem(key); return valid(value) ? value : 'dark'; } catch { return fallback; } };
+const read = (fallback = 'dark') => { try { const value = localStorage.getItem(key); return valid(value) ? value : fallback; } catch { return fallback; } };
 
 export function ThemeProvider({children}) {
-  const [theme, updateTheme] = useState(() => valid(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : read('dark'));
-  const setTheme = useCallback(next => {
+  const [theme, updateTheme] = useState(() => read('dark'));
+  const currentTheme = useRef(theme);
+  const applyTheme = useCallback(next => {
     if (!valid(next)) return;
+    currentTheme.current = next;
     document.documentElement.dataset.theme = next;
     document.documentElement.style.colorScheme = next;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f4f5ef' : '#090b0a');
-    try { localStorage.setItem(key, next); } catch { /* The visible preference still works. */ }
     updateTheme(next);
   }, []);
+  const setTheme = useCallback(next => {
+    if (!valid(next)) return;
+    applyTheme(next);
+    try { localStorage.setItem(key, next); } catch { /* Keep the explicit choice for this page even if storage is unavailable. */ }
+  }, [applyTheme]);
   useEffect(() => {
-    const apply = next => {
-      document.documentElement.dataset.theme = next;
-      document.documentElement.style.colorScheme = next;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f4f5ef' : '#090b0a');
-      updateTheme(next);
+    applyTheme(currentTheme.current);
+    const storage = event => {
+      if (event.key !== key && event.key !== null) return;
+      try { if (event.storageArea && event.storageArea !== localStorage) return; } catch { return; }
+      applyTheme(event.key === key && valid(event.newValue) ? event.newValue : 'dark');
     };
-    apply(theme);
-    const storage = event => { if (event.key === key || event.key === null) apply(valid(event.newValue) ? event.newValue : 'dark'); };
-    const restored = () => apply(read(document.documentElement.dataset.theme || 'dark'));
+    const restored = () => applyTheme(read(currentTheme.current));
     window.addEventListener('storage', storage);
     window.addEventListener('pageshow', restored);
     return () => { window.removeEventListener('storage', storage); window.removeEventListener('pageshow', restored); };
-  }, []);
+  }, [applyTheme]);
   const value = useMemo(() => ({theme, setTheme}), [theme, setTheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
