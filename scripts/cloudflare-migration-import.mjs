@@ -159,9 +159,15 @@ async function repositorySchema(manifest) {
   const legacyConsoleSchema = sourceColumns ? knownConsoleColumns
     .filter(column => !sourceColumns.has(column))
     .map(column => `ALTER TABLE consoles DROP COLUMN ${quoteMigrationIdentifier(column)};`).join('\n') : '';
+  // Preserve older snapshots using only fixed local schema statements.
+  const userColumns = tables.find(table => table?.name === 'users')?.columns;
+  const legacyAvatarSchema = [
+    !tables.some(table => table?.name === 'profile_avatars') ? 'DROP TABLE profile_avatars;' : '',
+    Array.isArray(userColumns) && !userColumns.some(column => column?.name === 'avatar_version') ? 'ALTER TABLE users DROP COLUMN avatar_version;' : ''
+  ].filter(Boolean).join('\n');
   // Pre-Telegram snapshots omit only this trusted local journal migration.
   const hasTelegramJournal = tables.some(table => table?.name === 'telegram_notification_deliveries');
-  return `${schema}\n${legacyConsoleSchema}${hasTelegramJournal ? `\n${await readFile(telegramSchema, 'utf8')}` : ''}`;
+  return `${schema}\n${legacyConsoleSchema}\n${legacyAvatarSchema}${hasTelegramJournal ? `\n${await readFile(telegramSchema, 'utf8')}` : ''}`;
 }
 
 /**

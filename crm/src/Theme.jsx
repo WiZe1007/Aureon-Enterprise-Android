@@ -2,6 +2,7 @@ import React, {createContext, useCallback, useContext, useEffect, useMemo, useSt
 import {useI18n} from './i18n.jsx';
 
 const ThemeContext = createContext(null);
+export const useTheme = () => useContext(ThemeContext);
 const valid = value => value === 'light' || value === 'dark';
 
 export function ThemeProvider({children}) {

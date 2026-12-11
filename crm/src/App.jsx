@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api, invalidateSessionRequests } from './api.js';
 import Auth from './Auth.jsx';
+import Avatar from './Avatar.jsx';
 import Dashboard, { ConsoleTable, ActivityList } from './Dashboard.jsx';
 import ConsoleDetail from './ConsoleDetail.jsx';
 import WorkspaceSettings from './WorkspaceSettings.jsx';
@@ -9,7 +10,7 @@ import { Icon, BrandMark } from './icons.jsx';
 import { useI18n, LanguageSelect } from './i18n.jsx';
 import { ThemeToggle } from './Theme.jsx';
 import { sameSessionIdentity, subscribeSessionChanges } from './session-sync.js';
-import { formatDate, initials, dateToday } from './utils.js';
+import { formatDate, dateToday } from './utils.js';
 import { ApplicationsView, PaymentsView, ClientsView, ClientDetail, CalendarView, NotificationsView } from './workspace-tools.jsx';
 import './workspace-tools.css';
 
@@ -22,7 +23,7 @@ const views = {
   calendar: ['Calendar', 'Partnership calendar', 'Recorded application milestones and payment due dates.'],
   notifications: ['Notifications', 'Your updates', 'Stay informed and keep track of unread partnership updates.'],
   activity: ['Activity', 'Workspace activity', 'Every milestone, decision and update in one timeline.'],
-  settings: ['Settings', 'Workspace settings', 'Your profile and payment preferences.']
+  settings: ['Settings', 'Account settings', 'Manage your profile, appearance and security.']
 };
 const nav = [['overview', 'home'], ['consoles', 'layers'], ['applications', 'grid'], ['payments', 'wallet'], ['clients', 'users'], ['calendar', 'calendar'], ['activity', 'activity']];
 const detailTabs = ['overview', 'applications', 'payments', 'history', 'attachments'];
@@ -252,7 +253,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <a href="#settings" onClick={event => { if (!plainNavigation(event)) return; event.preventDefault(); navigate('settings'); }} className={`sidebar-link${activeView === 'settings' ? ' active' : ''}`} aria-current={activeView === 'settings' ? 'page' : undefined}><Icon name="settings" size={21} /><span>{t('Settings')}</span></a>
         <a className="sidebar-link" href="https://t.me/AureonEnterprise" target="_blank" rel="noreferrer"><Icon name="help" size={21} /><span>{t('Support')}</span><Icon className="sidebar-link-trailing" name="arrow-up-right" size={14} /></a>
-        <button className="profile-control" onClick={() => { setMobile(false); setModal('profile'); }}><span className="avatar">{initials(data?.user.name || user.name)}</span><span><strong>{data?.user.name || user.name}</strong><small>{t(team ? 'Aureon team' : 'Partner account')}</small></span><Icon name="chevron-down" size={15} /></button>
+        <button className="profile-control" onClick={() => { setMobile(false); setModal('profile'); }}><Avatar user={data?.user || user}/><span><strong>{data?.user.name || user.name}</strong><small>{t(team ? 'Aureon team' : 'Partner account')}</small></span><Icon name="chevron-down" size={15} /></button>
         <button className="logout-control" onClick={signOut}><Icon name="logout" size={21} /><span>{t('Sign out')}</span></button>
       </div>
     </aside>
@@ -271,7 +272,7 @@ export default function App() {
           <LanguageSelect />
           <button className="icon-button notification-button" onClick={() => navigate('notifications')} aria-label={`${t('Notifications')}${unread ? ` · ${t('{count} unread', { count: unread })}` : ''}`} title={t('Notifications')}><Icon name="bell" size={19} />{unread > 0 && <span className="notification-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</button>
           <span className="topbar-divider" aria-hidden="true" />
-          <button className="profile-avatar" onClick={() => { setMobile(false); setModal('profile'); }} aria-label={t('Open profile')} title={data?.user.name || user.name}><span className="avatar">{initials(data?.user.name || user.name)}</span></button>
+          <button className="profile-avatar" onClick={() => { setMobile(false); setModal('profile'); }} aria-label={t('Open profile')} title={data?.user.name || user.name}><Avatar user={data?.user || user}/></button>
         </div>
       </header>
       <main className="main-content" id="workspace-content" tabIndex={-1}>
@@ -290,7 +291,7 @@ export default function App() {
           {activeView === 'calendar' && <CalendarView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
           {activeView === 'notifications' && <NotificationsView data={data} onOpen={openRecord} onSaved={load} />}
           {activeView === 'activity' && <section className="panel full-activity"><div className="section-toolbar"><h2>{t('Activity history')}</h2><span className="count-label">{data.activity.length}</span></div><ActivityList activity={data.activity} consoles={data.consoles} onOpen={openRecord} limit={data.activity.length} /></section>}
-          {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} notify={notify} />}
+          {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} onSaved={next => { if (next) { setUser(next); setData(current => current ? {...current, user: next} : current); } else load(); }} notify={notify} />}
         </div>}
         <footer className="workspace-footer"><span>© {new Date().getFullYear()} Aureon Enterprise</span><button onClick={load} disabled={refreshing}><span className={`connection-dot ${loadError ? 'offline' : ''}`} />{t(refreshing ? 'Refreshing…' : 'Refresh workspace')}<Icon name="refresh" size={13} /></button></footer>
       </main>

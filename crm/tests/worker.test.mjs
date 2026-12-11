@@ -819,3 +819,34 @@ test('Worker screenshot submissions accept the full 5 MiB limit and preserve com
   assert.equal(committed.attachments.length, 1);
   assert.deepEqual(assertStatus(await owner.request(committed.attachments[0].downloadUrl), 200), png);
 });
+
+test('Worker profile avatars are private, bounded, versioned and atomically replaceable', async t => {
+  const {client, d1} = await fixture(t);
+  const owner = client(), other = client(), team = client();
+  await owner.register('photo-owner@example.com'); await other.register('photo-other@example.com'); await team.login();
+  const body = {mime: 'image/png', dataBase64: png.toString('base64'), version: null};
+  assertStatus(await owner.request('/api/profile/avatar', {method: 'PUT', body, csrf: false}), 403);
+  const first = assertStatus(await owner.request('/api/profile/avatar', {method: 'PUT', body}), 200).user;
+  assert.ok(first.avatarVersion); assert.match(first.avatarUrl, /^\/api\/users\/[^/]+\/avatar\?v=/);
+  const download = await owner.request(first.avatarUrl);
+  assert.equal(download.status, 200); assert.deepEqual(download.body, png);
+  assert.equal(download.headers.get('cache-control'), 'private, no-store');
+  assertStatus(await other.request(first.avatarUrl), 404);
+  assert.deepEqual(assertStatus(await team.request(first.avatarUrl), 200), png);
+  assert.equal(assertStatus(await owner.request('/api/auth/session'), 200).user.avatarUrl, first.avatarUrl);
+  assert.equal(assertStatus(await owner.request('/api/dashboard'), 200).user.avatarUrl, first.avatarUrl);
+  assertStatus(await owner.request('/api/profile/avatar', {method: 'PUT', body}), 409);
+  for (const invalid of [
+    {...body, mime: 'image/svg+xml'},
+    {...body, dataBase64: Buffer.from('invalid').toString('base64')},
+    {...body, dataBase64: Buffer.alloc(524289).toString('base64')},
+    {...body, userId: other.user.id}
+  ]) assertStatus(await owner.request('/api/profile/avatar', {method: 'PUT', body: {...invalid, version: first.avatarVersion}}), 422);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS n FROM profile_avatars').first()).n, 1);
+  const next = assertStatus(await owner.request('/api/profile/avatar', {method: 'PUT', body: {...body, version: first.avatarVersion}}), 200).user;
+  assert.notEqual(next.avatarVersion, first.avatarVersion);
+  assertStatus(await owner.request('/api/profile/avatar', {method: 'DELETE', body: {version: first.avatarVersion}}), 409);
+  const removed = assertStatus(await owner.request('/api/profile/avatar', {method: 'DELETE', body: {version: next.avatarVersion}}), 200).user;
+  assert.equal(removed.avatarUrl, null); assertStatus(await owner.request(first.avatarUrl), 404);
+  assert.equal((await d1.prepare('SELECT COUNT(*) AS n FROM profile_avatars').first()).n, 0);
+});

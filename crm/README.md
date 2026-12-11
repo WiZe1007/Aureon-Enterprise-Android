@@ -157,6 +157,9 @@ Requests and responses use JSON with camelCase fields. Errors use `{ "error": { 
 | PATCH | `/api/applications/:id` | Team; `{ application }` |
 | POST | `/api/consoles/:id/notes` | Own client or team; `{ body }` → `{ note }` |
 | PATCH | `/api/profile` | Own name, `paymentMethod`, `usdtAddress`, `paypalEmail`; `{ user }` |
+| PUT | `/api/profile/avatar` | Own `{ mime, dataBase64, version }`; validates and atomically saves a private profile thumbnail; `{ user }` |
+| DELETE | `/api/profile/avatar` | Own `{ version }`; removes the photo and restores initials; `{ user }` |
+| GET / HEAD | `/api/users/:id/avatar` | Own avatar or team access; authenticated image response with private, no-store caching |
 | POST | `/api/payments` | Team creates a bookkeeping record; `{ payment }` |
 | PATCH | `/api/payments/:id` | Team updates a record; cannot move it to another client or console |
 | PATCH | `/api/notifications/read` | `{ ids: [...] }` or `{ all: true }`; marks own visible notifications as read |
@@ -186,3 +189,5 @@ node --test crm/tests/*.test.mjs
 ```
 
 The test suite covers session rotation and revocation, password hashing and recovery, role restrictions, cross-client isolation, Origin and CSRF protection, rate limits, account/app status separation, calendar validation, payment recipient snapshots and precision, private uploads/downloads, resubmission, archives, notifications, conflict handling, schema migration, backups, CSV formula protection and request cancellation. Tests use temporary databases and do not make external requests or payments.
+
+Profile photos accept JPG, PNG or WebP files up to 5 MiB in the browser. A local center crop produces a 512 × 512 thumbnail before upload; the server accepts only verified PNG/JPEG/WebP bytes up to 512 KiB. Images are stored in a separate private `profile_avatars` table, so normal session and dashboard queries do not load image bytes. `users.avatar_version` supplies a versioned, authenticated URL and guards against stale replacements or removals. Profile and avatar updates never change sign-in credentials or payment details. Local SQLite upgrades to version 4; existing D1 installations require the one-time `cloudflare/migrations/profile-avatars.sql` migration before publishing the new API.

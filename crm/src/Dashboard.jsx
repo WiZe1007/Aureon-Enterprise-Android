@@ -1,10 +1,11 @@
+import Avatar from './Avatar.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import paypalMark from '../../paypal-mark.svg';
 import tetherMark from '../../tether-mark.svg';
 import { Select } from './Select.jsx';
 import { Icon, BrandMark } from './icons.jsx';
 import { useI18n } from './i18n.jsx';
-import { statusLabel, formatDate, money, initials, activityLabel, dateToday } from './utils.js';
+import { statusLabel, formatDate, money, activityLabel, dateToday } from './utils.js';
 import {
   ACCOUNT_STATUSES, APP_STATUSES, ArchiveFilter, CsvExport, EmptyState,
   Pagination, SortHeader, StatusBadge, archiveMatches, formatPayment,
@@ -97,7 +98,7 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
             <span className="console-icon"><BrandMark /></span><span className="record-link-copy"><strong className="record-name" title={record.name}>{record.name}</strong>
               <small className="record-identifier" title={record.googlePlayId || record.id}>ID: {record.googlePlayId || record.id.slice(0, 8)}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span>
           </button></td>
-          {team && <td className="record-client-cell"><span className="person"><span className="avatar small">{initials(client?.name)}</span><span className="record-client-name" title={client?.name || record.accountEmail}>{client?.name || record.accountEmail}</span></span></td>}
+          {team && <td className="record-client-cell"><span className="person"><Avatar user={client} className="small"/><span className="record-client-name" title={client?.name || record.accountEmail}>{client?.name || record.accountEmail}</span></span></td>}
           <td><StatusBadge status={record.status} /></td>
           {!compact && <td><div className="status-stack">{appStatuses.length ? appStatuses.map(value => <StatusBadge key={value} status={value} />) : <span className="muted">—</span>}</div></td>}
           <td><span className="terms">{record.price == null ? t('Not agreed yet') : money(record.price)}

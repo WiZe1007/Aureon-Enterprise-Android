@@ -1,3 +1,4 @@
+import { avatarFields } from './avatar-data.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -16,7 +17,7 @@ export function openStore(filename = process.env.AUREON_DB_PATH || defaultDbPath
   if (filename !== ':memory:') mkdirSync(dirname(resolve(filename)), { recursive: true });
   const db = new DatabaseSync(filename);
   const version = db.prepare('PRAGMA user_version').get().user_version;
-  if (version > 3) { db.close(); throw new Error('This database requires a newer Aureon CRM server.'); }
+  if (version > 4) { db.close(); throw new Error('This database requires a newer Aureon CRM server.'); }
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -71,6 +72,8 @@ export function openStore(filename = process.env.AUREON_DB_PATH || defaultDbPath
     CREATE INDEX IF NOT EXISTS activity_client ON activity(client_id, created_at);
   `);
   transaction(db, () => {
+    if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'avatar_version')) db.exec('ALTER TABLE users ADD COLUMN avatar_version TEXT');
+    db.exec(`CREATE TABLE IF NOT EXISTS profile_avatars (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, mime TEXT NOT NULL CHECK(mime IN ('image/png','image/jpeg','image/webp')), size INTEGER NOT NULL CHECK(size > 0 AND size <= 524288), contents BLOB NOT NULL, updated_at TEXT NOT NULL) STRICT;`);
     if (!db.prepare('PRAGMA table_info(consoles)').all().some(column => column.name === 'archived_at')) db.exec('ALTER TABLE consoles ADD COLUMN archived_at TEXT');
     if (!db.prepare('PRAGMA table_info(consoles)').all().some(column => column.name === 'account_type_provided')) db.exec('ALTER TABLE consoles ADD COLUMN account_type_provided INTEGER NOT NULL DEFAULT 1 CHECK(account_type_provided IN (0,1))');
     for (const column of ['contact_method', 'contact_value']) if (!db.prepare('PRAGMA table_info(consoles)').all().some(item => item.name === column)) db.exec(`ALTER TABLE consoles ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
@@ -87,7 +90,7 @@ export function openStore(filename = process.env.AUREON_DB_PATH || defaultDbPath
         activity_id TEXT NOT NULL REFERENCES activity(id) ON DELETE CASCADE,
         read_at TEXT NOT NULL, PRIMARY KEY(user_id, activity_id)
       ) STRICT;
-      PRAGMA user_version = 3;
+      PRAGMA user_version = 4;
     `);
   });
   return db;
@@ -105,7 +108,7 @@ export function activity(db, clientId, consoleId, actorId, kind, message) {
 
 export function publicUser(row) {
   if (!row) return null;
-  return { id: row.id, role: row.role, name: row.name, email: row.email, paymentMethod: row.payment_method,
+  return { ...avatarFields(row), id: row.id, role: row.role, name: row.name, email: row.email, paymentMethod: row.payment_method,
     usdtAddress: row.usdt_address, paypalEmail: row.paypal_email, isDemo: Boolean(row.is_demo), createdAt: row.created_at };
 }
 

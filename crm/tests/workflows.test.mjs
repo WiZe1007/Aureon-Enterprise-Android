@@ -209,9 +209,11 @@ test('version-one databases migrate without losing records and future schema ver
   const filename = join(directory, 'legacy.sqlite');
   const old = openStore(filename); await seedDemo(old);
   const originalId = old.prepare('SELECT id FROM consoles LIMIT 1').get().id;
-  old.exec('DROP TABLE attachments; DROP TABLE notification_reads; ALTER TABLE consoles DROP COLUMN archived_at; ALTER TABLE consoles DROP COLUMN account_type_provided; ALTER TABLE consoles DROP COLUMN contact_method; ALTER TABLE consoles DROP COLUMN contact_value; PRAGMA user_version=1;'); old.close();
+  old.exec('DROP TABLE attachments; DROP TABLE notification_reads; ALTER TABLE consoles DROP COLUMN archived_at; ALTER TABLE consoles DROP COLUMN account_type_provided; ALTER TABLE consoles DROP COLUMN contact_method; ALTER TABLE consoles DROP COLUMN contact_value; DROP TABLE profile_avatars; ALTER TABLE users DROP COLUMN avatar_version; PRAGMA user_version=1;'); old.close();
   const migrated = openStore(filename);
-  assert.equal(migrated.prepare('PRAGMA user_version').get().user_version, 3);
+  assert.equal(migrated.prepare('PRAGMA user_version').get().user_version, 4);
+  assert.equal(migrated.prepare('SELECT avatar_version FROM users LIMIT 1').get().avatar_version, null);
+  assert.equal(migrated.prepare('SELECT COUNT(*) AS n FROM profile_avatars').get().n, 0);
   assert.equal(migrated.prepare('SELECT COUNT(*) AS count FROM consoles').get().count, 8);
   assert.equal(migrated.prepare('SELECT archived_at FROM consoles WHERE id=?').get(originalId).archived_at, null);
   assert.deepEqual({ ...migrated.prepare('SELECT account_type_provided,contact_method,contact_value FROM consoles WHERE id=?').get(originalId) }, { account_type_provided: 1, contact_method: '', contact_value: '' });
@@ -326,4 +328,49 @@ test('console collaboration contacts normalize valid channels and reject invalid
   const onBehalf = await team.request('/consoles', 'POST', { clientId: owner.user.id, dealType: 'rent', submissionScreenshot: file() });
   assert.equal(onBehalf.status, 201, JSON.stringify(onBehalf.data));
   assert.equal(onBehalf.data.console.contactValue, owner.user.email, 'A team-created submission defaults to the client email.');
+});
+
+test('profile photos persist across sessions, replace and remove atomically, and enforce private access', async t => {
+  const {owner, other, team, db} = await workspace(t);
+  const photo = {mime: 'image/png', dataBase64: png.toString('base64'), version: null};
+  assert.equal((await owner.request('/profile/avatar', 'PUT', photo, {'X-CSRF-Token': 'wrong'})).status, 403);
+  const uploaded = await owner.request('/profile/avatar', 'PUT', photo);
+  assert.equal(uploaded.status, 200, JSON.stringify(uploaded.data));
+  const first = uploaded.data.user;
+  assert.ok(first.avatarVersion); assert.ok(first.avatarUrl.startsWith(`/api/users/${owner.user.id}/avatar?v=`));
+  const downloaded = await owner.request(first.avatarUrl.replace('/api', ''));
+  assert.equal(downloaded.status, 200); assert.deepEqual(downloaded.bytes, png);
+  assert.equal(downloaded.headers.get('content-type'), 'image/png');
+  assert.equal(downloaded.headers.get('cache-control'), 'private, no-store');
+  assert.equal((await other.request(first.avatarUrl.replace('/api', ''))).status, 404);
+  assert.deepEqual((await team.request(first.avatarUrl.replace('/api', ''))).bytes, png);
+  assert.equal((await owner.request('/auth/session')).data.user.avatarUrl, first.avatarUrl);
+  assert.equal((await owner.request('/dashboard')).data.user.avatarUrl, first.avatarUrl);
+  assert.equal((await owner.request('/profile/avatar', 'PUT', photo)).status, 409);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM profile_avatars').get().n, 1);
+  const replaced = await owner.request('/profile/avatar', 'PUT', {...photo, version: first.avatarVersion});
+  assert.equal(replaced.status, 200); assert.notEqual(replaced.data.user.avatarVersion, first.avatarVersion);
+  assert.equal((await owner.request('/profile/avatar', 'DELETE', {version: first.avatarVersion})).status, 409);
+  const removed = await owner.request('/profile/avatar', 'DELETE', {version: replaced.data.user.avatarVersion});
+  assert.equal(removed.status, 200); assert.equal(removed.data.user.avatarUrl, null);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM profile_avatars').get().n, 0);
+  assert.equal((await owner.request(first.avatarUrl.replace('/api', ''))).status, 404);
+});
+
+test('invalid profile photos never replace the saved image and revoked upload sessions cannot commit', async t => {
+  const state = await workspace(t); const {owner, db} = state;
+  const original = (await owner.request('/profile/avatar', 'PUT', {mime: 'image/png', dataBase64: png.toString('base64'), version: null})).data.user;
+  for (const body of [
+    {mime: 'image/svg+xml', dataBase64: Buffer.from('<svg/>').toString('base64')},
+    {mime: 'image/png', dataBase64: Buffer.from('not an image').toString('base64')},
+    {mime: 'image/png', dataBase64: Buffer.alloc(524289).toString('base64')},
+    {mime: 'image/png', dataBase64: png.toString('base64'), userId: 'somebody-else'}
+  ]) {
+    const result = await owner.request('/profile/avatar', 'PUT', {...body, version: original.avatarVersion});
+    assert.equal(result.status, 422); assert.equal((await owner.request('/auth/session')).data.user.avatarVersion, original.avatarVersion);
+  }
+  const pending = await beginStreamedRequest(state, owner, '/profile/avatar', 'PUT', {mime: 'image/png', dataBase64: png.toString('base64'), version: original.avatarVersion});
+  db.prepare('DELETE FROM sessions WHERE user_id=?').run(owner.user.id);
+  assert.equal((await pending.finish()).status, 401);
+  assert.equal(db.prepare('SELECT avatar_version FROM users WHERE id=?').get(owner.user.id).avatar_version, original.avatarVersion);
 });

@@ -355,23 +355,24 @@ export function ProfileForm({ user, onClose, onSaved, notify }) {
     event.preventDefault(); if (form.busy) return;
     const errors = {};
     if (v.name.trim().length < 2) errors.name = 'Enter your name with at least 2 characters.';
-    if (v.paymentMethod === 'usdt_trc20' && !v.usdtAddress.trim()) errors.usdtAddress = 'Enter your USDT TRC20 address.';
-    if (v.paymentMethod === 'paypal' && !emailValid(v.paypalEmail)) errors.paypalEmail = 'Enter a valid PayPal email address.';
+    if (user.role === 'client' && v.paymentMethod === 'usdt_trc20' && !v.usdtAddress.trim()) errors.usdtAddress = 'Enter your USDT TRC20 address.';
+    if (user.role === 'client' && v.paymentMethod === 'paypal' && !emailValid(v.paypalEmail)) errors.paypalEmail = 'Enter a valid PayPal email address.';
     form.setErrors(errors);
     if (Object.keys(errors).length) { form.setError('Please check the highlighted fields.'); focusFirstInvalid(event.currentTarget); return; }
     form.setBusy(true); form.setError('');
     try {
-      const result = await api('/profile', { method: 'PATCH', body: { name: v.name.trim(), paymentMethod: v.paymentMethod || null, ...(v.paymentMethod === 'usdt_trc20' ? { usdtAddress: v.usdtAddress.trim() } : v.paymentMethod === 'paypal' ? { paypalEmail: v.paypalEmail.trim() } : {}) } });
+      const result = await api('/profile', { method: 'PATCH', body: { name: v.name.trim(), ...(user.role === 'client' ? {paymentMethod: v.paymentMethod || null, ...(v.paymentMethod === 'usdt_trc20' ? { usdtAddress: v.usdtAddress.trim() } : v.paymentMethod === 'paypal' ? { paypalEmail: v.paypalEmail.trim() } : {})} : {}) } });
       onSaved?.(result); onClose?.(); notify?.(t('Profile updated.'));
     } catch (error) { form.fail(error); } finally { form.setBusy(false); }
   };
-  return <ModalFrame title={t('Profile & payout preferences')} onClose={onClose} busy={form.busy} dirty={form.dirty}>
+  return <ModalFrame title={t(user.role === 'team' ? 'Edit profile' : 'Profile & payout preferences')} onClose={onClose} busy={form.busy} dirty={form.dirty}>
     <form ref={form.ref} onSubmit={submit} noValidate><FormFeedback error={form.error} /><div className="form-grid">
       <Field label={t('Full name')} error={form.errors.name} wide><input className="input" value={v.name} onChange={event => form.change('name', event.target.value)} disabled={form.busy} maxLength={100} autoComplete="name" required /></Field>
       <Field label={t('Email')} hint={t('Your sign-in email.')} wide><input className="input" type="email" value={user.email} readOnly /></Field>
-      <Field label={t('Preferred payout method')} error={form.errors.paymentMethod} wide><Select className="select" value={v.paymentMethod} onChange={event => form.change('paymentMethod', event.target.value)} disabled={form.busy}><option value="">{t('Choose later')}</option><option value="usdt_trc20">USDT · TRC20</option><option value="paypal">PayPal</option></Select></Field>
+      {user.role === 'client' ? <><Field label={t('Preferred payout method')} error={form.errors.paymentMethod} wide><Select className="select" value={v.paymentMethod} onChange={event => form.change('paymentMethod', event.target.value)} disabled={form.busy}><option value="">{t('Choose later')}</option><option value="usdt_trc20">USDT · TRC20</option><option value="paypal">PayPal</option></Select></Field>
       {v.paymentMethod === 'usdt_trc20' ? <Field label={t('USDT TRC20 address')} error={form.errors.usdtAddress} hint={t('Use an address on the TRON (TRC20) network.')} wide><input className="input" value={v.usdtAddress} onChange={event => form.change('usdtAddress', event.target.value)} disabled={form.busy} autoComplete="off" maxLength={100} required /></Field> : null}
       {v.paymentMethod === 'paypal' ? <Field label={t('PayPal email')} error={form.errors.paypalEmail} wide><input className="input" type="email" value={v.paypalEmail} onChange={event => form.change('paypalEmail', event.target.value)} disabled={form.busy} autoComplete="email" maxLength={254} required /></Field> : null}
+      </> : null}
     </div><div className="modal-footer"><ModalDismissButton type="button" className="btn btn-secondary" disabled={form.busy}>{t('Cancel')}</ModalDismissButton><button className="btn btn-primary" type="submit" disabled={form.busy}><Icon name={form.busy ? 'clock' : 'check'} />{t(form.busy ? 'Saving…' : 'Save preferences')}</button></div></form>
   </ModalFrame>;
 }

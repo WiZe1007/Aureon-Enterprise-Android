@@ -339,3 +339,27 @@ test('default repository schema variants still reject unexpected console columns
     await assertNoPartial(root);
   }
 });
+
+test('profile avatars round-trip in typed backups and pre-avatar snapshots remain restorable', async t => {
+  const root = await setup(t);
+  const core = await readFile(new URL('../../drizzle/0000_aureon.sql', import.meta.url), 'utf8');
+  for (const legacy of [false, true]) {
+    const bytes = Buffer.from([137,80,78,71,13,10,26,10,0,255,128]);
+    const data = fixture(db => {
+      db.prepare('INSERT INTO users(id,role,name,email,password_hash,created_at,avatar_version) VALUES(?,?,?,?,?,?,?)').run('photo-user', 'client', 'Photo Partner', 'photo@example.com', 'retained-hash', '2026-12-11T09:00:00.000Z', 'photo-version');
+      if (legacy) db.exec('DROP TABLE profile_avatars; ALTER TABLE users DROP COLUMN avatar_version;');
+      else db.prepare('INSERT INTO profile_avatars(user_id,mime,size,contents,updated_at) VALUES(?,?,?,?,?)').run('photo-user', 'image/png', bytes.length, bytes, '2026-12-11T09:00:00.000Z');
+    }, core);
+    const backup = await createCloudflareMigrationBackup({manifest:data.manifest, foreignKeyCheck:data.foreignKeyCheck, pagesForTable:async name=>data.pages.get(name), outputDirectory:join(root,legacy?'legacy-profile':'current-profile')});
+    const restored = new DatabaseSync(backup.databasePath);
+    try {
+      assert.equal(restored.prepare('SELECT email FROM users').get().email, 'photo@example.com');
+      assert.deepEqual(restored.prepare('PRAGMA foreign_key_check').all(), []);
+      if (legacy) assert.equal(restored.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name='profile_avatars'").get().n,0);
+      else {
+        assert.equal(restored.prepare('SELECT avatar_version FROM users').get().avatar_version,'photo-version');
+        assert.deepEqual(Buffer.from(restored.prepare('SELECT contents FROM profile_avatars').get().contents),bytes);
+      }
+    } finally { restored.close(); }
+  }
+});

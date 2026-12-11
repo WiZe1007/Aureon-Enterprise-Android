@@ -1,3 +1,4 @@
+import { avatarData, checkAvatarVersion } from './avatar-data.mjs';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -222,6 +223,31 @@ export function createCrmServer(options = {}) {
     }
     const user = auth(session, request);
     if (!['GET', 'HEAD'].includes(method)) csrf(request, session);
+    const avatarMatch = pathname.match(/^\/api\/users\/([^/]+)\/avatar$/);
+    if (avatarMatch && ['GET', 'HEAD'].includes(method)) {
+      if (user.role !== 'team' && avatarMatch[1] !== user.id) notFound();
+      const photo = db.prepare('SELECT mime,size,contents FROM profile_avatars WHERE user_id=?').get(avatarMatch[1]);
+      if (!photo) notFound();
+      response.writeHead(200, { 'Content-Type': photo.mime, 'Content-Length': String(photo.size), 'Content-Disposition': 'inline', 'Cache-Control': 'private, no-store' });
+      response.end(method === 'HEAD' ? undefined : Buffer.from(photo.contents)); return;
+    }
+    if (pathname === '/api/profile/avatar' && ['PUT', 'DELETE'].includes(method)) {
+      limit(`avatar:${user.id}`, 20, 3600000);
+      const body = await readJson(request, 1024 * 1024);
+      const photo = method === 'PUT' ? avatarData(body, {allowFields, attachmentData, invalid, ApiError}) : null;
+      if (!photo) allowFields(body, ['version']);
+      transaction(db, () => {
+        const freshSession = getSession(request);
+        const current = auth(freshSession, request); csrf(request, freshSession);
+        if (current.id !== user.id) throw new ApiError(401, 'auth_required', 'Please sign in to continue.');
+        checkAvatarVersion(body, current, ApiError);
+        if (photo) db.prepare('INSERT INTO profile_avatars(user_id,mime,size,contents,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET mime=excluded.mime,size=excluded.size,contents=excluded.contents,updated_at=excluded.updated_at')
+          .run(user.id, photo.mime, photo.bytes.length, photo.bytes, nowIso());
+        else db.prepare('DELETE FROM profile_avatars WHERE user_id=?').run(user.id);
+        db.prepare('UPDATE users SET avatar_version=? WHERE id=?').run(photo ? newId() : null, user.id);
+      });
+      json(response, 200, {user: publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(user.id))}); return;
+    }
     if (method === 'GET' && pathname === '/api/auth/sessions') {
       const rows = db.prepare('SELECT * FROM sessions WHERE user_id=? AND expires_at>? ORDER BY created_at DESC').all(user.id, Date.now());
       json(response, 200, { sessions: rows.map(row => ({ id: digest(row.cookie_hash), current: row.cookie_hash === session.cookie_hash,

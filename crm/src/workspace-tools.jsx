@@ -1,3 +1,4 @@
+import Avatar from './Avatar.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Select } from './Select.jsx';
 import { Icon } from './icons.jsx';
@@ -5,7 +6,7 @@ import { useI18n } from './i18n.jsx';
 import { ModalFrame } from './RecordForms.jsx';
 import { api } from './api.js';
 import ClientAccess from './ClientAccess.jsx';
-import { statusLabel, statusTone, formatDate, initials, downloadCsv, dateToday, activityLabel } from './utils.js';
+import { statusLabel, statusTone, formatDate, downloadCsv, dateToday, activityLabel } from './utils.js';
 
 export const ACCOUNT_STATUSES = ['account_review', 'account_approved', 'account_rejected'];
 export const APP_STATUSES = ['app_preparing', 'app_moderation', 'app_live', 'app_rejected', 'app_banned'];
@@ -189,7 +190,7 @@ export function ClientsView({ data, query = '', onClearQuery, onOpenClient, onVi
     </div><div className="table-scroll" role="region" aria-label={t('Clients')} tabIndex={0}><table className="records-table"><thead><tr>
       <SortHeader label="Client" field="name" table={table} /><SortHeader label="Email" field="email" table={table} /><SortHeader label="Active consoles" field="consoles" table={table} /><th scope="col">{t('Payment method')}</th><SortHeader label="Joined" field="joined" table={table} /><th scope="col">{t('Actions')}</th>
     </tr></thead><tbody>{table.visible.map(client => <tr key={client.id}>
-      <td className="record-client-cell"><button className="person client-record-link" title={client.name} onClick={() => onOpenClient(client.id)}><span className="avatar">{initials(client.name)}</span><strong className="record-client-name" title={client.name}>{client.name}</strong></button></td><td className="record-email-cell"><span className="record-email" title={client.email}>{client.email}</span></td><td>{data.consoles.filter(record => record.clientId === client.id && !record.archivedAt).length}</td>
+      <td className="record-client-cell"><button className="person client-record-link" title={client.name} onClick={() => onOpenClient(client.id)}><Avatar user={client}/><strong className="record-client-name" title={client.name}>{client.name}</strong></button></td><td className="record-email-cell"><span className="record-email" title={client.email}>{client.email}</span></td><td>{data.consoles.filter(record => record.clientId === client.id && !record.archivedAt).length}</td>
       <td>{client.paymentMethod === 'paypal' ? 'PayPal' : client.paymentMethod === 'usdt_trc20' ? 'USDT TRC20' : t('Not set')}</td><td>{formatDate(client.createdAt)}</td>
       <td><div className="table-row-actions"><button className="text-link" onClick={() => onOpenClient(client.id)}>{t('Client details')}</button><button className="text-link" onClick={() => onViewConsoles(client.id)}>{t('View consoles')}<Icon name="arrow-right" size={15} /></button></div></td>
     </tr>)}</tbody></table></div>{!rows.length && <EmptyState icon="users" title={data.clients?.length ? 'No clients found.' : 'No clients yet'}
@@ -207,7 +208,7 @@ export function ClientDetail({ client, data, user, onClose, onViewConsoles, onOp
   const payments = data.payments.filter(payment => payment.clientId === client.id);
   const totals = (status, currency) => payments.filter(payment => payment.status === status && payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
   return <ModalFrame title={client.name} onClose={onClose} drawer busy={accessBusy} dirty={accessDirty}>
-    <div className="client-summary"><span className="avatar large">{initials(client.name)}</span><div><p>{client.email}</p><small>{t('Joined')}: {formatDate(client.createdAt)}</small></div></div>
+    <div className="client-summary"><Avatar user={client} className="large"/><div><p>{client.email}</p><small>{t('Joined')}: {formatDate(client.createdAt)}</small></div></div>
     <ClientAccess key={client.id} client={client} user={user} onSaved={onSaved} notify={notify} onBusyChange={setAccessBusy} onDirtyChange={setAccessDirty} />
     <section className="detail-section"><h3>{t('Payment details')}</h3><dl className="detail-grid"><div><dt>{t('Preferred payout method')}</dt><dd>{client.paymentMethod === 'paypal' ? 'PayPal' : client.paymentMethod ? 'USDT TRC20' : t('Not set')}</dd></div><div><dt>{t('PayPal email')}</dt><dd>{client.paypalEmail || '—'}</dd></div><div><dt>{t('USDT TRC20 address')}</dt><dd>{client.usdtAddress || '—'}</dd></div></dl></section>
     <section className="client-payment-summary"><div><span>{t('Total paid')}</span><strong>{formatPayment(totals('paid', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('paid', 'USD'), 'USD', locale)} PayPal</small></div><div><span>{t('Scheduled payouts')}</span><strong>{formatPayment(totals('pending', 'USDT'), 'USDT', locale)}</strong><small>{formatPayment(totals('pending', 'USD'), 'USD', locale)} PayPal</small></div></section>

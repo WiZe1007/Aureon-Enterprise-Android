@@ -228,3 +228,18 @@ one cooperation contact. Screenshots commit with the submission before its
 notification event. Contact details remain behind CRM authentication and are
 not included in Telegram channel notifications. Unspecified Google account
 metadata remains unknown; existing account types retain their prior values.
+
+## Profile photos and settings
+
+On 11 December 2026, the additive `cloudflare/migrations/profile-avatars.sql`
+migration was applied after confirming that `users.avatar_version` and
+`profile_avatars` did not exist. It preserves existing users and credentials.
+Do not replay its ALTER statement on an upgraded database.
+
+The settings page prepares a 512 × 512 thumbnail locally from JPG, PNG or WebP
+photos up to 5 MiB. The API validates image signatures, bounds thumbnails to
+512 KiB and atomically updates the private image row and profile version.
+Only the owner can change their photo; authenticated owners and team members
+can read permitted avatar URLs. Normal user/session queries exclude image bytes.
+Console attachments remain in private R2. Typed backups include avatar bytes,
+and the importer retains compatibility with snapshots predating avatars.

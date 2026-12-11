@@ -1,3 +1,4 @@
+import { avatarFields } from './avatar-data.mjs';
 export const nowIso = () => new Date().toISOString();
 export const newId = () => crypto.randomUUID();
 export function businessDate(value = new Date(), timeZone = 'Europe/Kyiv') {
@@ -12,7 +13,7 @@ export async function activity(db, clientId, consoleId, actorId, kind, message) 
 
 export function publicUser(row) {
   if (!row) return null;
-  return { id: row.id, role: row.role, name: row.name, email: row.email, paymentMethod: row.payment_method,
+  return { ...avatarFields(row), id: row.id, role: row.role, name: row.name, email: row.email, paymentMethod: row.payment_method,
     usdtAddress: row.usdt_address, paypalEmail: row.paypal_email, isDemo: Boolean(row.is_demo), createdAt: row.created_at };
 }
 

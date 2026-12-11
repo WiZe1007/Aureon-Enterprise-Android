@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
       name TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
       payment_method TEXT CHECK(payment_method IN ('usdt_trc20','paypal')),
       usdt_address TEXT NOT NULL DEFAULT '', paypal_email TEXT NOT NULL DEFAULT '',
-      is_demo INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+      is_demo INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, avatar_version TEXT
     ) STRICT;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS sessions (
@@ -91,3 +91,11 @@ CREATE TABLE team_setup (id INTEGER PRIMARY KEY CHECK(id=1), user_id TEXT NOT NU
 CREATE TABLE attachment_cleanup (object_key TEXT PRIMARY KEY, created_at TEXT NOT NULL) STRICT;
 --> statement-breakpoint
 CREATE INDEX attachment_cleanup_date ON attachment_cleanup(created_at);
+
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS profile_avatars (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  mime TEXT NOT NULL CHECK(mime IN ('image/png','image/jpeg','image/webp')),
+  size INTEGER NOT NULL CHECK(size > 0 AND size <= 524288),
+  contents BLOB NOT NULL, updated_at TEXT NOT NULL
+) STRICT;

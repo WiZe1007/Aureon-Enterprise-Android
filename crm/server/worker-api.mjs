@@ -1,3 +1,4 @@
+import { avatarData, checkAvatarVersion } from './avatar-data.mjs';
 import { transaction, activity, newId, nowIso, businessDate, publicUser, publicConsole, publicApplication, publicPayment, listActivity, listNotes, listAttachments, notifications, notificationScope } from './worker-store.mjs';
 import { ApiError, invalid, text, email, choice, date, money, safeUrl, tronAddress, hashPassword, verifyPassword, token, digest, equals, readJson, allowFields, attachmentData } from './worker-security.mjs';
 import { verifiedProxyIp } from './worker-proxy.mjs';
@@ -242,6 +243,32 @@ export function createWorkerApi(options = {}) {
         await bucket.put(objectKey, screenshot.bytes, { httpMetadata: { contentType: screenshot.mime } });
         return await callback({ ...screenshot, id, objectKey });
       } catch (error) { await cleanObject(objectKey); throw error; }
+    }
+    const avatarMatch = pathname.match(/^\/api\/users\/([^/]+)\/avatar$/);
+    if (avatarMatch && ['GET', 'HEAD'].includes(method)) {
+      if (user.role !== 'team' && avatarMatch[1] !== user.id) notFound();
+      const photo = await db.prepare('SELECT mime,size,contents FROM profile_avatars WHERE user_id=?').get(avatarMatch[1]);
+      if (!photo) notFound();
+      responseHeaders.set('Content-Type', photo.mime);
+      responseHeaders.set('Content-Length', String(photo.size));
+      responseHeaders.set('Content-Disposition', 'inline');
+      responseHeaders.set('Cache-Control', 'private, no-store');
+      return new Response(method === 'HEAD' ? null : Buffer.from(photo.contents), {status: 200, headers: responseHeaders});
+    }
+    if (pathname === '/api/profile/avatar' && ['PUT', 'DELETE'].includes(method)) {
+      await limit(`avatar:${user.id}`, 20, 3600000);
+      const body = await readJson(request, 1024 * 1024);
+      const photo = method === 'PUT' ? avatarData(body, {allowFields, attachmentData, invalid, ApiError}) : null;
+      if (!photo) allowFields(body, ['version']);
+      await mutate(async () => {
+        const current = await db.prepare('SELECT * FROM users WHERE id=?').get(user.id);
+        checkAvatarVersion(body, current, ApiError);
+        if (photo) await db.prepare('INSERT INTO profile_avatars(user_id,mime,size,contents,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET mime=excluded.mime,size=excluded.size,contents=excluded.contents,updated_at=excluded.updated_at')
+          .run(user.id, photo.mime, photo.bytes.length, photo.bytes, nowIso());
+        else await db.prepare('DELETE FROM profile_avatars WHERE user_id=?').run(user.id);
+        await db.prepare('UPDATE users SET avatar_version=? WHERE id=?').run(photo ? newId() : null, user.id);
+      });
+      return json(200, {user: publicUser(await db.prepare('SELECT * FROM users WHERE id=?').get(user.id))});
     }
     const telegramConnectionTest = method === 'POST' && pathname === '/api/admin/telegram/test';
     const telegramConnectionStatus = method === 'GET' && pathname === '/api/admin/telegram/status';

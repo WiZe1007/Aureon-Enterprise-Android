@@ -3,11 +3,16 @@ import {api} from './api.js';
 import {Field} from './RecordForms.jsx';
 import {LanguageSelect, useI18n} from './i18n.jsx';
 import {Icon} from './icons.jsx';
-import {formatDate, initials} from './utils.js';
+import {formatDate} from './utils.js';
+import ProfilePhoto from './ProfilePhoto.jsx';
+import {useTheme} from './Theme.jsx';
+import paypalMark from '../../paypal-mark.svg';
+import tetherMark from '../../tether-mark.svg';
 import './settings.css';
 
-export default function WorkspaceSettings({user, onEditProfile, notify}) {
+export default function WorkspaceSettings({user, onEditProfile, onSaved, notify}) {
   const {t} = useI18n();
+  const {theme, setTheme} = useTheme();
   const [sessions, setSessions] = useState([]);
   const [sessionError, setSessionError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -46,23 +51,33 @@ export default function WorkspaceSettings({user, onEditProfile, notify}) {
 
   const recipient = user.paymentMethod === 'paypal' ? user.paypalEmail : user.paymentMethod === 'usdt_trc20' ? user.usdtAddress : '';
   return <div className="settings-layout">
-    <section className="panel settings-panel">
-      <div className="settings-profile"><span className="avatar large">{initials(user.name)}</span><div><h2>{user.name}</h2><p>{user.email}</p><span className="subtle-label">{t(user.role === 'team' ? 'Aureon team' : 'Partner account')}</span></div></div>
-      <dl className="settings-details"><div><dt>{t('Payment method')}</dt><dd>{user.paymentMethod === 'paypal' ? 'PayPal' : user.paymentMethod === 'usdt_trc20' ? 'USDT TRC20' : t('Not set')}</dd></div><div><dt>{t('Payment details')}</dt><dd className="break-word">{recipient || t('Add your payment details to receive payouts.')}</dd></div><div><dt>{t('Language')}</dt><dd><LanguageSelect/></dd></div></dl>
-      <button className="btn btn-primary" onClick={onEditProfile}>{t('Edit profile')}<Icon name="arrow-right" size={16}/></button>
+    <section className="panel settings-profile-panel" aria-labelledby="settings-profile-heading">
+      <div className="settings-card-heading"><div><h2 id="settings-profile-heading">{t('Your profile')}</h2><p>{t('Your identity in the workspace.')}</p></div><button type="button" className="text-link" onClick={onEditProfile}>{t('Edit profile')}<Icon name="arrow-up-right" size={15}/></button></div>
+      <div className="settings-card-body"><ProfilePhoto user={user} onSaved={onSaved} notify={notify}/></div>
     </section>
-    <section className="panel security-panel">
-      <div className="section-toolbar"><h2>{t('Security')}</h2><Icon name="shield" size={21}/></div>
-      <div className="security-content"><h3>{t('Password')}</h3><p>{t('Use a unique password to keep your workspace private.')}</p>
-        {user.isDemo ? <p className="settings-callout">{t('Demo account passwords cannot be changed.')}</p> : passwordOpen ? <ChangePassword onCancel={closePassword} onSaved={() => { closePassword(); loadSessions(); notify(t('Password updated. Other sessions were signed out.')); }}/> : <button ref={passwordButton} className="btn btn-secondary" onClick={() => setPasswordOpen(true)}>{t('Change password')}</button>}
+    <section className="panel appearance-panel" aria-labelledby="settings-appearance-heading">
+      <div className="settings-card-heading"><div><h2 id="settings-appearance-heading">{t('Appearance')}</h2><p>{t('Make the workspace feel right for you.')}</p></div><Icon name="sun" size={20}/></div>
+      <div className="settings-card-body">
+        <div className="settings-theme-options" role="group" aria-label={t('Theme')}>{['dark','light'].map(value => <button key={value} type="button" className={`settings-theme-option${theme === value ? ' selected' : ''}`} aria-pressed={theme === value} onClick={() => setTheme(value)}><span className={`settings-theme-preview ${value}`} aria-hidden="true"><i/><i/><i/></span><span><Icon name={value === 'dark' ? 'moon' : 'sun'} size={15}/>{t(value === 'dark' ? 'Dark' : 'Light')}{theme === value ? <Icon name="check" size={15}/> : null}</span></button>)}</div>
+        <div className="settings-language-row"><div><h3>{t('Language')}</h3><p>{t('Choose your interface language.')}</p></div><LanguageSelect/></div>
       </div>
     </section>
-    <section className="panel sessions-panel">
-      <div className="section-toolbar"><h2>{t('Active sessions')}</h2><span className="count-label">{sessions.length}</span></div>
-      <div className="security-content"><p>{t('Review where you are signed in. Your current session stays active when you sign out other sessions.')}</p>
+    {user.role === 'client' ? <section className="panel settings-payout-panel" aria-labelledby="settings-payout-heading">
+      <div className="settings-card-heading"><div><h2 id="settings-payout-heading">{t('Payout preferences')}</h2><p>{t('Where you would like to receive your payouts.')}</p></div><Icon name="wallet" size={20}/></div>
+      <div className="settings-card-body"><div className="settings-payout-summary"><span className={`settings-payment-mark ${user.paymentMethod || ''}`}>{user.paymentMethod ? <img src={user.paymentMethod === 'paypal' ? paypalMark : tetherMark} alt=""/> : <Icon name="wallet" size={22}/>}</span><div><h3>{user.paymentMethod === 'paypal' ? 'PayPal' : user.paymentMethod === 'usdt_trc20' ? 'USDT · TRC20' : t('No payout method yet')}</h3><p className="break-word">{recipient || t('Add your payment details to receive payouts.')}</p></div></div><button type="button" className="btn btn-secondary" onClick={onEditProfile}>{t('Edit payout details')}<Icon name="arrow-right" size={15}/></button></div>
+    </section> : null}
+    <section className="panel security-panel" aria-labelledby="settings-security-heading">
+      <div className="settings-card-heading"><div><h2 id="settings-security-heading">{t('Security')}</h2><p>{t('Keep access to your account secure.')}</p></div><Icon name="shield" size={20}/></div>
+      <div className="settings-card-body security-content"><div><h3>{t('Password')}</h3><p>{t('Use a unique password to keep your workspace private.')}</p></div>
+        {user.isDemo ? <p className="settings-callout">{t('Demo account passwords cannot be changed.')}</p> : passwordOpen ? <ChangePassword onCancel={closePassword} onSaved={() => { closePassword(); loadSessions(); notify(t('Password updated. Other sessions were signed out.')); }}/> : <button ref={passwordButton} type="button" className="btn btn-secondary" onClick={() => setPasswordOpen(true)}>{t('Change password')}<Icon name="arrow-right" size={15}/></button>}
+      </div>
+    </section>
+    <section className="panel sessions-panel" aria-labelledby="settings-sessions-heading">
+      <div className="settings-card-heading"><div><h2 id="settings-sessions-heading">{t('Active sessions')}</h2><p>{t('Manage your signed-in sessions.')}</p></div><span className="count-label">{sessions.length}</span></div>
+      <div className="settings-card-body security-content">
         {sessionError && <div className="form-error" role="alert">{t(sessionError)} <button className="text-link" onClick={() => loadSessions()}>{t('Try again')}</button></div>}
-        {loading && !sessions.length ? <p role="status">{t('Loading sessions…')}</p> : <ul className="session-list">{sessions.map(session => <li key={session.id}><span className="session-symbol"><Icon name="shield" size={19}/></span><div><strong>{t(session.current ? 'This session' : 'Signed-in session')}</strong><span>{t('Started')} {formatDate(new Date(session.createdAt).toISOString(), true)}</span><small>{t('Expires')} {formatDate(new Date(session.expiresAt).toISOString(), true)}</small></div>{session.current ? <span className="session-current">{t('Current')}</span> : <button className="btn btn-secondary small-btn" disabled={revoking} onClick={() => revoke(session.id)}>{t('Sign out')}</button>}</li>)}</ul>}
-        <button className="btn btn-secondary" disabled={revoking || !sessions.some(session => !session.current)} onClick={() => revoke()}>{t(revoking ? 'Saving…' : 'Sign out other sessions')}</button>
+        {loading && !sessions.length ? <p role="status">{t('Loading sessions…')}</p> : <ul className="session-list">{sessions.map(session => <li key={session.id}><span className="session-symbol"><Icon name="shield" size={17}/></span><div><strong>{t(session.current ? 'This session' : 'Signed-in session')}</strong><span>{t('Started')} {formatDate(new Date(session.createdAt).toISOString(), true)}</span><small>{t('Expires')} {formatDate(new Date(session.expiresAt).toISOString(), true)}</small></div>{session.current ? <span className="session-current">{t('Current')}</span> : <button type="button" className="btn btn-secondary small-btn" disabled={revoking} onClick={() => revoke(session.id)}>{t('Sign out')}</button>}</li>)}</ul>}
+        <button type="button" className="btn btn-secondary" disabled={revoking || !sessions.some(session => !session.current)} onClick={() => revoke()}>{t(revoking ? 'Saving…' : 'Sign out other sessions')}</button><p className="settings-hint">{t('Your current session will stay signed in.')}</p>
       </div>
     </section>
     {user.role === 'team' && !user.isDemo && <TelegramConnection/>}

@@ -208,7 +208,7 @@ function seedValues(db) {
   return { columns, expected };
 }
 
-test('the actual Sites migration ledger is excluded while all 14 business tables and source bookkeeping remain intact', async t => {
+test('the actual Sites migration ledger is excluded while all 15 business tables and source bookkeeping remain intact', async t => {
   const { env, handle } = setup(t);
   env.DB.sqlite.exec(`CREATE TABLE "__appgarden_migrations"(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -219,11 +219,11 @@ test('the actual Sites migration ledger is excluded while all 14 business tables
   const before = snapshot(env.DB);
   const ledgerBefore = env.DB.sqlite.prepare('SELECT * FROM __appgarden_migrations ORDER BY id').all();
   const { body: manifest } = await json(handle, env);
-  assert.equal(manifest.tables.length, 14);
+  assert.equal(manifest.tables.length, 15);
   assert.deepEqual(manifest.tables.map(table => table.name).sort(), [
     'activity', 'applications', 'attachment_cleanup', 'attachments', 'consoles',
     'crm_revision', 'crm_transaction_guard', 'notes', 'notification_reads',
-    'payments', 'rate_limits', 'sessions', 'team_setup', 'users'
+    'payments', 'profile_avatars', 'rate_limits', 'sessions', 'team_setup', 'users'
   ].sort());
   assert.equal(manifest.schema.some(row => row.tbl_name === '__appgarden_migrations'), false);
   for (const table of manifest.tables) {
@@ -314,7 +314,7 @@ test('manifest includes the current migration schema, autoindexes, credentials a
   assert.equal(response.headers.get('etag'), `"${body.manifestId}"`);
   assert.deepEqual([...body.schema].sort((a, b) => `${a.type}:${a.name}`.localeCompare(`${b.type}:${b.name}`)),
     ownMaster(env.DB).sort((a, b) => `${a.type}:${a.name}`.localeCompare(`${b.type}:${b.name}`)));
-  assert.equal(body.tables.length, 14);
+  assert.equal(body.tables.length, 15);
   assert.ok(body.schema.some(row => row.name.startsWith('sqlite_autoindex_') && row.sql === null));
   assert.equal(body.schema.some(row => row.tbl_name.startsWith('_cf_') || row.tbl_name.startsWith('sqlite_')), false);
   for (const table of body.tables) {
