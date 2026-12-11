@@ -291,7 +291,7 @@ export default function App() {
           {activeView === 'calendar' && <CalendarView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
           {activeView === 'notifications' && <NotificationsView data={data} onOpen={openRecord} onSaved={load} />}
           {activeView === 'activity' && <section className="panel full-activity"><div className="section-toolbar"><h2>{t('Activity history')}</h2><span className="count-label">{data.activity.length}</span></div><ActivityList activity={data.activity} consoles={data.consoles} onOpen={openRecord} limit={data.activity.length} /></section>}
-          {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} onSaved={next => { if (next) { setUser(next); setData(current => current ? {...current, user: next} : current); } else load(); }} notify={notify} />}
+          {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} onSaved={next => { if (next) { setUser(next); setData(current => current ? {...current, user: next} : current); } load(); }} notify={notify} />}
         </div>}
         <footer className="workspace-footer"><span>© {new Date().getFullYear()} Aureon Enterprise</span><button onClick={load} disabled={refreshing}><span className={`connection-dot ${loadError ? 'offline' : ''}`} />{t(refreshing ? 'Refreshing…' : 'Refresh workspace')}<Icon name="refresh" size={13} /></button></footer>
       </main>
