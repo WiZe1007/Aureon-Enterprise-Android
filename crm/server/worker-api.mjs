@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { avatarData, checkAvatarVersion } from './avatar-data.mjs';
 import { transaction, activity, newId, nowIso, businessDate, publicUser, publicConsole, publicApplication, publicPayment, listActivity, listNotes, listAttachments, notifications, notificationScope } from './worker-store.mjs';
 import { ApiError, invalid, text, email, choice, date, money, safeUrl, tronAddress, hashPassword, verifyPassword, token, digest, equals, readJson, allowFields, attachmentData } from './worker-security.mjs';
