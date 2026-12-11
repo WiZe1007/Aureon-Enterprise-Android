@@ -1,0 +1,62 @@
+/* Dialog edges share one inset: fields, headers and action rows align. */
+.modal { --dialog-inline:25px; --dialog-body-block:24px; }
+.modal > .modal-header { padding-inline:var(--dialog-inline); }
+.modal > .modal-body { padding:var(--dialog-body-block) var(--dialog-inline); }
+.modal-body > form { min-width:0; }
+.modal .modal-footer {
+  display:flex;
+  align-items:stretch;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:20px var(--dialog-inline);
+}
+.modal-body > form > .modal-footer {
+  margin:24px calc(-1 * var(--dialog-inline)) calc(-1 * var(--dialog-body-block));
+}
+.modal-body > .modal-footer {
+  margin:0 calc(-1 * var(--dialog-inline)) calc(-1 * var(--dialog-body-block));
+}
+.modal .modal-footer > .btn { min-width:100px; max-width:100%; margin:0; }
+
+/* Paired actions stay level, including wrapped translations and busy states. */
+:is(.modal-footer,.detail-actions,.client-access-actions,.modal-discard-actions) > .btn {
+  min-height:42px;
+  align-self:stretch;
+  justify-content:center;
+  white-space:normal;
+  text-align:center;
+}
+:is(.modal-footer,.detail-actions,.client-access-actions,.modal-discard-actions) > .btn:hover { transform:none; }
+.btn > svg { flex-shrink:0; }
+.detail-actions,.client-access-actions,.modal-discard-actions { align-items:stretch; }
+.detail-section > form > .detail-actions,
+form.detail-section > .detail-actions,
+.password-change-form > .detail-actions { justify-content:flex-end; }
+.btn.icon-btn { width:42px; height:42px; min-height:42px; flex:0 0 42px; padding:0; }
+
+@media(max-width:680px) {
+  .modal { --dialog-inline:20px; --dialog-body-block:20px; }
+  .modal .modal-footer { padding-block:18px; }
+  :is(.modal-footer,.detail-actions,.client-access-actions,.modal-discard-actions) > .btn { min-height:44px; }
+  .btn.icon-btn { width:44px; height:44px; min-height:44px; flex-basis:44px; }
+}
+@media(max-width:480px) {
+  .modal .modal-footer,
+  .modal-discard-actions,
+  .client-access-actions,
+  .detail-section > form > .detail-actions,
+  form.detail-section > .detail-actions,
+  .password-change-form > .detail-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .modal .modal-footer > .btn,
+  .modal-discard-actions > .btn,
+  .client-access-actions > .btn { width:100%; min-width:0; margin:0; }
+  :is(.modal-footer,.modal-discard-actions,.client-access-actions) > .btn:only-child,
+  .detail-section > form > .detail-actions > .btn:only-child,
+  form.detail-section > .detail-actions > .btn:only-child,
+  .password-change-form > .detail-actions > .btn:only-child { grid-column:1/-1; }
+}
