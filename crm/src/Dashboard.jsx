@@ -3,9 +3,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import paypalMark from '../../paypal-mark.svg';
 import tetherMark from '../../tether-mark.svg';
 import { Select } from './Select.jsx';
-import { Icon, BrandMark } from './icons.jsx';
+import { Icon } from './icons.jsx';
+import glassStack from '../../aureon-tiles.webp';
 import { useI18n } from './i18n.jsx';
-import { statusLabel, formatDate, money, activityLabel, dateToday } from './utils.js';
+import { initials, statusLabel, formatDate, money, activityLabel, dateToday } from './utils.js';
 import {
   ACCOUNT_STATUSES, APP_STATUSES, ArchiveFilter, CsvExport, EmptyState,
   Pagination, SortHeader, StatusBadge, archiveMatches, formatPayment,
@@ -13,6 +14,20 @@ import {
 } from './workspace-tools.jsx';
 
 export { StatusBadge };
+
+function ConsoleMark({ name }) {
+  const hue = Array.from(name || '').reduce((hash, letter) => (hash * 31 + letter.codePointAt(0)) % 360, 0);
+  return <span className="console-monogram" aria-hidden="true" style={{ '--hue': hue }}>{initials(name)}</span>;
+}
+
+function Metric({ icon, title, value, caption, onClick, feature = false }) {
+  return <button type="button" className={feature ? 'metric metric-feature' : 'metric'} onClick={onClick}>
+    {feature && <img src={glassStack} alt="" width="720" height="720" />}
+    <span><Icon name={icon} size={23}/>{title}</span>
+    <strong>{value}</strong>
+    <small className={feature ? 'sr-only' : undefined}>{caption}</small>
+  </button>;
+}
 
 export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact = false, clientId = '', onClearClient, onViewAll, initialStatus = 'all' }) {
   const { t } = useI18n();
@@ -53,9 +68,12 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
     onClearClient?.(); onClearQuery?.();
   };
 
-  return <section className="panel console-panel">
+  return <section className={`panel console-panel${compact ? ' console-summary' : ''}${team ? ' team-consoles' : ''}`}>
     <div className="panel-toolbar">
-      <h2>{t(team ? 'Consoles' : 'My consoles')}<span className="count-label">{rows.length}</span></h2>
+      <div className="console-heading">
+        <h2>{t(team ? 'Consoles' : 'My consoles')}<span className="count-label">{rows.length}</span></h2>
+        {compact && <button className="text-link" onClick={onViewAll}>{t('View all')}<Icon name="arrow-right" size={15} /></button>}
+      </div>
       <div className="segment-control" aria-label={t('Account status')}>
         {[['all', 'All'], ['account_review', 'In review'], ['account_approved', 'Approved']].map(([value, label]) =>
           <button key={value} className={status === value ? 'active' : ''} aria-pressed={status === value} onClick={() => setStatus(value)}>{t(label)}</button>)}
@@ -86,7 +104,7 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
         <SortHeader label="Console" field="name" table={table} />
         {team && <SortHeader label="Client" field="client" table={table} />}
         <SortHeader label="Account status" field="status" table={table} />
-        {!compact && <th scope="col">{t('Applications')}</th>}
+        {!compact && <th className="apps-heading" scope="col">{t('Applications')}</th>}
         <SortHeader label="Terms" field="price" table={table} />
         <SortHeader label="Updated" field="updated" table={table} />
         <th scope="col"><span className="sr-only">{t('Open console')}</span></th>
@@ -95,13 +113,13 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
         const appStatuses = [...new Set((appsByConsole.get(record.id) || []).map(app => app.status))];
         return <tr key={record.id}>
           <td className="record-name-cell"><button className="record-link" title={record.name} onClick={() => onOpen(record.id)}>
-            <span className="console-icon"><BrandMark /></span><span className="record-link-copy"><strong className="record-name" title={record.name}>{record.name}</strong>
+            <ConsoleMark name={record.name} /><span className="record-link-copy"><strong className="record-name" title={record.name}>{record.name}</strong>
               <small className="record-identifier" title={record.googlePlayId || record.id}>ID: {record.googlePlayId || record.id.slice(0, 8)}{record.archivedAt ? ` · ${t('Archived')}` : ''}</small></span>
           </button></td>
           {team && <td className="record-client-cell"><span className="person"><Avatar user={client} className="small"/><span className="record-client-name" title={client?.name || record.accountEmail}>{client?.name || record.accountEmail}</span></span></td>}
-          <td><StatusBadge status={record.status} /></td>
-          {!compact && <td><div className="status-stack">{appStatuses.length ? appStatuses.map(value => <StatusBadge key={value} status={value} />) : <span className="muted">—</span>}</div></td>}
-          <td><span className="terms">{record.price == null ? t('Not agreed yet') : money(record.price)}
+          <td className="console-status"><StatusBadge status={record.status} /></td>
+          {!compact && <td className="console-apps"><span className="apps-caption">{t('Applications')}</span><div className="status-stack">{appStatuses.length ? appStatuses.map(value => <StatusBadge key={value} status={value} />) : <span className="muted">—</span>}</div></td>}
+          <td className="console-terms"><span className="terms">{record.price == null ? t('Not agreed yet') : money(record.price)}
             <small>{record.price != null && t(record.pricePeriod === 'once' ? 'One-time' : record.pricePeriod === 'monthly' ? 'Monthly' : 'Weekly')}</small></span></td>
           <td className="date-cell">{formatDate(record.updatedAt)}</td>
           <td><button className="icon-button" onClick={() => onOpen(record.id)} aria-label={`${t('Open console')}: ${record.name}`}><Icon name="chevron-right" /></button></td>
@@ -113,8 +131,7 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
       {(data.consoles.length > 0 || query.trim() || search || status !== 'all' || clientId) && <button type="button" className="text-link empty-state-reset" onClick={resetFilters}>{t('Clear filters')}</button>}
     </EmptyState>}
     {!compact && <Pagination table={table} />}
-    {compact && rows.length > 5 && <div className="table-foot workspace-table-foot"><span>{t('Showing {count} of {total} consoles', { count: 5, total: rows.length })}</span>
-      <button className="text-link" onClick={onViewAll}>{t('View all')}<Icon name="arrow-right" size={15} /></button></div>}
+    {compact && rows.length > 5 && <div className="table-foot workspace-table-foot">{t('Showing {count} of {total} consoles', { count: 5, total: rows.length })}</div>}
   </section>;
 }
 
@@ -142,30 +159,41 @@ export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigat
   const reviewCount = consoles.filter(record => record.status === 'account_review').length;
   const number = value => new Intl.NumberFormat(locale).format(value);
 
+  function openMetric(view, status) {
+    onClearQuery();
+    onNavigate(view, status);
+  }
+
   return <>
-    <section className="metrics-strip">
-      <div><span>{t('Active consoles')}</span><strong>{number(consoles.length)}<small>{t('Archived records excluded')}</small></strong></div>
-      <div><span>{t('In review')}</span><strong>{number(reviewCount)}<small><i className="status-dot amber" />{t('Awaiting a decision')}</small></strong></div>
-      <div><span>{t('Apps live')}</span><strong>{number(applications.filter(app => app.status === 'app_live').length)}<small><i className="status-dot green" />{t('Published on Google Play')}</small></strong></div>
-      <div><span>{t('Scheduled payouts')}</span><strong className="payout-total">{formatPayment(total('USDT'), 'USDT', locale)}<small>{formatPayment(total('USD'), 'USD', locale)} PayPal</small></strong></div>
+    <section className="overview-metrics">
+      <Metric feature icon="layers" title={t('Active consoles')} value={number(consoles.length)}
+        caption={t('Archived records excluded')} onClick={() => openMetric('consoles')} />
+      <Metric icon="clock" title={t('In review')} value={number(reviewCount)}
+        caption={t('Awaiting a decision')} onClick={() => openMetric('consoles', 'account_review')} />
+      <Metric icon="grid" title={t('Apps live')} value={number(applications.filter(app => app.status === 'app_live').length)}
+        caption={t('Published on Google Play')} onClick={() => openMetric('applications', 'app_live')} />
+      <Metric icon="wallet" title={t('Scheduled payouts')} value={formatPayment(total('USDT'), 'USDT', locale)}
+        caption={formatPayment(total('USD'), 'USD', locale) + ' PayPal'} onClick={() => openMetric('payments', 'pending')} />
     </section>
     {(reviewCount > 0 || overdue.length > 0) && <div className="attention-strip" role="status">
       <Icon name="clock" size={19} /><span>{t('Needs attention')}</span>
-      {reviewCount > 0 && <button onClick={() => onNavigate('consoles', 'account_review')}>{t(reviewCount === 1 ? '{count} account in review' : '{count} accounts in review', { count: reviewCount })}<Icon name="arrow-right" size={14} /></button>}
-      {overdue.length > 0 && <button onClick={() => onNavigate('payments', 'overdue')}>{t(overdue.length === 1 ? '{count} overdue payment' : '{count} overdue payments', { count: overdue.length })}<Icon name="arrow-right" size={14} /></button>}
+      {reviewCount > 0 && <button onClick={() => openMetric('consoles', 'account_review')}>{t(reviewCount === 1 ? '{count} account in review' : '{count} accounts in review', { count: reviewCount })}<Icon name="arrow-right" size={14} /></button>}
+      {overdue.length > 0 && <button onClick={() => openMetric('payments', 'overdue')}>{t(overdue.length === 1 ? '{count} overdue payment' : '{count} overdue payments', { count: overdue.length })}<Icon name="arrow-right" size={14} /></button>}
     </div>}
-    <ConsoleTable data={data} query={query} onClearQuery={onClearQuery} onOpen={onOpen} compact onViewAll={() => onNavigate('consoles')} />
-    <div className="overview-bottom">
-      <section className="panel"><div className="section-toolbar"><h2>{t('Recent activity')}</h2><button className="text-link" onClick={() => onNavigate('activity')}>{t('View all')}<Icon name="arrow-right" size={16} /></button></div>
-        <ActivityList activity={data.activity} consoles={data.consoles} onOpen={onOpen} limit={3} /></section>
-      <section className="panel"><div className="section-toolbar"><h2>{t('Upcoming payouts')}</h2><button className="text-link" onClick={() => onNavigate('payments')} aria-label={t('View payments')}><Icon name="arrow-right" size={17} /></button></div>
-        <div className="payout-list">{pending.slice().sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).slice(0, 3).map(payment =>
-          <button key={payment.id} onClick={() => onOpen(payment.consoleId, 'payments')} className="payout-row">
-            <span className={`payment-icon ${payment.method === 'paypal' ? 'paypal' : ''}`} aria-hidden="true"><img src={payment.method === 'paypal' ? paypalMark : tetherMark} alt="" width="24" height="24" /></span>
-            <span><strong>{formatPayment(payment.amount, payment.currency, locale)}</strong><small>{payment.method === 'paypal' ? 'PayPal' : 'USDT TRC20'}</small></span>
-            <span className="payout-date">{formatDate(payment.dueDate)}<small>{data.consoles.find(record => record.id === payment.consoleId)?.name}</small></span>
-          </button>)}{!pending.length && <p className="empty-inline">{t('No scheduled payouts yet.')}</p>}</div>
-      </section>
+    <div className="overview-grid">
+      <ConsoleTable data={data} query={query} onClearQuery={onClearQuery} onOpen={onOpen} compact onViewAll={() => onNavigate('consoles')} />
+      <div className="overview-feed">
+        <section className="panel"><div className="section-toolbar"><h2>{t('Upcoming payouts')}</h2><button className="text-link" onClick={() => openMetric('payments')} aria-label={t('View payments')}><Icon name="arrow-right" size={17} /></button></div>
+          <div className="payout-list">{pending.slice().sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).slice(0, 3).map(payment =>
+            <button key={payment.id} onClick={() => onOpen(payment.consoleId, 'payments')} className="payout-row">
+              <span className={`payment-icon ${payment.method === 'paypal' ? 'paypal' : ''}`} aria-hidden="true"><img src={payment.method === 'paypal' ? paypalMark : tetherMark} alt="" width="24" height="24" /></span>
+              <span><strong>{formatPayment(payment.amount, payment.currency, locale)}</strong><small>{payment.method === 'paypal' ? 'PayPal' : 'USDT TRC20'}</small></span>
+              <span className="payout-date">{formatDate(payment.dueDate)}<small>{data.consoles.find(record => record.id === payment.consoleId)?.name}</small></span>
+            </button>)}{!pending.length && <p className="empty-inline">{t('No scheduled payouts yet.')}</p>}</div>
+        </section>
+        <section className="panel"><div className="section-toolbar"><h2>{t('Recent activity')}</h2><button className="text-link" onClick={() => onNavigate('activity')}>{t('View all')}<Icon name="arrow-right" size={16} /></button></div>
+          <ActivityList activity={data.activity} consoles={data.consoles} onOpen={onOpen} limit={3} /></section>
+      </div>
     </div>
   </>;
 }

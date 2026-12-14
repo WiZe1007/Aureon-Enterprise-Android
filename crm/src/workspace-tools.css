@@ -53,7 +53,6 @@
 .attention-strip > svg { color: #d7c475; }
 .attention-strip > span { font-weight: 600; }
 .attention-strip button { min-height: 34px; display: inline-flex; align-items: center; gap: 8px; color: var(--lime); text-decoration: underline; text-underline-offset: 4px; font-size: 12px; }
-.metrics-strip strong.payout-total { font-size: clamp(22px, 2.1vw, 32px); overflow-wrap: anywhere; line-height: 1.1; }
 .overdue-label { display: block; margin-top: 5px; color: #f0bc75; font-size: 10px; }
 .view-toggle { flex-shrink: 0; }
 .application-board { display: flex; align-items: stretch; gap: 14px; overflow-x: auto; padding: 0 18px 20px; scrollbar-width: thin; scrollbar-color: #475c35 #101610; }

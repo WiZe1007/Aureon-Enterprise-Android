@@ -84,7 +84,8 @@ export function CsvExport({ filename, columns, rows }) {
 
 export function StatusBadge({ status }) {
   const { t } = useI18n();
-  return <span className={`status-badge ${statusTone(status)}`}><span aria-hidden="true" />{t(statusLabel(status))}</span>;
+  const icon = status === 'account_review' ? 'clock' : status === 'account_approved' ? 'check-circle' : null;
+  return <span className={`status-badge ${statusTone(status)}`}>{icon ? <Icon name={icon} size={14} /> : <span aria-hidden="true" />}{t(statusLabel(status))}</span>;
 }
 
 export function EmptyState({ icon = 'file', title = 'No results', description, children }) {
@@ -96,10 +97,11 @@ function useWorkspaceMaps(data) {
   return useMemo(() => ({ consoles: new Map(data.consoles.map(record => [record.id, record])), clients: new Map((data.clients || []).map(client => [client.id, client])) }), [data.consoles, data.clients]);
 }
 
-export function ApplicationsView({ data, query = '', onClearQuery, onOpen }) {
+export function ApplicationsView({ data, query = '', onClearQuery, onOpen, initialStatus = 'all' }) {
   const { t } = useI18n();
   const maps = useWorkspaceMaps(data);
-  const [status, setStatus] = useState('all');
+  const [status, setStatus] = useState(initialStatus);
+  useEffect(() => { setStatus(initialStatus); }, [initialStatus]);
   const [archive, setArchive] = useState('active');
   const [mode, setMode] = useState('list');
   const resetFilters = () => { setStatus('all'); setArchive('all'); onClearQuery?.(); };

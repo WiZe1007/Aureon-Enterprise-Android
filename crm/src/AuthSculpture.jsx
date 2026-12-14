@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { BrandMark } from './icons.jsx';
 import portalImage from './assets/auth-glass-portal.png';
 import './auth-sculpture.css';
 
@@ -37,6 +36,5 @@ export default function AuthSculpture({ className = '' }) {
       <img className="auth-sculpture__image" src={portalImage} width="1254" height="1254" alt="" draggable="false" decoding="async" fetchPriority="low" />
       <span className="auth-sculpture__sheen" />
     </div>
-    <div className="auth-sculpture__mark"><BrandMark /></div>
   </figure>;
 }

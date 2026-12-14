@@ -55,40 +55,14 @@
   will-change: transform;
 }
 
-.auth-sculpture__mark {
-  position: absolute;
-  left: 50%;
-  top: 52.5%;
-  z-index: 2;
-  width: 25%;
-  aspect-ratio: 96 / 100;
-  translate: -50% -50%;
-  color: var(--lime, #c7ff00);
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .48));
-  animation: auth-sculpture-mark-float 10s ease-in-out infinite;
-  will-change: transform;
-}
-
-.auth-sculpture__mark > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .auth-sculpture[data-motion-paused='true'] .auth-sculpture__object,
-.auth-sculpture[data-motion-paused='true'] .auth-sculpture__sheen::before,
-.auth-sculpture[data-motion-paused='true'] .auth-sculpture__mark {
+.auth-sculpture[data-motion-paused='true'] .auth-sculpture__sheen::before {
   animation-play-state: paused;
 }
 
 @keyframes auth-sculpture-drift {
   0%, 100% { transform: translate3d(0, 3px, 0) rotate(-1.6deg); }
   50% { transform: translate3d(0, -3px, 0) rotate(1.6deg); }
-}
-
-@keyframes auth-sculpture-mark-float {
-  0%, 100% { transform: translate3d(0, 2px, 0) rotate(.4deg); }
-  50% { transform: translate3d(0, -3px, 0) rotate(-.4deg); }
 }
 
 @keyframes auth-sculpture-reflection {
@@ -101,8 +75,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .auth-sculpture__object,
-  .auth-sculpture__sheen::before,
-  .auth-sculpture__mark {
+  .auth-sculpture__sheen::before {
     animation: none;
     transform: none;
     will-change: auto;

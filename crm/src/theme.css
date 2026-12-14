@@ -17,7 +17,7 @@
 }
 :root[data-aureon-theme='light'] ::selection { color: #182409; background: #d9edac; }
 :root[data-aureon-theme='light'] .skip-link { color: #152004; background: var(--brand-lime); }
-:root[data-aureon-theme='light'] :is(.brand>svg, .console-icon, .auth-sculpture__mark) { color: var(--brand-lime); }
+:root[data-aureon-theme='light'] :is(.brand>svg, .console-icon) { color: var(--brand-lime); }
 :root[data-aureon-theme='light'] .brand>svg { filter: drop-shadow(0 0 1px #34480050); }
 :root[data-aureon-theme='light'] .crm-theme-toggle.icon-button { color: var(--text); background: #fff; }
 :root[data-aureon-theme='light'] .crm-theme-toggle.icon-button:hover { background: #e7efda; }
@@ -39,11 +39,6 @@
 :root[data-aureon-theme='light'] :is(.search-clear, .global-search-trigger, .search-collapse) { color: #526a3c; }
 :root[data-aureon-theme='light'] .demo-badge { color: #5b6d4c; background: #ebf0e3; border-color: var(--line); }
 :root[data-aureon-theme='light'] .page-heading p { color: #5a664f; }
-:root[data-aureon-theme='light'] .metrics-strip { background: linear-gradient(110deg, #fff, #f4f8ee); border-color: var(--line); box-shadow: inset 0 1px #fff; }
-:root[data-aureon-theme='light'] .metrics-strip>div { border-color: var(--line); }
-:root[data-aureon-theme='light'] .metrics-strip>div>span { color: #526447; }
-:root[data-aureon-theme='light'] .metrics-strip strong small { color: #66735b; }
-:root[data-aureon-theme='light'] .metrics-strip strong em { color: #4e613e; }
 :root[data-aureon-theme='light'] .attention-strip { color: #52633e; background: #eaf0dd; border-color: #b4c795; }
 :root[data-aureon-theme='light'] .attention-strip>svg { color: #8a701f; }
 :root[data-aureon-theme='light'] .notification-count { color: #162208; background: var(--brand-lime); border-color: #fafcf6; }
@@ -182,7 +177,6 @@
 :root[data-aureon-theme='light'] .auth-main { background: radial-gradient(ellipse at 65% 15%, #e1edce66, transparent 65%), #f8faf4; }
 :root[data-aureon-theme='light'] :is(.auth-intro p, .auth-heading p, .auth-top>.text-link, .auth-copyright, .demo-access p) { color: #61784e; }
 :root[data-aureon-theme='light'] .auth-card { background: linear-gradient(125deg, #fff, #f7fbf0); border-color: #c6d6b1; box-shadow: 0 16px 50px #3f5c2010, inset 0 1px #fff; }
-:root[data-aureon-theme='light'] .auth-sculpture__mark { filter: drop-shadow(0 7px 10px #26381830); }
 :root[data-aureon-theme='light'] .demo-access { border-color: var(--line); }
 :root[data-aureon-theme='light'] .demo-access button { color: #526f37; }
 :root[data-aureon-theme='light'] .demo-dot { background: #769b31; }

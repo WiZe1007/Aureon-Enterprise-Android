@@ -14,6 +14,7 @@ const paths = {
   'arrow-up-right': 'M6 18 18 6M6 6h12v12',
   'chevron-right': 'm9 5 7 7-7 7',
   'chevron-down': 'm6 9 6 6 6-6',
+  'check-circle': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-15 0 3 3 7-7',
   check: 'm5 12 4 4L19 6',
   close: 'm6 6 12 12M6 18 18 6',
   clock: 'M12 8v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
@@ -35,4 +36,4 @@ const paths = {
   file: 'M14 2H4v20h16V8l-6-6ZM14 2v6h6M8 13h8m-8 4h6',
 };
 export function Icon({ name, size = 18, ...props }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths[name] || paths.file}/>{name==='users'&&<circle cx="9" cy="7" r="4"/>}</svg>; }
-export function BrandMark({ className = '' }) { return <svg className={className} viewBox="0 0 96 100" fill="none" aria-hidden="true"><path fill="currentColor" d="M48 5 91 90H68L58 69H38L28 90H5L48 5Z"/><path fill="#10170e" d="m48 27 18 11v24L48 73 30 62V38Z"/><path stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" d="m48 31 14 9v19l-14 9-14-9V40Zm-8 25 8-16 8 16m-12 4h8"/></svg>; }
+export function BrandMark({ className = '' }) { return <svg className={className} viewBox="0 0 96 100" fill="none" aria-hidden="true"><path fill="currentColor" d="M48 5 91 90H68L58 69H38L28 90H5L48 5Z"/><path fill="var(--brand-cutout, #10170e)" d="m48 27 18 11v24L48 73 30 62V38Z"/><path stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" d="m48 31 14 9v19l-14 9-14-9V40Zm-8 25 8-16 8 16m-12 4h8"/></svg>; }

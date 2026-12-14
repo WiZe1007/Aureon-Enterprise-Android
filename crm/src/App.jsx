@@ -200,6 +200,8 @@ export default function App() {
 
   function navigate(next, status = 'all') {
     if (!Object.hasOwn(views, next)) return;
+    if (next !== view) window.scrollTo(0, 0);
+    if (view === 'overview' && next === 'consoles') setClientId('');
     setListPreset({ view: next, status });
     location.hash = next; setView(next); setRecord(null); setMobile(false);
   }
@@ -285,7 +287,7 @@ export default function App() {
         {!data ? <div className="loading-panel" role="status">{t('Loading your workspace…')}</div> : <div className="workspace-view" key={activeView}>
           {activeView === 'overview' && <Dashboard data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} onNavigate={navigate} />}
           {activeView === 'consoles' && <ConsoleTable data={data} query={query} onClearQuery={clearQuery} clientId={clientId} initialStatus={listPreset.view === 'consoles' ? listPreset.status : 'all'} onClearClient={() => setClientId('')} onOpen={openRecord} />}
-          {activeView === 'applications' && <ApplicationsView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
+          {activeView === 'applications' && <ApplicationsView initialStatus={listPreset.view === 'applications' ? listPreset.status : 'all'} data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
           {activeView === 'payments' && <PaymentsView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} initialStatus={listPreset.view === 'payments' ? listPreset.status : 'all'} />}
           {activeView === 'clients' && team && <ClientsView data={data} query={query} onClearQuery={clearQuery} onOpenClient={setClientDetailId} onViewConsoles={viewClientConsoles} />}
           {activeView === 'calendar' && <CalendarView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
