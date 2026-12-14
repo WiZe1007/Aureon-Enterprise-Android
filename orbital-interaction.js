@@ -1,163 +1,96 @@
 (() => {
-  const component = document.querySelector('.hero-card-stack');
+  const component = document.querySelector('.orbital-experience');
   if (!component) return;
 
   const copy = {
     en: {
-      initialCaption: 'Activate orbit',
-      coreLabel: 'Show the next partnership detail',
-      selectionCleared: 'Partnership selection cleared.',
-      accounts: {
-        caption: '1000+ accounts'
-      },
-      review: {
-        caption: 'Account review'
-      },
-      payment: {
-        caption: 'USDT payments'
-      },
-      trust: {
-        caption: 'Since 2022'
-      }
-    },
-    ru: {
-      initialCaption: 'Запустить орбиту',
-      coreLabel: 'Показать следующий факт о сотрудничестве',
-      selectionCleared: 'Выбор факта сброшен.',
-      accounts: {
-        caption: '1000+ аккаунтов'
-      },
-      review: {
-        caption: 'Оценка аккаунта'
-      },
-      payment: {
-        caption: 'Выплаты USDT'
-      },
-      trust: {
-        caption: 'С 2022 года'
-      }
+      rented: 'Accounts rented', acquired: 'Accounts acquired',
+      previous: 'Previous partnership fact', next: 'Next partnership fact', payment: 'Instant payments'
     },
     uk: {
-      initialCaption: 'Запустити орбіту',
-      coreLabel: 'Показати наступний факт про співпрацю',
-      selectionCleared: 'Вибір факту скасовано.',
-      accounts: {
-        caption: '1000+ акаунтів'
-      },
-      review: {
-        caption: 'Оцінка акаунта'
-      },
-      payment: {
-        caption: 'Виплати USDT'
-      },
-      trust: {
-        caption: 'З 2022 року'
-      }
+      rented: 'Орендованих акаунтів', acquired: 'Придбаних акаунтів',
+      previous: 'Попередній факт про співпрацю', next: 'Наступний факт про співпрацю', payment: 'Миттєві виплати'
+    },
+    ru: {
+      rented: 'Арендованных аккаунтов', acquired: 'Купленных аккаунтов',
+      previous: 'Предыдущий факт о сотрудничестве', next: 'Следующий факт о сотрудничестве', payment: 'Мгновенные выплаты'
     },
     pt: {
-      initialCaption: 'Ativar órbita',
-      coreLabel: 'Mostrar o próximo detalhe da parceria',
-      selectionCleared: 'Seleção da parceria limpa.',
-      accounts: {
-        caption: '1000+ contas'
-      },
-      review: {
-        caption: 'Análise da conta'
-      },
-      payment: {
-        caption: 'Pagamentos USDT'
-      },
-      trust: {
-        caption: 'Desde 2022'
-      }
+      rented: 'Contas alugadas', acquired: 'Contas adquiridas',
+      previous: 'Dado anterior sobre a parceria', next: 'Próximo dado sobre a parceria', payment: 'Pagamentos instantâneos'
     },
     es: {
-      initialCaption: 'Activar órbita',
-      coreLabel: 'Mostrar el siguiente detalle de la colaboración',
-      selectionCleared: 'Selección de la colaboración borrada.',
-      accounts: { caption: 'Más de 1000 cuentas' },
-      review: { caption: 'Revisión de la cuenta' },
-      payment: { caption: 'Pagos en USDT' },
-      trust: { caption: 'Desde 2022' }
+      rented: 'Cuentas alquiladas', acquired: 'Cuentas adquiridas',
+      previous: 'Dato anterior sobre la colaboración', next: 'Siguiente dato sobre la colaboración', payment: 'Pagos instantáneos'
     }
   };
-  const order = ['accounts', 'review', 'payment', 'trust'];
-  const cards = Array.from(component.querySelectorAll('[data-orbit-node]')).filter(card => order.includes(card.dataset.orbitNode));
-  const core = component.querySelector('[data-orbit-core]');
-  if (!cards.length && !core) return;
-  const caption = component.querySelector('[data-orbit-caption]');
-  const announcement = document.createElement('span');
-  announcement.className = 'sr-only';
-  announcement.setAttribute('role', 'status');
-  announcement.setAttribute('aria-live', 'polite');
-  announcement.setAttribute('aria-atomic', 'true');
-  component.append(announcement);
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const pulses = new Map();
-  let selected = null;
-  let language = Object.hasOwn(copy, document.documentElement.lang) ? document.documentElement.lang : 'en';
+  const dial = component.querySelector('.orbit-dial');
+  const prev = component.querySelector('[data-orbit-prev]');
+  const next = component.querySelector('[data-orbit-next]');
+  const facts = [...component.querySelectorAll('.orbit-fact')];
+  const track = component.querySelector('.orbit-track');
+  const count = facts.length;
+  let current = 0;
+  let rotation = 0;
 
-  function render() {
-    const text = copy[language];
-    const entry = selected ? text[selected] : null;
-    component.dataset.orbitSelected = selected || 'none';
-    cards.forEach(card => {
-      const active = card.dataset.orbitNode === selected;
-      card.classList.toggle('is-selected', active);
-      card.setAttribute('aria-pressed', String(active));
-    });
-    if (caption) caption.textContent = entry?.caption || text.initialCaption;
-    core?.setAttribute('aria-label', text.coreLabel);
-  }
-  function pulse(element, scale) {
-    if (!element || reducedMotion.matches || typeof element.animate !== 'function') return;
-    pulses.get(element)?.cancel();
-    // Individual scale composes with the orbit and pointer-tilt transforms.
-    const animation = element.animate([{ scale: 1 }, { scale }, { scale: 1 }], {
-      duration: 460, easing: 'cubic-bezier(.22,.75,.3,1)'
-    });
-    pulses.set(element, animation);
-    const forget = () => { if (pulses.get(element) === animation) pulses.delete(element); };
-    animation.onfinish = forget;
-    animation.oncancel = forget;
-  }
-  function activate(node, source, toggle = false) {
-    selected = toggle && selected === node ? null : node;
-    render();
-    // Announce explicit choices only; decorative canvas pulses remain silent.
-    announcement.textContent = selected ? copy[language][selected].caption : copy[language].selectionCleared;
-    pulse(core, 1.055);
-    if (source !== core) pulse(source, 1.018);
-    component.dispatchEvent(new CustomEvent('aureon:orbitpulse', { bubbles: true, detail: { node } }));
-  }
-  cards.forEach(card => {
-    card.setAttribute('type', 'button');
-    // Native buttons provide Enter and Space activation without duplicate handlers.
-    card.addEventListener('click', () => activate(card.dataset.orbitNode, card, true));
+  const segments = facts.map((fact, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', () => select(index));
+    track.append(button);
+    return button;
   });
-  if (core) {
-    core.setAttribute('type', 'button');
-    core.addEventListener('click', () => {
-      const available = order.filter(node => cards.some(card => card.dataset.orbitNode === node));
-      if (!available.length) return;
-      const next = available[(available.indexOf(selected) + 1) % available.length];
-      activate(next, core);
+
+  function localize() {
+    const labels = copy[document.documentElement.lang] || copy.en;
+    dial.setAttribute('aria-label', 'Aureon · ' + labels.next);
+    prev.setAttribute('aria-label', labels.previous);
+    next.setAttribute('aria-label', labels.next);
+    component.querySelector('[data-orbit-rented]').textContent = labels.rented;
+    component.querySelector('[data-orbit-acquired]').textContent = labels.acquired;
+    component.querySelector('[data-orbit-payment]').textContent = labels.payment;
+    segments.forEach((button, i) => button.setAttribute('aria-label', facts[i].textContent.trim()));
+  }
+
+  function select(index) {
+    // Take the short arc, including when moving between the last and first facts.
+    const step = index - current;
+    rotation += (step - Math.round(step / count) * count) * 360 / count;
+    current = (index + count) % count;
+    dial.style.setProperty('--orbit-turn', rotation + 'deg');
+    facts.forEach((fact, i) => {
+      if (i === current) fact.removeAttribute('aria-hidden');
+      else fact.setAttribute('aria-hidden', 'true');
+      segments[i].setAttribute('aria-pressed', String(i === current));
     });
   }
-  document.addEventListener('aureon:languagechange', event => {
-    const next = event.detail?.language || document.documentElement.lang;
-    language = Object.hasOwn(copy, next) ? next : 'en';
-    render();
+
+  localize();
+  select(0);
+  document.addEventListener('aureon:languagechange', localize);
+  dial.addEventListener('click', () => select(current + 1));
+  next.addEventListener('click', () => select(current + 1));
+  prev.addEventListener('click', () => select(current - 1));
+  component.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    select(current + (event.key === 'ArrowRight' ? 1 : -1));
+    if (track.contains(event.target)) segments[current].focus({ preventScroll: true });
   });
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) {
-      pulses.forEach(animation => animation.cancel());
-      pulses.clear();
-    }
-  });
-  window.addEventListener('pagehide', () => {
-    pulses.forEach(animation => animation.cancel());
-    pulses.clear();
-  });
-  render();
+
+  let start;
+  component.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  component.addEventListener('touchcancel', () => { start = null; });
+  component.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    select(current + (dx < 0 ? 1 : -1));
+  }, { passive: false });
 })();

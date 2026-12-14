@@ -68,11 +68,11 @@
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180x180.png?v=20260712-brand-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261203-site-review">
-    <link rel="stylesheet" href="motion.css?v=20261210-stable-phone">
-    <link rel="stylesheet" href="orbital-experience.css?v=20261203-site-review">
+    <link rel="stylesheet" href="styles.css?v=20261215-partnership">
+    <link rel="stylesheet" href="motion.css?v=20261215-partnership">
+    <link rel="stylesheet" href="orbital-experience.css?v=20261215-partnership">
     <link rel="stylesheet" href="offer-calculator.css?v=20261210-theme-isolation">
-    <link rel="stylesheet" href="light-theme.css?v=20261210-theme-isolation">
+    <link rel="stylesheet" href="light-theme.css?v=20261215-partnership">
     <link rel="stylesheet" href="brand-film.css?v=20261210-theme-isolation">
     <link rel="stylesheet" href="hero-phone-video.css?v=20261210-theme-isolation">
   </head>
@@ -276,50 +276,54 @@
             </div>
           </div>
 
-          <div class="orbital-experience">
-            <div class="hero-card-stack reveal" role="group" aria-labelledby="partnership-visual-title">
-              <h3 class="sr-only" id="partnership-visual-title" data-ui-text="partnership_title">Partnership at a glance</h3>
-              <canvas class="orbital-field" data-orbital-field aria-hidden="true"></canvas>
-              <button class="metric-card top-card" type="button" data-orbit-node="accounts" aria-pressed="false">
-                <span data-i18n="fc_label">Accounts Acquired</span>
-                <strong>1000+</strong>
-              </button>
-              <button class="ios-notification" type="button" data-orbit-node="review" aria-pressed="false">
-                <span data-i18n="notif_label">Play Review</span>
-                <strong><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="m6 10 3 3 5-6"></path></svg><span data-i18n="notif_status">Ready for review</span></strong>
-              </button>
-              <div class="developer-orbit">
-                <div class="orbit-ring" aria-hidden="true"></div>
-                <div class="orbit-ring small" aria-hidden="true"></div>
-                <button class="developer-badge" type="button" data-orbit-core aria-label="Activate the partnership orbit">
-                  <span class="developer-logo-frame" aria-hidden="true">
-                    <svg viewBox="0 0 96 100">
-                      <defs>
-                        <linearGradient id="orbit-logo-face" x1="12" y1="15" x2="79" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ffd0"></stop><stop offset=".32" stop-color="#d2ff39"></stop><stop offset=".58" stop-color="#c7ff00"></stop><stop offset="1" stop-color="#9dca00"></stop></linearGradient>
-                        <linearGradient id="orbit-logo-edge" x1="48" y1="5" x2="83" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ffd0"></stop><stop offset="1" stop-color="#7e9f1b"></stop></linearGradient>
-                      </defs>
-                      <path class="developer-logo-depth" d="M48 5 91 90H68L58 69H38L28 90H5L48 5Z" transform="translate(0 4)"></path>
-                      <path class="developer-logo-shape" d="M48 5 91 90H68L58 69H38L28 90H5L48 5Z"></path>
-                      <path class="developer-logo-facet" d="m48 5 43 85H80L48 25Z"></path>
-                      <path class="developer-logo-rim" d="M28 90H5L48 5l43 85H68"></path>
-                      <path class="developer-logo-inset" d="m48 27 18 11v24L48 73 30 62V38Z"></path>
-                      <path d="m48 31 14 9v19l-14 9-14-9V40Z"></path><path d="m40 56 8-16 8 16m-12 4h8"></path>
-                    </svg>
-                  </span>
-                  <strong>Google Play</strong>
-                  <span class="orbit-core-action"><span class="orbit-core-caption" data-orbit-caption>Activate orbit</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7a6.5 6.5 0 1 0 .3 5M16 3v4h-4"></path></svg></span>
-                </button>
+          <div class="orbital-experience reveal" role="group" aria-labelledby="partnership-visual-title">
+            <h3 class="sr-only" id="partnership-visual-title" data-ui-text="partnership_title">Partnership at a glance</h3>
+            <button class="orbit-dial" type="button" aria-label="Next partnership fact">
+              <svg viewBox="0 0 400 400" aria-hidden="true">
+                <defs>
+                  <linearGradient id="orbit-steel" x2="0.7" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".2"/>
+                    <stop offset=".28" stop-color="currentColor" stop-opacity=".75"/>
+                    <stop offset=".6" stop-color="currentColor" stop-opacity=".13"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity=".55"/>
+                  </linearGradient>
+                  <radialGradient id="orbit-bead" cx=".35" cy=".23" r=".78">
+                    <stop stop-color="white"/>
+                    <stop offset=".16" stop-color="#eee"/>
+                    <stop offset=".46" stop-color="#383838"/>
+                    <stop offset=".72" stop-color="#101010"/>
+                    <stop offset="1" stop-color="#aaa"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="200" cy="200" r="198" stroke="url(#orbit-steel)" stroke-width=".7"/>
+                <g transform="rotate(-90 200 200)" stroke-linecap="butt">
+                  <circle cx="200" cy="200" r="187" pathLength="120" stroke-dasharray=".065 .935" stroke-width="8" opacity=".46"/>
+                  <circle cx="200" cy="200" r="184" pathLength="4" stroke-dasharray=".005 .995" stroke-width="15" opacity=".68"/>
+                  <g class="orbit-index">
+                    <circle cx="200" cy="200" r="187" pathLength="120" stroke-dasharray=".09 .91" stroke-width="9" stroke="var(--lime)" clip-path="polygon(50% 50%, 100% 50%, 100% 100%, 66.246% 100%)"/>
+                    <circle cx="200" cy="200" r="187" pathLength="5" stroke-dasharray=".005 4.995" stroke-width="16" stroke="var(--lime)"/>
+                    <circle cx="200" cy="13" r="3.5" transform="rotate(162 200 200)" fill="var(--lime)" stroke="none"/>
+                  </g>
+                </g>
+                <g transform="rotate(-31 200 200)">
+                  <path d="M132 148 A174 56 0 0 0 70 237 M287 151 A174 56 0 0 1 259 253" stroke="url(#orbit-steel)" stroke-width=".9"/>
+                  <circle cx="339" cy="166" r="8" fill="url(#orbit-bead)" stroke="#999" stroke-width=".5"/>
+                </g>
+              </svg>
+              <img src="aureon-glass-dark.webp" data-theme-dark-src="aureon-glass-dark.webp" data-theme-light-src="aureon-glass-light.webp" width="1402" height="1122" loading="lazy" decoding="async" alt="" draggable="false">
+            </button>
+            <div class="orbit-controls">
+              <div class="orbit-facts" aria-live="polite" aria-atomic="true">
+                <div class="orbit-fact"><strong>3000<span>+</span></strong> <span data-orbit-rented>Accounts rented</span></div>
+                <div class="orbit-fact" aria-hidden="true"><strong>1000<span>+</span></strong> <span data-orbit-acquired>Accounts acquired</span></div>
+                <div class="orbit-fact" aria-hidden="true"><strong class="orbit-review">Google Play</strong> <span data-i18n="notif_status">Ready for review</span></div>
+                <div class="orbit-fact" aria-hidden="true"><strong>USDT</strong> <span data-orbit-payment>Instant payments</span></div>
+                <div class="orbit-fact" aria-hidden="true"><strong class="orbit-since" data-i18n="vb_sub">Since 2022</strong> <span data-i18n="vb_title">Trusted buyer</span></div>
               </div>
-              <button class="ios-wallet-card" type="button" data-orbit-node="payment" aria-pressed="false">
-                <span>USDT</span>
-                <strong data-i18n="wallet_instant">Instant</strong>
-                <i aria-hidden="true"></i>
-              </button>
-              <button class="metric-card bottom-card" type="button" data-orbit-node="trust" aria-pressed="false">
-                <span data-i18n="vb_title">Trusted Buyer</span>
-                <strong data-i18n="vb_sub">Since 2022</strong>
-              </button>
+              <button type="button" data-orbit-prev aria-label="Previous partnership fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+              <button type="button" data-orbit-next aria-label="Next partnership fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
             </div>
+            <div class="orbit-track"></div>
           </div>
         </div>
       </section>
@@ -667,9 +671,8 @@
     <script src="app.js?v=20261210-footer-cleanup" defer></script>
     <script src="enhancements.js?v=20261203-site-review" defer></script>
     <script src="offer-calculator.js?v=20261206-calculator-motion" defer></script>
-    <script src="motion.js?v=20261210-stable-phone" defer></script>
-    <script src="orbital-field.js?v=20261210-theme-isolation" defer></script>
-    <script src="orbital-interaction.js?v=20261203-site-review" defer></script>
+    <script src="motion.js?v=20261215-partnership" defer></script>
+    <script src="orbital-interaction.js?v=20261215-partnership" defer></script>
     <script src="theme.js?v=20261210-theme-isolation" defer></script>
     <script src="brand-film.js?v=20261206-brand-film" defer></script>
     <script src="hero-phone-video.js?v=20261208-video-both-themes" defer></script>

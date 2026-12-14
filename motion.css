@@ -4,25 +4,12 @@
 /* The video supplies the motion; pointer movement never shifts the phone. */
 .hero-phone-render { translate: none; }
 .offer-main { translate: var(--motion-parallax-x, 0px) var(--motion-parallax-y, 0px); }
-.orbit-ring { animation: orbit-spin 28s linear infinite; }
-.orbit-ring.small { animation-duration: 19s; animation-direction: reverse; }
-.developer-logo-frame { animation: logo-breathe 4s ease-in-out infinite; }
-.metric-card, .ios-wallet-card, .ios-notification { animation: card-float 6s ease-in-out infinite; }
-.ios-notification { animation-delay: -1.5s; }
-.ios-wallet-card { animation-delay: -3s; }
-.bottom-card { animation-delay: -4.5s; }
-.ios-wallet-card > i { background-size: 180% 100%; animation: wallet-flow 4s ease-in-out infinite; }
 .payout-grid::before { animation: scan 5s ease-in-out infinite; }
 .steps-grid::after { animation: process-dot 6s ease-in-out infinite; }
 .why-card:hover > span { transform: translateX(8px); }
 .button:hover, .offer-final-cta:hover { transform: translateY(-2px); }
 .direct-links a:hover { transform: translateX(6px); }
 .direct-links a { transition: color .2s ease, transform .25s ease; }
-
-@keyframes orbit-spin { to { transform: rotate(360deg); } }
-@keyframes logo-breathe { 50% { scale: 1.045; filter: drop-shadow(0 0 12px rgba(199,255,0,.3)); } }
-@keyframes card-float { 50% { translate: 0 -8px; } }
-@keyframes wallet-flow { 50% { background-position: 100% 0; } }
 
 .motion-tilt { transform-style: preserve-3d; }
 .motion-tilt.visible, .motion-tilt:not(.reveal) { transform: perspective(900px) rotateX(var(--motion-tilt-x, 0deg)) rotateY(var(--motion-tilt-y, 0deg)) translateY(var(--motion-lift, 0px)); transition: transform .25s ease, opacity .75s ease, box-shadow .3s ease, background-color .3s ease; }
@@ -32,8 +19,7 @@
 .cursor-dot, .cursor-halo { display: none; }
 @media (prefers-reduced-motion: reduce) {
   #particle-canvas, .cursor-dot, .cursor-halo { display: none; }
-  .hero-phone-render, .offer-main, .metric-card, .ios-wallet-card, .ios-notification { translate: none; }
-  .developer-logo-frame { scale: none; filter: none; }
+  .hero-phone-render, .offer-main { translate: none; }
   .motion-tilt.visible, .motion-tilt:not(.reveal), .motion-magnetic, .motion-magnetic:hover, .direct-links a:hover, .button:hover, .offer-final-cta:hover, .why-card:hover > span { transform: none; }
   body.cursor-enabled, body.cursor-enabled :is(a, button, input, textarea, select, [role='option']) { cursor: auto; }
 }

@@ -29,7 +29,7 @@
       if (!records.has(element)) records.set(element, { element, tilt: false, magnetic: false, offer: false });
       return records.get(element);
     };
-    all('.service-card, .why-card, .step-card, .metric-card, .ios-wallet-card, .ios-notification, .payout-card, .direct-links a, .calculator-result').forEach(element => {
+    all('.service-card, .why-card, .step-card, .payout-card, .direct-links a, .calculator-result').forEach(element => {
       recordFor(element).tilt = true;
       element.classList.add('motion-tilt');
     });

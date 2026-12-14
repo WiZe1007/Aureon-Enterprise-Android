@@ -422,47 +422,6 @@ svg {
 .gradient-text { color: var(--lime); }
 .hero-content .lead { max-width: 600px; margin: 28px 0 0; color: var(--muted); font-size: 17px; }
 .hero-actions { display: flex; gap: 14px; margin-top: 28px; }
-/* Original orbit composition, with a protected central band for the brand. */
-.hero-card-stack {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(120px, auto) minmax(220px, 1fr) minmax(120px, auto);
-  gap: 18px 24px;
-  width: 100%;
-  max-width: 560px;
-  min-width: 0;
-  min-height: 540px;
-  margin-inline: auto;
-}
-.developer-orbit { position: absolute; z-index: 0; top: 50%; left: 50%; width: min(100%, 450px); aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%, -50%); pointer-events: none; }
-.orbit-ring { position: absolute; inset: 0; border: 1px solid rgba(199,255,0,.24); border-radius: 50%; transition: border-color .3s ease; }
-.orbit-ring::after { content: ''; position: absolute; top: 11%; left: 17%; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 16px rgba(199,255,0,.24); }
-.orbit-ring.small { inset: 14%; border-color: rgba(95,123,255,.42); }
-.orbit-ring.small::after { top: 80%; left: 87%; width: 5px; height: 5px; background: #7b94ff; box-shadow: 0 0 14px rgba(95,123,255,.3); }
-.hero-card-stack:hover .orbit-ring { border-color: rgba(199,255,0,.4); }
-.hero-card-stack:hover .orbit-ring.small { border-color: rgba(95,123,255,.64); }
-.developer-badge { position: relative; width: 180px; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 1px solid rgba(255,255,255,.23); border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #1a2117, #0b0e0c 74%); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 56px rgba(199,255,0,.045); }
-.developer-logo-frame { display: block; width: 72px; height: 72px; color: var(--lime); }
-.developer-logo-frame svg { display: block; width: 100%; height: 100%; stroke-width: 2.6; }
-.developer-logo-shape { fill: currentColor; stroke: none; }
-.developer-logo-inset { fill: #10170e; stroke: none; }
-.developer-badge strong { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: .06em; line-height: 1.1; text-transform: uppercase; }
-.metric-card, .ios-wallet-card, .ios-notification { position: relative; z-index: 1; min-width: 0; align-self: start; padding: 18px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: linear-gradient(150deg, #151916, #0d100e 85%); box-shadow: 0 16px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.025); }
-.metric-card > span, .ios-notification > span, .ios-wallet-card > span { display: block; color: #a6aea3; font-size: 12px; line-height: 1.45; letter-spacing: .045em; text-transform: uppercase; }
-.top-card { grid-column: 1; grid-row: 1; }
-.top-card > strong { display: block; margin-top: 10px; color: var(--lime); font-family: var(--display); font-size: 52px; font-weight: 600; letter-spacing: -.025em; line-height: 1; font-variant-numeric: tabular-nums; }
-.ios-notification { grid-column: 2; grid-row: 1; margin-top: 22px; }
-.ios-notification > strong { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 15px; font-weight: 500; line-height: 1.45; }
-.ios-notification > strong svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 3px; color: var(--lime); }
-.ios-wallet-card { grid-column: 1; grid-row: 3; margin-top: -12px; }
-.ios-wallet-card > span { color: var(--lime); }
-.ios-wallet-card > strong { display: block; margin-top: 10px; font-family: var(--display); font-size: 30px; font-weight: 600; line-height: 1.15; text-transform: uppercase; }
-.ios-wallet-card > i { display: block; height: 3px; margin-top: 18px; background: linear-gradient(90deg, var(--lime) 68%, rgba(255,255,255,.1) 68%); }
-.bottom-card { grid-column: 2; grid-row: 3; margin-top: 14px; }
-.bottom-card > strong { display: block; margin-top: 12px; font-family: var(--display); font-size: 24px; font-weight: 600; line-height: 1.2; }
-
 /* Services */
 .services-section { padding: 88px 0; border-bottom: 1px solid var(--line); }
 .services-grid { margin-top: 48px; border-top: 1px solid var(--line); }
@@ -1185,7 +1144,6 @@ button, [role='option'] { cursor: pointer; }
 .legal-toc a { min-height: 44px; }
 .legal-toc a:hover, .legal-toc a:focus-visible { transform: none; color: var(--lime); }
 @media (max-width: 900px) {
-  .hero-card-stack { max-width: 540px; }
   .contact-layout { grid-template-columns: minmax(0, 1fr); }
   .step-card:nth-child(2) { padding-left: 24px; }
   .step-card:nth-child(3) { padding-left: 0; }
@@ -1203,18 +1161,6 @@ button, [role='option'] { cursor: pointer; }
   .header-actions { gap: 6px; }
   .company-visual { min-height: clamp(270px, 80vw, 390px); }
   .hero-phone-render { width: 115vw; }
-  .hero-card-stack { grid-template-rows: minmax(106px, auto) minmax(212px, 1fr) minmax(106px, auto); gap: 14px; min-height: 488px; }
-  .metric-card, .ios-wallet-card, .ios-notification { padding: 12px; border-radius: 8px; }
-  .metric-card > span, .ios-notification > span, .ios-wallet-card > span { font-size: 12px; letter-spacing: 0; }
-  .top-card > strong { font-size: 44px; }
-  .ios-notification { margin-top: 18px; }
-  .ios-notification > strong { gap: 6px; font-size: 13px; }
-  .ios-notification > strong svg { flex-basis: 14px; width: 14px; height: 14px; }
-  .developer-badge { width: 156px; gap: 12px; }
-  .developer-logo-frame { width: 62px; height: 62px; }
-  .developer-badge strong { font-size: 18px; }
-  .ios-wallet-card > strong { font-size: 26px; }
-  .bottom-card > strong { font-size: 21px; }
   .hero-grid { gap: 36px; padding-block: 56px; }
   .offer-board { margin-top: 36px; }
   .offer-main > p:not(.offer-overline) { font-size: 15px; }
