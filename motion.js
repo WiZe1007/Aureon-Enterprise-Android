@@ -10,151 +10,30 @@
   function startPointerMotion() {
     const controller = new AbortController();
     const { signal } = controller;
-    const records = new Map();
-    const active = new Set();
-    const dot = document.querySelector('[data-cursor-dot]');
-    const halo = document.querySelector('[data-cursor-halo]');
-    const body = document.body;
-    let frame = 0;
-    let point = { x: 0, y: 0, target: null };
-    let cursorVisible = false;
-    let cursorAvailable = false;
-    let lightTheme = isLightTheme();
-
-    const checkCursor = () => {
-      cursorAvailable = Boolean(dot && halo && getComputedStyle(dot).display !== 'none' && getComputedStyle(halo).display !== 'none');
-      if (!cursorAvailable) body.classList.remove('cursor-enabled', 'cursor-ready', 'cursor-active', 'cursor-on-light');
+    const links = all('.company-actions .button:first-child, .hero-actions .button:first-child');
+    const reset = link => {
+      link.style.removeProperty('--motion-magnet-x');
+      link.style.removeProperty('--motion-magnet-y');
     };
-    const recordFor = element => {
-      if (!records.has(element)) records.set(element, { element, tilt: false, magnetic: false, offer: false });
-      return records.get(element);
-    };
-    all('.service-card, .why-card, .step-card, .payout-card, .direct-links a, .calculator-result').forEach(element => {
-      recordFor(element).tilt = true;
-      element.classList.add('motion-tilt');
-    });
-    all('.company-actions .button:first-child, .hero-actions .button:first-child, .offer-final-cta, .calculator-cta').forEach(element => {
-      recordFor(element).magnetic = true;
-      element.classList.add('motion-magnetic');
-    });
-    all('[data-offer-board]').forEach(element => {
-      const record = recordFor(element);
-      record.offer = true;
-      record.main = element.querySelector('.offer-main');
-      record.orbs = Array.from(element.querySelectorAll('[data-offer-orb]'));
-    });
-
-    const clearProperties = (element, properties) => properties.forEach(property => element.style.removeProperty(property));
-    const resetRecord = record => {
-      const { element } = record;
-      element.dataset.motionActive = 'false';
-      clearProperties(element, ['--motion-tilt-x', '--motion-tilt-y', '--motion-lift', '--motion-magnet-x', '--motion-magnet-y']);
-      if (record.offer) {
-        element.classList.remove('is-interacting');
-        if (record.main) clearProperties(record.main, ['--motion-parallax-x', '--motion-parallax-y']);
-        record.orbs.forEach(orb => orb.style.removeProperty('translate'));
-      }
-    };
-    const paint = () => {
-      frame = 0;
-      if (document.hidden) return;
-      // Read every hovered element before updating styles to avoid layout thrashing.
-      const measurements = Array.from(active, record => ({ record, bounds: record.element.getBoundingClientRect() }));
-      if (cursorVisible && cursorAvailable) {
-        const position = `translate3d(${point.x.toFixed(1)}px, ${point.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        dot.style.transform = position;
-        halo.style.transform = position;
-        body.classList.add('cursor-enabled', 'cursor-ready');
-        body.classList.toggle('cursor-active', Boolean(point.target?.closest('a, button, input, select, textarea, [role="option"], .service-card, .why-card, .step-card, .payout-card, [data-offer-board]')));
-        body.classList.toggle('cursor-on-light', lightTheme || Boolean(point.target?.closest('.contact-copy')));
-      }
-      measurements.forEach(({ record, bounds }) => {
-        if (!bounds.width || !bounds.height) return;
-        const localX = point.x - bounds.left;
-        const localY = point.y - bounds.top;
-        const x = clamp(localX / bounds.width - 0.5, -0.5, 0.5);
-        const y = clamp(localY / bounds.height - 0.5, -0.5, 0.5);
-        const { element } = record;
-        if (record.tilt) {
-          element.style.setProperty('--motion-tilt-x', `${(-y * 3.5).toFixed(2)}deg`);
-          element.style.setProperty('--motion-tilt-y', `${(x * 3.5).toFixed(2)}deg`);
-          element.style.setProperty('--motion-lift', '-3px');
-        }
-        if (record.magnetic) {
-          element.style.setProperty('--motion-magnet-x', `${clamp((localX - bounds.width / 2) * 0.2, -16, 16).toFixed(1)}px`);
-          element.style.setProperty('--motion-magnet-y', `${clamp((localY - bounds.height / 2) * 0.2, -9, 9).toFixed(1)}px`);
-        }
-        if (record.offer) {
-          if (record.main) {
-            record.main.style.setProperty('--motion-parallax-x', `${(-x * 8).toFixed(1)}px`);
-            record.main.style.setProperty('--motion-parallax-y', `${(-y * 6).toFixed(1)}px`);
-          }
-          record.orbs.forEach((orb, index) => {
-            const depth = [34, -24, 18][index % 3];
-            orb.style.translate = `${(x * depth).toFixed(1)}px ${(y * depth).toFixed(1)}px`;
-          });
-        }
-      });
-    };
-    const schedule = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(paint); };
-    const updatePoint = event => {
-      if (event.pointerType === 'touch') return false;
-      point = { x: event.clientX, y: event.clientY, target: event.target instanceof Element ? event.target : null };
-      // A tab can regain focus with the pointer already inside a card.
-      if (!cursorVisible && point.target) records.forEach(record => {
-        if (!record.element.contains(point.target)) return;
-        active.add(record);
-        record.element.dataset.motionActive = 'true';
-        if (record.offer) record.element.classList.add('is-interacting');
-      });
-      cursorVisible = true;
-      schedule();
-      return true;
-    };
-    const resetPointer = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      cursorVisible = false;
-      body.classList.remove('cursor-enabled', 'cursor-ready', 'cursor-active', 'cursor-on-light');
-      active.forEach(resetRecord);
-      active.clear();
-    };
-
-    records.forEach(record => {
-      record.element.addEventListener('pointerenter', event => {
-        if (!updatePoint(event)) return;
-        active.add(record);
-        record.element.dataset.motionActive = 'true';
-        if (record.offer) record.element.classList.add('is-interacting');
+    links.forEach(link => {
+      link.classList.add('motion-magnetic');
+      link.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch') return;
+        const rect = link.getBoundingClientRect();
+        const x = (event.clientX - rect.left - rect.width / 2) * .2;
+        const y = (event.clientY - rect.top - rect.height / 2) * .2;
+        link.style.setProperty('--motion-magnet-x', clamp(x, -16, 16) + 'px');
+        link.style.setProperty('--motion-magnet-y', clamp(y, -9, 9) + 'px');
       }, { passive: true, signal });
-      record.element.addEventListener('pointerleave', () => {
-        active.delete(record);
-        resetRecord(record);
-      }, { passive: true, signal });
+      link.addEventListener('pointerleave', () => reset(link), { signal });
     });
-    document.addEventListener('pointermove', updatePoint, { passive: true, signal });
-    document.documentElement.addEventListener('pointerleave', resetPointer, { passive: true, signal });
-    window.addEventListener('blur', resetPointer, { signal });
-    window.addEventListener('resize', () => { checkCursor(); schedule(); }, { passive: true, signal });
-    window.addEventListener('scroll', schedule, { passive: true, signal });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) resetPointer(); }, { signal });
-    document.addEventListener('aureon:themechange', event => {
-      lightTheme = isLightTheme(event);
-      checkCursor();
-      if (cursorVisible) schedule();
-    }, { signal });
-    checkCursor();
-
+    window.addEventListener('blur', () => links.forEach(reset), { signal });
     return () => {
       controller.abort();
-      resetPointer();
-      records.forEach(record => {
-        resetRecord(record);
-        record.element.classList.remove('motion-tilt', 'motion-magnetic');
-        delete record.element.dataset.motionActive;
+      links.forEach(link => {
+        reset(link);
+        link.classList.remove('motion-magnetic');
       });
-      [dot, halo].forEach(node => node?.style.removeProperty('transform'));
-
     };
   }
 

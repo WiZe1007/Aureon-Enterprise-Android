@@ -84,13 +84,12 @@
 
   mount.innerHTML = `
     <section class="partnership-calculator" aria-labelledby="calculator-title">
-      <div class="calculator-heading">
-        <p class="calculator-eyebrow" data-calc-copy="eyebrow"></p>
-        <h3 id="calculator-title" data-calc-copy="title"></h3>
-        <p data-calc-copy="intro"></p>
-      </div>
       <div class="calculator-layout">
         <div class="calculator-controls">
+          <div class="calculator-heading">
+            <h3 id="calculator-title" data-calc-copy="title"></h3>
+            <p data-calc-copy="intro"></p>
+          </div>
           <div class="calculator-field">
             <label for="calculator-accounts" data-calc-copy="accounts"></label>
             <div class="calculator-stepper">
@@ -248,8 +247,11 @@
         rowDelay += 45;
       }
     });
+    const sum = total();
     mount.querySelectorAll('[data-calc-segment]').forEach(node => {
-      node.style.flexGrow = String(breakdown[node.dataset.calcSegment]);
+      const amount = breakdown[node.dataset.calcSegment];
+      node.style.flexGrow = String(amount);
+      node.textContent = amount ? number(Math.round(amount / sum * 1000) / 10) + '%' : '';
     });
     mount.querySelectorAll('[data-calc-row]').forEach(node => {
       node.classList.toggle('is-zero', breakdown[node.dataset.calcRow] === 0);
@@ -290,16 +292,24 @@
     render(true);
     announce();
   });
+  const form = document.querySelector('[data-contact-form]');
+  const service = form?.querySelector('[name="service"]');
+  const message = form?.querySelector('[name="message"]');
+  service?.addEventListener('change', () => {
+    if (service.value === 'rent' || !generatedMessage) return;
+    if (message?.value === generatedMessage) {
+      message.value = '';
+      message.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    generatedMessage = null;
+  });
   mount.querySelector('.calculator-cta').addEventListener('click', () => {
-    const form = document.querySelector('[data-contact-form]');
     if (form?.getAttribute('aria-busy') === 'true') return;
-    const service = form?.querySelector('[name="service"]');
     if (service) {
       service.value = 'rent';
       service.dispatchEvent(new Event('input', { bubbles: true }));
       service.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    const message = form?.querySelector('[name="message"]');
     if (message && (!message.value.trim() || message.value === generatedMessage)) {
       generatedMessage = t('summary', { accounts: state.accounts, weeks: state.weeks,
         bonus: t(state.weeks === 4 && state.bonus ? 'yes' : 'no'), total: number(total()) });
