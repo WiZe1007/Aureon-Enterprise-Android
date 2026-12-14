@@ -100,6 +100,8 @@
 :root[data-aureon-theme='light'] .calculator-amount.is-updating output { text-shadow: none; }
 
 /* Contact form and feedback. */
+:root[data-aureon-theme='light'] .contact-section { background: #e0edc9; }
+:root[data-aureon-theme='light'] .contact-copy { color: #1c281f; --copy: #354b15; --rule: rgba(42,65,23,.22); }
 :root[data-aureon-theme='light'] .contact-form { color: var(--text); background: #fcfdf9; border-color: rgba(65,87,43,.24); box-shadow: 0 16px 40px rgba(56,78,30,.07); }
 :root[data-aureon-theme='light'] .contact-form label > span { color: var(--muted); }
 :root[data-aureon-theme='light'] .contact-form input::placeholder,

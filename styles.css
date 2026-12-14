@@ -430,6 +430,14 @@ svg {
 .faq-answer { height: 0; max-width: 92ch; overflow: hidden; color: var(--copy); }
 
 /* Contact */
+.contact-section { background: var(--lime); }
+.contact-copy {
+  min-width: 0;
+  color: #050505;
+  --copy: #243000;
+  --rule: rgba(0, 0, 0, .3);
+}
+.contact-copy :where(a, button):focus-visible { outline-color: currentColor; }
 .direct-links { display: grid; margin-top: 42px; border-top: 1px solid var(--rule); }
 .direct-links a {
   display: grid;
@@ -444,7 +452,7 @@ svg {
 .direct-links b { font-size: 15px; font-weight: 400; overflow-wrap: anywhere; }
 .direct-links svg { width: 26px; height: 26px; stroke-width: 1.6; }
 .direct-links svg:last-child { width: 19px; height: 19px; }
-.direct-links a:hover { color: var(--lime); }
+.direct-links a:hover { color: #354300; }
 .contact-form {
   display: grid;
   gap: 20px;
@@ -912,7 +920,7 @@ button, [role='option'] { cursor: pointer; }
 .form-feedback { margin: 0; font-size: 13px; line-height: 1.6; }
 .form-feedback:not(:empty) { margin: 0 10px 12px; padding: 14px; border: 1px solid currentColor; }
 .form-feedback.loading { color: var(--muted); }
-.copy-contact { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 12px; padding: 8px 0; border: 0; color: var(--lime); background: transparent; font-size: 12px; }
+.copy-contact { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 12px; padding: 8px 0; border: 0; color: inherit; background: transparent; font-size: 14px; }
 .copy-contact svg { width: 16px; height: 16px; }
 .copy-contact:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .back-to-top { position: fixed; right: 24px; bottom: 24px; z-index: 1100; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); background: #111; color: var(--lime); box-shadow: 0 8px 24px #0005; }
@@ -933,9 +941,7 @@ button, [role='option'] { cursor: pointer; }
 .faq-search-label, .faq-result-count, .form-intro p { font-size: 13px; }
 .faq-search-box button { flex-shrink: 0; min-height: 44px; font-size: 13px; white-space: nowrap; }
 .contact-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 88px); }
-.contact-copy { min-width: 0; }
 .custom-select-list li { min-height: 44px; padding: 12px; font-size: 14px; }
-.copy-contact { font-size: 14px; }
 .footer-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 .footer-langs { grid-column: 1 / -1; }
 .footer-links { gap: 0; }
@@ -1023,6 +1029,7 @@ body:has([data-mobile-menu].open) .back-to-top { visibility: hidden; }
   letter-spacing: .07em;
   color: var(--lime);
 }
+.account-hero ~ section .contact-copy .kicker { color: inherit; }
 .account-hero ~ section .kicker::before { content: ''; width: 22px; height: 3px; background: currentColor; }
 .account-hero ~ section .kicker::after { content: none; }
 :is(.services-section, .offer-section) .section-heading {
@@ -1147,7 +1154,7 @@ body:has([data-mobile-menu].open) .back-to-top { visibility: hidden; }
 }
 
 /* Offer and payout milestones */
-.offer-section, .process-section, .contact-section { background: var(--bg-2); }
+.offer-section, .process-section { background: var(--bg-2); }
 .offer-section .section-heading h2 { font-size: clamp(36px, 4vw, 56px); }
 .payout-grid { display: flex; align-items: center; margin: 48px 0 28px; }
 .payout-card {
