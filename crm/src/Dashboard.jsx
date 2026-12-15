@@ -6,7 +6,8 @@ import { Select } from './Select.jsx';
 import { Icon } from './icons.jsx';
 import glassStack from '../../aureon-tiles.webp';
 import { useI18n } from './i18n.jsx';
-import { initials, statusLabel, formatDate, money, activityLabel, dateToday } from './utils.js';
+import { ConsoleMark, StageStrip } from './RecordVisuals.jsx';
+import { isOverdue, statusLabel, formatDate, money, activityLabel, dateToday } from './utils.js';
 import {
   ACCOUNT_STATUSES, APP_STATUSES, ArchiveFilter, CsvExport, EmptyState,
   Pagination, SortHeader, StatusBadge, archiveMatches, formatPayment,
@@ -14,11 +15,6 @@ import {
 } from './workspace-tools.jsx';
 
 export { StatusBadge };
-
-function ConsoleMark({ name }) {
-  const hue = Array.from(name || '').reduce((hash, letter) => (hash * 31 + letter.codePointAt(0)) % 360, 0);
-  return <span className="console-monogram" aria-hidden="true" style={{ '--hue': hue }}>{initials(name)}</span>;
-}
 
 function Metric({ icon, title, value, caption, onClick, feature = false }) {
   return <button type="button" className={feature ? 'metric metric-feature' : 'metric'} onClick={onClick}>
@@ -42,18 +38,26 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
     for (const app of data.applications) grouped.set(app.consoleId, [...(grouped.get(app.consoleId) || []), app]);
     return grouped;
   }, [data.applications]);
-  const rows = useMemo(() => data.consoles.filter(record => {
-    const owner = clients.get(record.clientId);
-    const apps = appsByConsole.get(record.id) || [];
-    const payments = data.payments.filter(payment => payment.consoleId === record.id);
-    const text = [record.name, record.id, record.googlePlayId, record.consoleUrl, record.accountEmail, record.country,
-      record.dealType, owner?.name, owner?.email, ...apps.flatMap(app => [app.name, app.packageName]),
-      ...payments.flatMap(payment => [payment.reference, payment.recipient])];
-    return (!clientId || record.clientId === clientId)
-      && archiveMatches(record, archive)
-      && matchesSearch(text, query) && matchesSearch(text, search)
-      && (status === 'all' || record.status === status || apps.some(app => app.status === status));
-  }), [data, clients, appsByConsole, query, search, status, archive, clientId]);
+  const matching = useMemo(() => {
+    const byConsole = new Map();
+    for (const payment of data.payments) {
+      if (!byConsole.has(payment.consoleId)) byConsole.set(payment.consoleId, []);
+      byConsole.get(payment.consoleId).push(payment);
+    }
+    return data.consoles.filter(record => {
+      const owner = clients.get(record.clientId);
+      const apps = appsByConsole.get(record.id) || [];
+      const payments = byConsole.get(record.id) || [];
+      const text = [record.name, record.id, record.googlePlayId, record.consoleUrl, record.accountEmail, record.country,
+        record.dealType, owner?.name, owner?.email, ...apps.flatMap(app => [app.name, app.packageName]),
+        ...payments.flatMap(payment => [payment.reference, payment.recipient])];
+      return (!clientId || record.clientId === clientId)
+        && archiveMatches(record, archive)
+        && matchesSearch(text, query) && matchesSearch(text, search);
+    });
+  }, [data, clients, appsByConsole, query, search, archive, clientId]);
+  const rows = matching.filter(record => status === 'all' || record.status === status
+    || appsByConsole.get(record.id)?.some(app => app.status === status));
   const table = useRecordTable(rows, {
     name: record => record.name,
     client: record => clients.get(record.clientId)?.name || record.accountEmail,
@@ -68,16 +72,18 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
     onClearClient?.(); onClearQuery?.();
   };
 
-  return <section className={`panel console-panel${compact ? ' console-summary' : ''}${team ? ' team-consoles' : ''}`}>
+  return <>
+    {!compact && <StageStrip rows={matching} stages={ACCOUNT_STATUSES} selected={status} onChange={setStatus} />}
+    <section className={`panel console-panel${compact ? ' console-summary' : ''}${team ? ' team-consoles' : ''}`}>
     <div className="panel-toolbar">
       <div className="console-heading">
         <h2>{t(team ? 'Consoles' : 'My consoles')}<span className="count-label">{rows.length}</span></h2>
         {compact && <button className="text-link" onClick={onViewAll}>{t('View all')}<Icon name="arrow-right" size={15} /></button>}
       </div>
-      <div className="segment-control" aria-label={t('Account status')}>
+      {compact && <div className="segment-control" aria-label={t('Account status')}>
         {[['all', 'All'], ['account_review', 'In review'], ['account_approved', 'Approved']].map(([value, label]) =>
           <button key={value} className={status === value ? 'active' : ''} aria-pressed={status === value} onClick={() => setStatus(value)}>{t(label)}</button>)}
-      </div>
+      </div>}
       <label className="table-search"><Icon name="search" size={17} />
         <input value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Search consoles…')} aria-label={t('Search consoles')} />
       </label>
@@ -132,20 +138,52 @@ export function ConsoleTable({ data, query = '', onClearQuery, onOpen, compact =
     </EmptyState>}
     {!compact && <Pagination table={table} />}
     {compact && rows.length > 5 && <div className="table-foot workspace-table-foot">{t('Showing {count} of {total} consoles', { count: 5, total: rows.length })}</div>}
+  </section></>;
+}
+
+function eventType(event) {
+  if (event.kind?.startsWith('payment')) return 'Payments';
+  if (event.kind?.startsWith('application')) return 'Applications';
+  return 'Consoles';
+}
+
+export function ActivityHistory({ data, onOpen }) {
+  const { t } = useI18n();
+  const [filter, setFilter] = useState('All');
+  const activity = filter === 'All' ? data.activity : data.activity.filter(item => eventType(item) === filter);
+  return <section className="panel full-activity">
+    <div className="panel-toolbar">
+      <h2>{t('Activity history')}<span className="count-label">{activity.length}</span></h2>
+      <div className="segment-control">
+        {['All','Consoles','Applications','Payments'].map(key =>
+          <button type="button" key={key} aria-pressed={key === filter} className={key === filter ? 'active' : ''}
+            onClick={() => setFilter(key)}>{t(key)}</button>)}
+      </div>
+    </div>
+    <ActivityList activity={activity} consoles={data.consoles} onOpen={onOpen} history />
   </section>;
 }
 
-export function ActivityList({ activity, consoles, onOpen, limit = 5 }) {
-  const { t } = useI18n();
-  return <div className="activity-list">{activity.slice(0, limit).map((event, index) => {
+export function ActivityList({ activity, consoles, onOpen, history = false, limit = 3 }) {
+  const { t, locale } = useI18n();
+  const names = useMemo(() => new Map(consoles.map(record => [record.id, record.name])), [consoles]);
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+  const rows = history ? activity : activity.slice(0, limit);
+  return <div className="activity-list">{rows.map((event, index) => {
     const Row = event.consoleId ? 'button' : 'div';
-    return <Row key={event.id} className={`activity-row${event.consoleId ? '' : ' activity-row-static'}`} type={event.consoleId ? 'button' : undefined} onClick={event.consoleId ? () => onOpen(event.consoleId, 'history') : undefined}>
-      <span className={`activity-marker ${index === 0 ? 'lime' : ''}`}><Icon name={event.kind?.includes('payment') ? 'wallet' : event.kind?.includes('app') ? 'grid' : 'check'} size={14} /></span>
-      <span className="activity-content"><strong>{consoles.find(record => record.id === event.consoleId)?.name || t('Workspace update')}</strong>
-        <span>{t(activityLabel(event))}</span><small>{formatDate(event.createdAt, true)} · {event.actorName}</small></span>
-      {event.consoleId && <Icon name="chevron-right" size={16} />}
-    </Row>;
-  })}{!activity.length && <p className="empty-inline">{t('New activity will appear here.')}</p>}</div>;
+    const type = eventType(event);
+    const day = history && formatDate(event.createdAt);
+    return <React.Fragment key={event.id}>
+      {history && (!index || day !== formatDate(rows[index - 1].createdAt)) && <h3 className="timeline-day">{day}</h3>}
+      <Row className={`activity-row${event.consoleId ? '' : ' activity-row-static'}`} type={event.consoleId ? 'button' : undefined} onClick={event.consoleId ? () => onOpen(event.consoleId, 'history') : undefined}>
+        <span className={`activity-marker ${index === 0 ? 'lime' : ''}`} data-kind={type}><Icon name={type === 'Payments' ? 'wallet' : type === 'Applications' ? 'grid' : 'check'} size={history ? 17 : 14} /></span>
+        <span className="activity-content"><strong>{names.get(event.consoleId) || t('Workspace update')}</strong>
+          <span>{t(activityLabel(event))}</span><small>{history ? event.actorName : formatDate(event.createdAt, true) + ' · ' + event.actorName}</small></span>
+        {history && <time dateTime={event.createdAt}>{time.format(new Date(event.createdAt))}</time>}
+        {event.consoleId && <Icon name="chevron-right" size={16} />}
+      </Row>
+    </React.Fragment>;
+  })}{!rows.length && <p className="empty-inline">{t('New activity will appear here.')}</p>}</div>;
 }
 
 export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigate }) {
@@ -154,7 +192,8 @@ export default function Dashboard({ data, query, onClearQuery, onOpen, onNavigat
   const activeIds = new Set(consoles.map(record => record.id));
   const applications = data.applications.filter(app => activeIds.has(app.consoleId));
   const pending = data.payments.filter(payment => payment.status === 'pending' && activeIds.has(payment.consoleId));
-  const overdue = pending.filter(payment => payment.dueDate && payment.dueDate < dateToday());
+  const today = dateToday();
+  const overdue = pending.filter(payment => isOverdue(payment, today));
   const total = currency => pending.filter(payment => payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
   const reviewCount = consoles.filter(record => record.status === 'account_review').length;
   const number = value => new Intl.NumberFormat(locale).format(value);

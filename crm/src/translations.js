@@ -1,6 +1,14 @@
 // English source strings remain the fallback. Record content is not translated.
-// Spanish workflow labels are localized below; their underlying enum codes stay unchanged.
+// Localize workflow labels while keeping their underlying enum codes unchanged.
 const entries = [
+  ['Account Review', 'На перевірці', 'На проверке', 'Cuenta en revisión'],
+  ['Account approved', 'Акаунт схвалено', 'Аккаунт одобрен', 'Cuenta aprobada'],
+  ['Account rejected', 'Акаунт відхилено', 'Аккаунт отклонён', 'Cuenta rechazada'],
+  ['App preparing', 'Підготовка', 'Подготовка', 'Aplicación en preparación'],
+  ['App moderation', 'Модерація', 'Модерация', 'Aplicación en revisión'],
+  ['App live', 'Опубліковано', 'Опубликовано', 'Aplicación publicada'],
+  ['App rejected', 'Відхилено', 'Отклонено', 'Aplicación rechazada'],
+  ['App banned', 'Заблоковано', 'Заблокировано', 'Aplicación suspendida'],
   ['Overview', 'Огляд', 'Обзор', "Vista general"],
   ['Dashboard', 'Огляд', 'Обзор', "Panel de control"],
   ['Consoles', 'Консолі', 'Консоли', "Consolas"],
@@ -506,15 +514,5 @@ const entries = [
 export const translations = {
   uk: Object.fromEntries(entries.map(([source, uk]) => [source, uk])),
   ru: Object.fromEntries(entries.map(([source, , ru]) => [source, ru])),
-  es: {
-    ...Object.fromEntries(entries.map(([source, , , es]) => [source, es])),
-    'Account Review': 'Cuenta en revisión',
-    'Account approved': 'Cuenta aprobada',
-    'Account rejected': 'Cuenta rechazada',
-    'App preparing': 'Aplicación en preparación',
-    'App moderation': 'Aplicación en revisión',
-    'App live': 'Aplicación publicada',
-    'App rejected': 'Aplicación rechazada',
-    'App banned': 'Aplicación suspendida'
-  }
+  es: Object.fromEntries(entries.map(([source, , , es]) => [source, es]))
 };

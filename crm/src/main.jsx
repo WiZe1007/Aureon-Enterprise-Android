@@ -13,4 +13,5 @@ import './auth.css';
 import './workspace-motion.css';
 import './form-actions.css';
 import './workspace-design.css';
+import './workspace-sections.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><ErrorBoundary><I18nProvider><ThemeProvider><App/></ThemeProvider></I18nProvider></ErrorBoundary></React.StrictMode>);

@@ -43,7 +43,9 @@ test('every CRM dictionary has complete Spanish copy and preserves interpolation
     for (const source of Object.keys(dictionary.uk)) checkCopy(source, dictionary.es[source], `${name}.${source}`);
   }
   for (const status of ['Account Review', 'Account approved', 'Account rejected', 'App preparing', 'App moderation', 'App live', 'App rejected', 'App banned']) {
-    assert.ok(translations.es[status], `Missing Spanish workflow status: ${status}`);
+    for (const language of ['uk', 'ru', 'es']) {
+      assert.ok(translations[language][status], `Missing ${language} workflow status: ${status}`);
+    }
   }
 });
 

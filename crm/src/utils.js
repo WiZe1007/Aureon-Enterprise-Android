@@ -39,3 +39,18 @@ export function downloadCsv(filename, columns, rows) {
 }
 
 export const activityLabel = item => ({console_created:'Console submitted for account review.',console_reviewed:'Account review updated.',console_updated:'Console information updated.',console_resubmitted:'Console resubmitted for review.',console_archived:'Console archived.',console_restored:'Console restored.',attachment_added:'Review material added.',attachment_removed:'Review material removed.',note_added:'A note was added.',application_created:'Application added.',application_updated:'Application details updated.',payment_created:'Payment record created.',payment_updated:'Payment record updated.'}[item.kind] || item.message);
+
+export function isOverdue(payment, today) {
+  return payment.status === 'pending' && payment.dueDate && payment.dueDate < today;
+}
+
+// Overdue is a subset of pending, using the same business date as the overview.
+export function paymentTotals(payments, today) {
+  const totals = { pending: { USD: 0, USDT: 0 }, paid: { USD: 0, USDT: 0 }, overdue: { USD: 0, USDT: 0 } };
+  for (const payment of payments) {
+    if (payment.status !== 'pending' && payment.status !== 'paid') continue;
+    totals[payment.status][payment.currency] += payment.amount;
+    if (isOverdue(payment, today)) totals.overdue[payment.currency] += payment.amount;
+  }
+  return totals;
+}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api, invalidateSessionRequests } from './api.js';
 import Auth from './Auth.jsx';
 import Avatar from './Avatar.jsx';
-import Dashboard, { ConsoleTable, ActivityList } from './Dashboard.jsx';
+import Dashboard, { ConsoleTable, ActivityHistory } from './Dashboard.jsx';
 import ConsoleDetail from './ConsoleDetail.jsx';
 import WorkspaceSettings from './WorkspaceSettings.jsx';
 import { SubmitConsoleForm, PaymentForm, ProfileForm } from './RecordForms.jsx';
@@ -292,7 +292,7 @@ export default function App() {
           {activeView === 'clients' && team && <ClientsView data={data} query={query} onClearQuery={clearQuery} onOpenClient={setClientDetailId} onViewConsoles={viewClientConsoles} />}
           {activeView === 'calendar' && <CalendarView data={data} query={query} onClearQuery={clearQuery} onOpen={openRecord} />}
           {activeView === 'notifications' && <NotificationsView data={data} onOpen={openRecord} onSaved={load} />}
-          {activeView === 'activity' && <section className="panel full-activity"><div className="section-toolbar"><h2>{t('Activity history')}</h2><span className="count-label">{data.activity.length}</span></div><ActivityList activity={data.activity} consoles={data.consoles} onOpen={openRecord} limit={data.activity.length} /></section>}
+          {activeView === 'activity' && <ActivityHistory data={data} onOpen={openRecord} />}
           {activeView === 'settings' && <WorkspaceSettings user={data.user} onEditProfile={() => setModal('profile')} onSaved={next => { if (next) { setUser(next); setData(current => current ? {...current, user: next} : current); } load(); }} notify={notify} />}
         </div>}
         <footer className="workspace-footer"><span>© {new Date().getFullYear()} Aureon Enterprise</span><button onClick={load} disabled={refreshing}><span className={`connection-dot ${loadError ? 'offline' : ''}`} />{t(refreshing ? 'Refreshing…' : 'Refresh workspace')}<Icon name="refresh" size={13} /></button></footer>
